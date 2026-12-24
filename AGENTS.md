@@ -45,7 +45,7 @@ npm run build
 | La quête des morts et le retour d'un mort | `lib/game/retour.ts` |
 | Qui appeler la nuit, dans quel ordre | `lib/game/nuit.ts` |
 | La carte d'un mort et le résultat d'une quête au mur | `components/Revelation.tsx` |
-| Le sacre du Maire, le retour d'un mort et la fin de partie au mur | `components/Annonces.tsx` |
+| Le sacre du Maire, le retour d'un mort, le Chad et la fin de partie au mur | `components/Annonces.tsx` |
 | Ombres des joueurs | `components/Village.tsx`, `design/ombres.json` |
 | Scènes animées | `design/scenes/` (redessinées par `generer.py`, celles des quêtes par `quetes.py`) |
 | Styles | `app/globals.css`, couleurs et polices dans `design/tokens.css` |

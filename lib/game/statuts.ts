@@ -60,6 +60,13 @@ export const estImmortel = (p: Partie, id: string) => {
   return etat?.type === "immortel" && etat.joueur === id
 }
 
+/** Le Chad pas encore annoncé au mur : le vote vient de le désigner et la mort est passée. */
+export function chadAAnnoncer(p: Partie): string | null {
+  const gagnant = p.duel?.gagnant
+  if (!gagnant || gagnant.tour !== p.tour || (p.phase !== "assemblee" && p.phase !== "vote")) return null
+  return !p.annonce && p.chadVu !== p.tour && estImmortel(p, gagnant.joueur) ? gagnant.joueur : null
+}
+
 /** Un ennemi vient d'être éliminé : si c'est à l'assemblée et dans les temps, l'autre gagne. */
 export function duelApresMort(p: Partie, mort: string): Duel | null {
   if (!p.duel || (p.phase !== "assemblee" && p.phase !== "vote") || etatDuel(p)?.type !== "en-cours" || !p.duel.ennemis.includes(mort)) return p.duel

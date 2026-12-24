@@ -77,6 +77,8 @@ export type Plan =
   | { type: "salle"; titre: string }
   /** Qui ne vote pas, avant le débat. Jamais le nom de qui l'a décidé par un rôle secret. */
   | { type: "veto"; noms: string[]; rangs: number[]; motif: string }
+  /** Le pire ennemi qui a fait éliminer l'autre : intouchable. */
+  | { type: "chad"; nom: string; rang: number; tours: number }
   /** La quête du jour, gagnée ou perdue. À ne pas confondre avec la fin de partie. */
   | { type: "resultat"; gagnee: boolean }
   /** Un seul joueur, quand il se présente ou revient d'entre les morts. `rang` : sa place, donc son ombre. */

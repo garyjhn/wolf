@@ -4,6 +4,7 @@ import { morceau } from "../soiree/musique"
 import { VILLAGEOIS } from "./contenu"
 import { plansDe, type Camp, type Partie, type Timer } from "./partie"
 import { aEteAppele, estAppele, revelationCommencee, siegeDe } from "./sieges"
+import { TOURS_IMMORTEL } from "./statuts"
 
 /** Ce que l'écran projeté reçoit. Aucun rôle, et rien de ce qui n'est pas encore annoncé. */
 export interface VueEcran {
@@ -23,6 +24,8 @@ export interface VueEcran {
 export function planEnCours(p: Partie): Plan {
   if (p.explication != null) return EXPLICATIONS[Math.min(p.explication, EXPLICATIONS.length - 1)]!.plan
   if (p.fin) return FIN[p.fin]
+  const chad = p.chad ? p.joueurs.findIndex((j) => j.id === p.duel?.gagnant?.joueur) : -1
+  if (chad >= 0) return { type: "chad", nom: p.joueurs[chad]!.nom, rang: chad, tours: TOURS_IMMORTEL }
   if (p.carton) return { type: "carton", texte: p.carton.mots[p.carton.index] ?? "" }
   if (p.village) return { type: "village", titre: "Le village" }
   const liste = plansDe(p)

@@ -1,7 +1,7 @@
 import { Fragment, type CSSProperties } from "react";
 import { Chrono, type Timer } from "@/components/Chrono";
 import { Decor } from "@/components/Decor";
-import { Finale, Sacre } from "@/components/Annonces";
+import { Chad, Finale, Sacre } from "@/components/Annonces";
 import { Resultat, Revelation, type CarteRevelee } from "@/components/Revelation";
 import { Salle } from "@/components/Salle";
 import { Couple, Portrait, Village, type Habitant } from "@/components/Village";
@@ -88,6 +88,8 @@ export function Bande({ plan, annonce, reveler, joueurs, toucher, grille, grille
             ) : null}
           </div>
         </>
+      ) : plan.type === "chad" ? (
+        <Chad key={plan.rang} rang={plan.rang} nom={plan.nom} tours={plan.tours} />
       ) : plan.type === "resultat" ? (
         <Resultat key={String(plan.gagnee)} gagnee={plan.gagnee} />
       ) : plan.type === "veto" ? (

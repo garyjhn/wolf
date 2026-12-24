@@ -7,6 +7,7 @@ import { appelsDeNuit } from "./nuit"
 import { QUETES, QUETES_EN_RESERVE, renommer } from "./quetes"
 import { estImmortel, etatDuel, sansVote } from "./statuts"
 import { vueEcran } from "./vues"
+import { chadAAnnoncer } from "./statuts"
 
 const NOMS = Array.from({ length: 13 }, (_, i) => `Joueur ${i + 1}`)
 const jouer = (p: Partie, actions: Action[], maintenant = 0) =>
@@ -160,6 +161,16 @@ it("ne redemande pas de voter une fois le mort annoncé, amoureux compris", () =
   p = jouer(p, [{ type: "annoncer", joueur: "j4" }, { type: "annonce-fermer" }, { type: "annonce-fermer" }])
   expect(vueEcran(p).annonce).toBeNull()
   expect(vueEcran(p).plan).toMatchObject({ titre: "Le village a voté" })
+})
+
+it("annonce le Chad une fois, après la mort de son ennemi à l'assemblée", () => {
+  let p = jouer(a13(), [etape("assemblee", 2), { type: "ennemis", paire: ["j4", "j5"] }, etape("vote", 2), { type: "annoncer", joueur: "j4" }, { type: "annonce-fermer" }])
+  expect(chadAAnnoncer(p)).toBe("j5")
+  p = jouer(p, [{ type: "chad", visible: true }])
+  expect(vueEcran(p).plan).toEqual({ type: "chad", nom: "Joueur 5", rang: 4, tours: 2 })
+  p = jouer(p, [{ type: "chad", visible: false }])
+  expect(vueEcran(p).plan).toMatchObject({ type: "village" })
+  expect(chadAAnnoncer(p)).toBeNull()
 })
 
 it("met le chrono en pause et ajoute du temps sans en perdre", () => {

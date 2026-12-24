@@ -255,3 +255,15 @@ button:disabled { cursor: default; opacity: 0.45; }
 .finale .griffes { animation: griffe 0.45s steps(5) 1.8s both, efface 0.1s steps(1) 3s forwards; }
 .finale .pluie[data-effet="confettis"] svg { animation-delay: calc(1.9s + var(--d)); }
 .finale .pluie[data-effet="coeurs"] svg { animation-delay: calc(1.9s + var(--d)); }
+
+/* Le Chad : les lunettes tombent sur les yeux, la chaîne se déroule, et plus personne ne le touche. */
+.chad .lunettes { fill: var(--encre); stroke: var(--papier); stroke-width: 3.5; stroke-linecap: round; animation: coiffe 1s steps(1) 1.2s both; }
+.chad .lunettes .reflet { fill: none; stroke-width: 3; }
+.chad .chaine path { fill: none; stroke: var(--jaune); stroke-width: 8; stroke-dasharray: 10 4; }
+.chad .chaine circle { fill: var(--jaune); stroke: var(--encre); stroke-width: 2; }
+.chad .chaine { animation: griffe 0.5s steps(5) 2.2s both; }
+.chad .role-nom { font-size: 13cqw; white-space: nowrap; }
+.chad .role-nom small { font-size: 3.6cqw; }
+.chad .camp-grand { top: 72%; }
+.chad .camp-grand small { display: block; margin-top: 1cqw; font: 500 2.4cqw/1.2 var(--texte); color: var(--papier); }
+.chad .pluie svg { animation-delay: calc(1.9s + var(--d)); }

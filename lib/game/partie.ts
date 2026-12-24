@@ -6,7 +6,7 @@ import { appelsDeNuit, type Appel } from "./nuit"
 import { QUETES, type Quete } from "./quetes"
 import { revelationCommencee, siegeDe, type Siege } from "./sieges"
 import { annulerRetour, cartesDesMorts, cartesDonnees, cupidonRejoue, dejaLoup, faireRevenir, prochainRang, type Retour, type Vie } from "./retour"
-import { BLOCAGES_DE_LISA, duelApresMort, prochaineAssemblee, sansVote, type Duel, type Lisa, type Paire } from "./statuts"
+import { BLOCAGES_DE_LISA, duelApresMort, estImmortel, prochaineAssemblee, sansVote, type Duel, type Lisa, type Paire } from "./statuts"
 
 export interface Joueur {
   id: string
@@ -89,6 +89,10 @@ export interface Partie {
   noteMorts?: string
   /** tour -> la quête a été gagnée ou perdue. */
   resultats?: Record<number, boolean>
+  /** L'écran du Chad est affiché. */
+  chad?: boolean
+  /** Le tour du duel déjà annoncé au mur, pour ne le proposer qu'une fois. */
+  chadVu?: number
   /** Les tours où le rôle gagné a déjà été donné. */
   recompenses?: number[]
   /** joueur -> le téléphone qui le tient (lib/game/sieges.ts). */
@@ -102,6 +106,7 @@ export type Action =
   | { type: "etape"; phase: Phase; tour: number }
   | { type: "fin"; camp: Fin | null }
   | { type: "village"; visible: boolean }
+  | { type: "chad"; visible: boolean }
   /** `rang: null` termine les explications. */
   | { type: "explication"; rang: number | null }
   | { type: "carton"; mots: string[] }
@@ -264,7 +269,7 @@ function garderAppel(avant: Partie, apres: Partie): Partie {
 
 export const rangEtape = (p: Partie) => ETAPES.findIndex((e) => e.phase === p.phase && e.tour === p.tour)
 
-const fermerTout = (p: Partie): Partie => ({ ...p, annonce: null, carton: null, village: false, fin: null, explication: null })
+const fermerTout = (p: Partie): Partie => ({ ...p, annonce: null, carton: null, village: false, fin: null, explication: null, chad: false })
 
 function choisirQuete(p: Partie, quete: Quete, hasard: () => number): Partie {
   return {
@@ -390,7 +395,7 @@ const poser = <T extends { id: string }>(liste: T[], element: T): T[] =>
 
 /** Où en est l'image projetée. Deux téléphones qui touchent « Suivant » en même temps n'avancent qu'une fois. */
 export const position = (p: Partie) =>
-  [p.tour, p.phase, p.v, p.fin, p.explication ?? "", p.carton?.index, p.annonce?.joueur, p.annonce?.camp, p.village].join("|")
+  [p.tour, p.phase, p.v, p.fin, p.explication ?? "", p.carton?.index, p.annonce?.joueur, p.annonce?.camp, p.village, p.chad].join("|")
 
 export const appliquer = (p: Partie, a: Action, contexte: Contexte): Partie =>
   "de" in a && a.de !== undefined && a.de !== position(p) ? p : garderAppel(p, changer(p, a, contexte))
@@ -410,6 +415,12 @@ function changer(p: Partie, a: Action, { maintenant, hasard }: Contexte): Partie
       return { ...fermerTout(p), fin: a.camp === "loups" || a.camp === "village" || a.camp === "amoureux" ? a.camp : null }
     case "village":
       return { ...fermerTout(p), village: a.visible === true }
+    case "chad": {
+      if (a.visible !== true) return { ...p, chad: false }
+      const gagnant = p.duel?.gagnant
+      if (!gagnant || !estImmortel(p, gagnant.joueur)) throw new ActionImpossible("Il n'y a pas de Chad en ce moment.")
+      return { ...fermerTout(p), chad: true, chadVu: gagnant.tour }
+    }
     case "explication": {
       const rang = a.rang === null ? null : entier(a.rang, 0, EXPLICATIONS.length - 1)
       if (p.phase !== "regles") return { ...p, explication: rang }

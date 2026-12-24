@@ -6,7 +6,7 @@ import { appelsDeNuit } from "@/lib/game/nuit"
 import { appelEnCours, plansDe, position, queteDuTour, QUETE_DES_MORTS, rangEtape, rolesAGagner, sansRoles, slideEnCours, type Action, type Partie } from "@/lib/game/partie"
 import { DJAMAL, type Quete } from "@/lib/game/quetes"
 import { cupidonRejoue, dejaLoup, lesMorts, revenantAReveiller } from "@/lib/game/retour"
-import { BLOCAGES_DE_LISA, estEnnemi, estImmortel, etatDuel, sansVote, TOURS_DE_DUEL } from "@/lib/game/statuts"
+import { BLOCAGES_DE_LISA, chadAAnnoncer, estEnnemi, estImmortel, etatDuel, sansVote, TOURS_DE_DUEL } from "@/lib/game/statuts"
 import { nombreDePrets } from "@/lib/game/sieges"
 import { CONDUITE } from "@/lib/soiree/conduite"
 import { ETAPES, NOM_PHASE, type Plan } from "@/lib/soiree/deroule"
@@ -44,6 +44,8 @@ function afficherPlan(plan: Plan): string {
       return "Afficher la grille des objets"
     case "salle":
       return "Afficher le QR code"
+    case "chad":
+      return "Afficher le Chad"
     case "veto":
       return "Afficher qui ne vote pas"
     case "resultat":
@@ -70,6 +72,7 @@ function prochaine(p: Partie): { texte: string; action: Action } | null {
       texte: p.carton.index + 1 < p.carton.mots.length ? `Afficher « ${p.carton.mots[p.carton.index + 1]} »` : "Fermer l'annonce",
       action: { type: "carton-avancer" },
     }
+  if (p.chad) return { texte: "Fermer l'annonce", action: { type: "chad", visible: false } }
   if (p.fin) return { texte: "Reprendre la partie", action: { type: "fin", camp: null } }
   if (p.village) return { texte: "Cacher le village", action: { type: "village", visible: false } }
   const total = plansDe(p).length
@@ -86,6 +89,8 @@ function prochaine(p: Partie): { texte: string; action: Action } | null {
   if (p.phase === "election" && p.v + 1 < total) return { texte: "Montrer le Maire à l’écran", action: { type: "suivant" } }
   const gagnant = vainqueur(p)
   if (gagnant) return { texte: `Afficher : ${VICTOIRE[gagnant]}`, action: { type: "fin", camp: gagnant } }
+  const chad = chadAAnnoncer(p)
+  if (chad) return { texte: `Annoncer : ${p.joueurs.find((j) => j.id === chad)!.nom} est le Chad`, action: { type: "chad", visible: true } }
   if (p.v + 1 < total && p.phase === "presentation") {
     const joueur = p.joueurs[p.v]!
     return { texte: `Appeler ${joueur.nom}${p.sieges?.[joueur.id]?.jeton ? "" : " (sans téléphone)"}`, action: { type: "suivant" } }
@@ -451,6 +456,7 @@ function AvantLeVote({ partie }: { partie: Partie }) {
       {muets.length > 0 && (
         <p className="dire">Ne votent pas : {muets.map((m) => `${nom(m.joueur)} (${m.raison})`).join(", ")}</p>
       )}
+      <Intouchable partie={partie} />
       {partie.maire && !maireMort(partie) && <p>En cas d’égalité, {nom(partie.maire)} tranche.</p>}
       {!partie.maire && <p>Pas encore de Maire : note-le dans l’onglet Pouvoirs, avec Lisa.</p>}
     </section>
@@ -520,17 +526,35 @@ function QuiPart({ partie, choisir, personne }: { partie: Partie; choisir: (id: 
       <div className="noms">
         {partie.joueurs
           .filter((j) => j.vivant)
-          .map((j) => (
-            <button key={j.id} className="btn second" onClick={() => choisir(j.id, j.nom)}>
-              {j.nom}
-            </button>
-          ))}
+          .map((j) => {
+            const chad = estImmortel(partie, j.id)
+            return (
+              <button
+                key={j.id}
+                className="btn second"
+                data-chad={chad || undefined}
+                // Le présentateur garde le dernier mot, mais pas par mégarde.
+                onClick={() => (!chad || confirm(`${j.nom} est le Chad, intouchable. L’éliminer quand même ?`)) && choisir(j.id, j.nom)}
+              >
+                {j.nom}
+                {chad && <small>Chad, intouchable</small>}
+              </button>
+            )
+          })}
       </div>
+      <Intouchable partie={partie} />
       <button className="btn second" onClick={personne}>
         Personne : continuer
       </button>
     </section>
   )
+}
+
+/** Le rappel du Chad, la nuit et au vote. */
+function Intouchable({ partie }: { partie: Partie }) {
+  const chad = partie.joueurs.find((j) => estImmortel(partie, j.id))
+  if (!chad) return null
+  return <p className="dire">{chad.nom} est le Chad : ni les loups ni l’assemblée ne peuvent l’éliminer.</p>
 }
 
 /** La fin d'une quête : on dit au mur si elle est gagnée, pour ne rien oublier. */
@@ -593,6 +617,11 @@ function Nuit({ partie, agir }: Omit<Props, "decalage">) {
   const appel = appelEnCours(partie)
   const revenant = revenantAReveiller(partie)
   const nom = (id: string) => partie.joueurs.find((j) => j.id === id)?.nom ?? ""
+  // Pour que personne ne cherche la Sorcière : un rôle qui ne se gagne qu'en quête peut n'être à personne.
+  const appeles = appelsDeNuit(partie).map((a) => a.id)
+  const sansCarte = sansRoles(partie)
+    ? []
+    : partie.roles.filter((r) => (r.nuit === "chaque" || (r.nuit === "premiere" && partie.tour === 1)) && !appeles.includes(r.id)).map((r) => r.nom)
   return (
     <section className="fiche">
       <h2>{appel?.nom ?? NOM_PHASE.nuit}</h2>
@@ -629,6 +658,8 @@ function Nuit({ partie, agir }: Omit<Props, "decalage">) {
         </>
       )}
       {appel && <p className="dire">« {appel.fin} »</p>}
+      <Intouchable partie={partie} />
+      {sansCarte.length > 0 && <p>Pas d’appel pour {sansCarte.join(" ni ")} : personne en vie n’a la carte.</p>}
       <ol className="appel">
         {appelsDeNuit(partie).map((a) => (
           <li key={a.id} aria-current={a.id === appel?.id ? "step" : undefined}>

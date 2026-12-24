@@ -1,7 +1,7 @@
 import { VILLAGEOIS } from "./contenu"
 import type { Joueur, Partie } from "./partie"
 import { cupidonRejoue, revenantAReveiller } from "./retour"
-import { etatDuel, TOURS_DE_DUEL } from "./statuts"
+import { estImmortel, TOURS_DE_DUEL } from "./statuts"
 
 /** Qui le maître du jeu réveille, et ce qu'il dit. Affiché dans /mj seulement. */
 export interface Appel {
@@ -89,7 +89,7 @@ function pourLesLoups(p: Partie, enJeu: (id: string) => boolean): string[] {
   return [
     ...(p.tour === 1 ? ["C'est aussi là qu'ils se reconnaissent."] : []),
     ...(enJeu("petite-fille") ? ["La Petite fille peut entrouvrir les yeux."] : []),
-    ...(etatDuel(p)?.type === "immortel" ? ["Un joueur est immortel cette nuit : s'ils le visent, il survit."] : []),
+    ...p.joueurs.filter((j) => estImmortel(p, j.id)).map((j) => `${j.nom} est le Chad, intouchable : s'ils le visent, rien ne se passe.`),
   ]
 }
 

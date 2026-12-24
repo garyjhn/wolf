@@ -5,8 +5,8 @@ import { Ombre, silhouette } from "@/components/Village";
 import type { Lumiere, Scene } from "@/lib/soiree/deroule";
 
 /*
- * Les grandes annonces du mur, à part des diapos : le sacre du Maire, le retour d'un mort
- * et la fin de partie. Aucune ne montre un rôle secret.
+ * Les grandes annonces du mur, à part des diapos : le sacre du Maire, le retour d'un mort,
+ * le Chad et la fin de partie. Aucune ne montre un rôle secret.
  */
 
 /** Trois bandes en travers du buste, découpées à la forme de l'ombre. */
@@ -76,6 +76,54 @@ export function Sacre({ rang, nom, retour = false }: { rang: number; nom: string
       </h1>
       <p className="camp-grand">
         <span>{retour ? "De retour au village" : "Maire"}</span>
+      </p>
+    </div>
+  );
+}
+
+/** Des lunettes noires qui tombent sur les yeux, puis la chaîne en or : la pose du Chad. */
+function Lunettes({ rang }: { rang: number }) {
+  const [[x1, y1], [x2, y2]] = silhouette(rang).yeux as [number[], number[]] as [[number, number], [number, number]];
+  const verre = (x: number, y: number) => `M${x - 18} ${y - 9}h36l-4 15q-14 9-28 0z`;
+  return (
+    <>
+      <g className="chaine">
+        <path d="M58 148Q100 236 144 148" />
+        <circle cx="101" cy="192" r="11" />
+      </g>
+      <g className="lunettes">
+        <path d={verre(x1, y1)} />
+        <path d={verre(x2, y2)} />
+        <path d={`M${x1 + 17} ${y1 - 7}L${x2 - 17} ${y2 - 7}M${x1 - 18} ${y1 - 8}l-15-5M${x2 + 18} ${y2 - 8}l15-5`} />
+        <path className="reflet" d={`M${x1 - 10} ${y1 - 5}l8 10M${x2 - 10} ${y2 - 5}l8 10`} />
+      </g>
+    </>
+  );
+}
+
+/** Le pire ennemi qui a fait éliminer l'autre : intouchable. */
+export function Chad({ rang, nom, tours }: { rang: number; nom: string; tours: number }) {
+  return (
+    <div className="revelation sacre chad" data-lumiere="olive">
+      <div className="lumiere" />
+      <div className="rayons" />
+      <svg className="sujet" viewBox="0 0 1300 552" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+        <g className="monte">
+          <g className="ombre" transform="translate(150 112) scale(1.75)" style={{ "--d": "2.6s" } as CSSProperties}>
+            <Ombre rang={rang}>
+              <Lunettes rang={rang} />
+            </Ombre>
+          </g>
+        </g>
+      </svg>
+      <Pluie effet="eclats" />
+      <h1 className="role-nom" style={{ "--lettres": 7 } as CSSProperties}>
+        <small>{nom} est</small>
+        le Chad
+      </h1>
+      <p className="camp-grand">
+        <span>Intouchable {tours} tours</span>
+        <small>Ni les loups, ni l’assemblée</small>
       </p>
     </div>
   );

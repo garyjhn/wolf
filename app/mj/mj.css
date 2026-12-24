@@ -150,3 +150,7 @@
 .mj .vrai-faux[data-faux] { border-color: var(--brume); color: var(--brume); }
 .mj .chrono-mj ~ .dire, .mj .chrono-mj + .ligne { margin-top: 18px; }
 .mj .maintenir { margin-top: 10px; }
+
+/* Le Chad : on le voit avant de le toucher. */
+.noms button small { display: block; font-size: 12px; font-weight: 500; }
+.noms button[data-chad] { flex-direction: column; justify-content: center; border-color: var(--jaune); }

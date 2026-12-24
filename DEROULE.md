@@ -31,6 +31,7 @@ Chaque case est un appui sur le gros bouton de `/mj`. À la fin d'une quête, `/
 - Les loups gagnent à égalité numérique avec le village.
 - Si un amoureux meurt, l'autre meurt aussi, sauf s'il est immortel. Un loup et un villageois amoureux gagnent s'ils restent seuls.
 - Si le Maire meurt, il désigne son successeur.
+- Un pire ennemi qui fait éliminer l'autre à l'assemblée est le Chad : ni les loups ni l'assemblée ne peuvent l'éliminer pendant 2 tours. Après la carte du mort, `/mj` propose de l'annoncer au mur.
 - La carte de chaque éliminé est révélée à l'écran quand le maître du jeu le décide.
 - Les morts dorment pendant le conseil des loups, s'expriment en mourant et jouent dans les quêtes.
 - Aucune durée imposée : le présentateur lance le chrono quand il veut.
