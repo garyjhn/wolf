@@ -15,7 +15,7 @@ Les vignettes viennent directement de YouTube : un clic ouvre la vidéo de CANAL
 | Moment | Ce qu'on en garde |
 |---|---|
 | [L'arche éclairée dans le noir](https://www.youtube.com/watch?v=hKOLBapT8b8&t=4s) (bande-annonce, 0:04) | L'écran d'accueil |
-| [Le village de nuit, en cercle autour du feu](https://www.youtube.com/watch?v=hKOLBapT8b8&t=20s) (bande-annonce, 0:20) | Le projecteur pendant l'assemblée |
+| [Le village de nuit, en cercle autour du feu](https://www.youtube.com/watch?v=hKOLBapT8b8&t=20s) (bande-annonce, 0:20) | La lumière de l'assemblée |
 | [Le village vu du ciel, bleu et orange](https://www.youtube.com/watch?v=hKOLBapT8b8&t=33s) (bande-annonce, 0:33) | L'emblème des treize cabanes |
 | [Un mot blanc sur fond noir](https://www.youtube.com/watch?v=hKOLBapT8b8&t=10s) (bande-annonce, 0:10) | Les annonces mot par mot |
 | [Le même carton, inversé](https://www.youtube.com/watch?v=hKOLBapT8b8&t=63s) (bande-annonce, 1:03) | Le mot qui compte |
@@ -26,7 +26,11 @@ Les vignettes viennent directement de YouTube : un clic ouvre la vidéo de CANAL
 | [Les règles racontées en images de conte](https://www.youtube.com/watch?v=39qAgFUEvBg&t=704s) (épisode, 11:44) | L'écran des règles |
 | [Le timer entre deux filets](https://www.youtube.com/watch?v=39qAgFUEvBg&t=938s) (épisode, 15:38) | Le grand timer des quêtes |
 | [L'arche, la nuit, sans personne](https://www.youtube.com/watch?v=81LqDUor82Y&t=252s) (ambiance, 4:12) | Le moment libre |
-| [Les cabanes derrière le foyer](https://www.youtube.com/watch?v=81LqDUor82Y&t=2725s) (ambiance, 45:25) | La composition du village |
+| [Les cabanes derrière le foyer](https://www.youtube.com/watch?v=81LqDUor82Y&t=2725s) (ambiance, 45:25) | Le feu qui éclaire par derrière |
+
+### L'image centrale : les ombres
+
+L'affiche verticale de l'émission montre cinq silhouettes noires, sans visage, aux yeux blancs et rouges, penchées autour du titre sur un fond rouge. C'est l'image de référence de toute l'app. Nos treize ombres en reprennent l'idée avec des dessins à nous.
 
 ## Matières et lumières
 
@@ -46,9 +50,11 @@ Photos libres de droits, affichées depuis Wikimedia Commons.
 
 Rendus de la [planche](planche.html), avec nos propres dessins.
 
-| Assemblée | Nuit |
+![Ouverture](images/ouverture.jpg)
+
+| Conseil des loups | Assemblée |
 |---|---|
-| ![Assemblée](images/assemblee.jpg) | ![Nuit](images/nuit.jpg) |
+| ![Conseil](images/conseil.jpg) | ![Assemblée](images/assemblee.jpg) |
 
 | Réveil | Moment libre |
 |---|---|

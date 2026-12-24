@@ -9,6 +9,7 @@
   --feu: #f0a052;
   --braise: #d2602a;
   --loup: #c5222d;
+  --rouge: #7c090c;
   --sang: #6f1107;
   --foret: #12241f;
   --parchemin: #d8c7a0;
@@ -23,18 +24,15 @@
   --t-carte: 700ms;
   --t-nuit: 2400ms;
 
-  /* Lumière de la scène, changée par [data-phase] */
-  --ciel-haut: #050912;
-  --ciel-bas: #14263c;
-  --arbres-loin: #0d1a2a;
-  --arbres-pres: #050a12;
-  --sol: #0a121d;
-  --facade: #b9683a;
-  --fenetre: #ffd48a;
-  --lueur: 1;
-  --flamme: 1;
+  /* Lumière derrière les ombres, changée par [data-phase] */
+  --ciel-haut: #110102;
+  --ciel-bas: #7c090c;
+  --arbres-loin: #3a0508;
+  --halo: #a3141a;
 }
-[data-phase="libre"]     { --ciel-haut: #0d1530; --ciel-bas: #4a3a4a; --arbres-loin: #1b2236; }
-[data-phase="nuit"]      { --ciel-haut: #02040a; --ciel-bas: #0a1626; --arbres-loin: #070e19; --arbres-pres: #020409; --sol: #04080f; --facade: #13202f; --fenetre: #0a121d; --lueur: .12; --flamme: .3; }
-[data-phase="reveil"]    { --ciel-haut: #5d7480; --ciel-bas: #dcc79a; --arbres-loin: #58706a; --arbres-pres: #1c332c; --sol: #2a3f35; --facade: #7d6552; --fenetre: #2c2a26; --lueur: 0; --flamme: 0; }
-[data-phase="assemblee"] { --lueur: 1; }
+[data-phase="ouverture"] { --ciel-haut: #110102; --ciel-bas: #7c090c; --halo: #a3141a; }
+[data-phase="libre"]     { --ciel-haut: #0d1530; --ciel-bas: #5a4056; --arbres-loin: #1b2236; --halo: #a86a4a; }
+[data-phase="nuit"]      { --ciel-haut: #050102; --ciel-bas: #2c0305; --halo: #3a0407; }
+[data-phase="conseil"]   { --ciel-haut: #050102; --ciel-bas: #3c0406; --halo: #5a070a; }
+[data-phase="reveil"]    { --ciel-haut: #7f959c; --ciel-bas: #e6d3a6; --arbres-loin: #58706a; --halo: #f0dfb4; }
+[data-phase="assemblee"] { --ciel-haut: #060a13; --ciel-bas: #14263c; --arbres-loin: #0f2033; --halo: #e2702c; }
