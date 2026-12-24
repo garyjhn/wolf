@@ -28,9 +28,18 @@ Les vignettes viennent directement de YouTube : un clic ouvre la vidéo de CANAL
 | [L'arche, la nuit, sans personne](https://www.youtube.com/watch?v=81LqDUor82Y&t=252s) (ambiance, 4:12) | Le moment libre |
 | [Les cabanes derrière le foyer](https://www.youtube.com/watch?v=81LqDUor82Y&t=2725s) (ambiance, 45:25) | Le feu qui éclaire par derrière |
 
-### L'image centrale : les ombres
+### La référence principale : le générique
 
-L'affiche verticale de l'émission montre cinq silhouettes noires, sans visage, aux yeux blancs et rouges, penchées autour du titre sur un fond rouge. C'est l'image de référence de toute l'app. Nos treize ombres en reprennent l'idée avec des dessins à nous.
+Douze secondes de théâtre d'ombres, à regarder au ralenti : [épisode 1 de la saison 3, à partir de 3:57](https://www.youtube.com/watch?v=39qAgFUEvBg&t=237s). Le relevé plan par plan est dans le [DESIGN.md](../DESIGN.md).
+
+| Plan | Ce qu'on en garde |
+|---|---|
+| [La foule d'ombres sur fond rouge](https://www.youtube.com/watch?v=39qAgFUEvBg&t=237s) | L'ouverture, les yeux seuls dans le noir |
+| [Le loup rouge et la lune griffonnée](https://www.youtube.com/watch?v=39qAgFUEvBg&t=239s) | L'annonce de la victime |
+| [Les danseurs sur fond olive](https://www.youtube.com/watch?v=39qAgFUEvBg&t=240s) | Le moment libre et les quêtes |
+| [Le cercle des cabanes sur fond bleu](https://www.youtube.com/watch?v=39qAgFUEvBg&t=241s) | La nuit et l'assemblée |
+| [Le loup géant dans la forêt](https://www.youtube.com/watch?v=39qAgFUEvBg&t=243s) | Le conseil des loups |
+| [La main géante](https://www.youtube.com/watch?v=39qAgFUEvBg&t=246s) | L'annonce d'une quête |
 
 ## Matières et lumières
 
@@ -39,7 +48,7 @@ Photos libres de droits, affichées depuis Wikimedia Commons.
 | Image | À retenir | Crédit |
 |---|---|---|
 | <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Foggy_forest_-_Rinderschinken,_St._Jakob_in_Defereggen,_Tyrol.jpg?width=500" width="320" alt=""> | La forêt lointaine : plus c'est loin, plus c'est bleu. | [Ted Moravec, CC0](https://commons.wikimedia.org/wiki/File:Foggy_forest_-_Rinderschinken,_St._Jakob_in_Defereggen,_Tyrol.jpg) |
-| <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Campfire_and_sparks_in_Anttoora_3.jpg?width=500" width="320" alt=""> | Le feu : l'orange `feu` et `braise`, avec des étincelles. | [kallerna, CC BY-SA 3.0](https://commons.wikimedia.org/wiki/File:Campfire_and_sparks_in_Anttoora_3.jpg) |
+| <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Campfire_and_sparks_in_Anttoora_3.jpg?width=500" width="320" alt=""> | Le feu : l'orange `feu`, avec des étincelles. | [kallerna, CC BY-SA 3.0](https://commons.wikimedia.org/wiki/File:Campfire_and_sparks_in_Anttoora_3.jpg) |
 | <img src="https://commons.wikimedia.org/wiki/Special:FilePath/A-Frame_Cabin_Tye_Haus_(Unsplash).jpg?width=500" width="320" alt=""> | Les fenêtres et guirlandes chaudes sur un vert presque noir. | [Alex Robert, CC0](https://commons.wikimedia.org/wiki/File:A-Frame_Cabin_Tye_Haus_(Unsplash).jpg) |
 | <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Camping_%27pod%27_at_Low_Wray_Campsite_-_geograph.org.uk_-_3134671.jpg?width=500" width="320" alt=""> | L'ogive des cabanes, notre forme signature. | [Anthony Parkes, CC BY-SA 2.0](https://commons.wikimedia.org/wiki/File:Camping_%27pod%27_at_Low_Wray_Campsite_-_geograph.org.uk_-_3134671.jpg) |
 | <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Cowpens_Battlefield_lantern_tour_(469f83c1-e7ea-407e-85a8-0bf1b11ab197).jpg?width=500" width="320" alt=""> | Le conseil des loups : la nuit, avec un reste de lumière. | [NPS, domaine public](https://commons.wikimedia.org/wiki/File:Cowpens_Battlefield_lantern_tour_(469f83c1-e7ea-407e-85a8-0bf1b11ab197).jpg) |
@@ -52,16 +61,15 @@ Rendus de la [planche](planche.html), avec nos propres dessins.
 
 ![Ouverture](images/ouverture.jpg)
 
-| Conseil des loups | Assemblée |
+| | |
 |---|---|
-| ![Conseil](images/conseil.jpg) | ![Assemblée](images/assemblee.jpg) |
+| ![Moment libre](images/libre.jpg) | ![Quête](images/quete.jpg) |
+| ![Timer](images/chrono.jpg) | ![Assemblée](images/assemblee.jpg) |
+| ![Nuit](images/nuit.jpg) | ![Conseil des loups](images/conseil.jpg) |
+| ![Victime](images/victime.jpg) | ![Carton](images/jour.jpg) |
 
-| Réveil | Moment libre |
-|---|---|
-| ![Réveil](images/reveil.jpg) | ![Moment libre](images/libre.jpg) |
+![Fiches des participants](images/fiches.jpg)
 
-| Quête et timer | Admin |
-|---|---|
-| ![Quête](images/quete.jpg) | ![Admin](images/regie.jpg) |
+![Téléphones](images/telephones.jpg)
 
-![Téléphones des joueurs](images/telephones.jpg)
+![Admin](images/regie.jpg)

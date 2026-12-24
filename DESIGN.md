@@ -1,61 +1,61 @@
 ---
 name: Loup-Garou
-description: Treize ombres noires aux yeux brillants, sur un fond rouge. Certaines mentent.
+description: Un théâtre d'ombres en papier découpé. Du noir, des yeux blancs, une seule lumière à la fois.
 colors:
-  primary: "#f0a052"
-  nuit: "#060a13"
-  cabane: "#0e1a2b"
-  lune: "#1b3145"
+  primary: "#96141a"
+  encre: "#0b0709"
+  papier: "#f4f1ea"
+  rouge: "#96141a"
+  rouge-2: "#640d13"
+  olive: "#83843a"
+  olive-2: "#565a29"
+  bleu: "#23486c"
+  bleu-2: "#17324d"
+  sable: "#d9b98c"
+  lune: "#ddd0c4"
+  jaune: "#ffb800"
+  nuit: "#0b0f17"
+  cabane: "#111a26"
+  trait: "#24364a"
   brume: "#9db4cf"
-  creme: "#f3e5c5"
-  encre: "#17120e"
   feu: "#f0a052"
   feu-vif: "#f7b36e"
-  braise: "#d2602a"
-  ombre: "#030203"
-  oeil: "#f6efe6"
-  iris: "#c4574f"
-  rouge: "#7c090c"
-  loup: "#c5222d"
-  sang: "#6f1107"
-  foret: "#12241f"
-  parchemin: "#d8c7a0"
 typography:
   display:
-    fontFamily: "Stint Ultra Condensed, Bodoni 72 Smallcaps, serif"
-    fontSize: "10rem"
+    fontFamily: "Bahiana, Mouse Memoirs, Impact, sans-serif"
+    fontSize: "9rem"
     fontWeight: 400
-    lineHeight: 0.95
-    letterSpacing: "0.01em"
+    lineHeight: 0.88
+  over:
+    fontFamily: "Bahiana, Mouse Memoirs, Impact, sans-serif"
+    fontSize: "3.8rem"
+    fontWeight: 400
+    lineHeight: 1.1
   headline:
-    fontFamily: "Stint Ultra Condensed, Bodoni 72 Smallcaps, serif"
+    fontFamily: "Bahiana, Mouse Memoirs, Impact, sans-serif"
     fontSize: "3.25rem"
     fontWeight: 400
     lineHeight: 0.95
-  name:
-    fontFamily: "Stint Ultra Condensed, Bodoni 72 Smallcaps, serif"
-    fontSize: "1.7rem"
-    fontWeight: 400
-    lineHeight: 1.1
   engraved:
-    fontFamily: "Old Standard TT, Bodoni 72, serif"
-    fontSize: "1.1rem"
-    fontWeight: 700
-    lineHeight: 1.2
-    letterSpacing: "0.14em"
+    fontFamily: "Abril Fatface, Bodoni 72, serif"
+    fontSize: "3.6rem"
+    fontWeight: 400
+    lineHeight: 1
+    letterSpacing: "0.1em"
+  name:
+    fontFamily: "Jost, Futura, Century Gothic, sans-serif"
+    fontSize: "3.3rem"
+    fontWeight: 900
+    lineHeight: 1
+    letterSpacing: "-0.02em"
   body:
     fontFamily: "Jost, Futura, Century Gothic, sans-serif"
     fontSize: "1.0625rem"
     fontWeight: 400
     lineHeight: 1.4
-  word:
-    fontFamily: "Jost, Futura, Century Gothic, sans-serif"
-    fontSize: "17rem"
-    fontWeight: 300
-    lineHeight: 1
 rounded:
+  none: "0px"
   sm: "4px"
-  card: "10px"
 spacing:
   xs: "6px"
   sm: "12px"
@@ -63,278 +63,238 @@ spacing:
   lg: "40px"
   xl: "64px"
 components:
-  button-primary:
-    backgroundColor: "{colors.feu}"
+  button-player:
+    backgroundColor: "{colors.papier}"
     textColor: "{colors.encre}"
     rounded: "{rounded.sm}"
     height: "56px"
     padding: "0 26px"
-  button-primary-hover:
-    backgroundColor: "{colors.feu-vif}"
-  button-on-red:
-    backgroundColor: "{colors.creme}"
-    textColor: "{colors.encre}"
-    rounded: "{rounded.sm}"
-    height: "56px"
-  button-secondary:
-    textColor: "{colors.creme}"
-    rounded: "{rounded.sm}"
-    height: "56px"
-  vote-tile:
-    backgroundColor: "{colors.rouge}"
-    textColor: "{colors.creme}"
-    typography: "{typography.name}"
-    rounded: "{rounded.sm}"
-  vote-tile-selected:
-    backgroundColor: "{colors.loup}"
-    textColor: "{colors.oeil}"
-  card-back:
-    backgroundColor: "{colors.cabane}"
-    textColor: "{colors.creme}"
-    rounded: "{rounded.card}"
-  card-wolf:
-    backgroundColor: "{colors.loup}"
-    rounded: "{rounded.card}"
-  card-villager:
-    backgroundColor: "{colors.creme}"
-    textColor: "{colors.encre}"
-    rounded: "{rounded.card}"
-  phase-current:
+  button-admin:
     backgroundColor: "{colors.feu}"
     textColor: "{colors.encre}"
     rounded: "{rounded.sm}"
+    height: "56px"
+  button-admin-hover:
+    backgroundColor: "{colors.feu-vif}"
+  job-band:
+    backgroundColor: "{colors.jaune}"
+    textColor: "#000000"
+  vote-tile:
+    backgroundColor: "{colors.rouge-2}"
+    textColor: "{colors.papier}"
+    rounded: "{rounded.sm}"
+  victim-moon:
+    backgroundColor: "{colors.lune}"
+    textColor: "{colors.encre}"
 ---
 
 # Design System: Loup-Garou
 
-Planche vivante : ouvrir [`design/planche.html`](design/planche.html) dans un navigateur. Les boutons en haut changent la lumière du village. Les variables CSS sont dans [`design/tokens.css`](design/tokens.css).
+Planche vivante : ouvrir [`design/planche.html`](design/planche.html) dans un navigateur et cliquer sur les phases. Les scènes sont dans [`design/scenes/`](design/scenes), les variables CSS dans [`design/tokens.css`](design/tokens.css), les références en images dans [`design/inspiration.md`](design/inspiration.md).
 
-Les images de référence sont dans [`design/inspiration.md`](design/inspiration.md).
-
-![Les treize ombres à l'ouverture](design/images/ouverture.jpg)
+![La foule des ombres à l'ouverture](design/images/ouverture.jpg)
 
 ## Overview
 
-**Creative North Star : « Les ombres nous regardent »**
+**Creative North Star : « Le théâtre d'ombres »**
 
-Le cœur de la DA, ce sont les ombres : treize silhouettes noires sans visage, serrées les unes contre les autres, avec des yeux ouverts qui brillent. Une par joueur. Elles sont au centre de tous les écrans, plus grandes que tout le reste sauf le titre. On lit l'état de la partie dans leurs yeux : ouverts, fermés, ou vides pour les fantômes.
+Tout se passe comme derrière un drap éclairé : des formes noires en papier découpé, des yeux blancs, et une seule couleur de lumière à la fois. C'est la langue du générique de l'émission, relevé image par image. Nos dessins et nos compositions sont à nous.
 
-Derrière elles, un seul grand aplat de lumière change avec la phase. Le rouge sombre est la couleur de base, celle de l'ouverture et de la nuit. Le bleu nuit et l'orange du feu viennent pour l'assemblée, l'aube pâle pour le réveil.
-
-L'émission tient sur cette économie : du noir, du rouge, du crème, et presque rien d'autre. On la garde.
-
-L'app a trois modes, synchronisés en direct. Quand l'admin change de phase, la présentation et les téléphones suivent aussitôt.
-
-| Mode | Distance | Rôle | Densité |
-|---|---|---|---|
-| Présentation (projecteur du salon) | 3 à 5 m | Plonger la pièce dans l'ambiance, expliquer les règles, montrer le timer | Une idée par écran |
-| Utilisateur (téléphone du joueur) | 30 cm, caché | Un secret ou un geste | Une seule action par écran |
-| Admin (régie du présentateur) | 50 cm, dans le noir | Savoir où on en est, déclencher la suite | Tout visible sans défiler |
+Les ombres sont les personnages principaux. Une ombre par joueur, treize en tout.
 
 **Key Characteristics:**
-- Des ombres noires sans traits, dont seuls les yeux vivent.
-- Rouge sombre, noir et crème. Le bleu nuit et le feu pour l'assemblée.
-- Lettres hautes et étroites, comme gravées au-dessus d'une porte.
-- La lumière raconte la phase : les ombres restent, le fond change.
-- Des silences : un écran noir et un seul mot valent mieux qu'une animation.
+- Une seule lumière par écran : rouge, olive ou bleu. Jamais deux.
+- Du noir en masse : la moitié de l'image au moins. Les corps se fondent, il ne reste que les regards.
+- Des échelles démesurées : une tête qui sort du cadre à côté d'une silhouette minuscule.
+- Une bande de cinéma 2,35:1 sur fond noir, du grain, des poussières.
+- Un mouvement saccadé, 8 à 12 images par seconde, et des coupes franches.
 
-### Ce qu'on a vu à l'écran
+L'app a trois modes, synchronisés en direct. Quand l'admin change de phase, les autres suivent aussitôt.
 
-Relevé sur l'affiche et la bande-annonce de la saison 1, l'épisode 1 de la saison 3 et la vidéo d'ambiance officielle. La colonne de droite dit quoi en faire.
+| Mode | Distance | Rôle |
+|---|---|---|
+| Présentation (projecteur du salon) | 3 à 5 m | Plonger la pièce dans l'ambiance, donner la règle, montrer le timer |
+| Utilisateur (téléphone du joueur) | 30 cm, caché | Un secret ou un geste, une seule action par écran |
+| Admin (régie du présentateur) | 50 cm, dans le noir | Savoir où on en est, déclencher la suite |
 
-| Dans l'émission | Dans l'app |
-|---|---|
-| Affiche verticale : cinq ombres noires aux yeux blancs et rouges, penchées autour du titre, sur un dégradé rouge | **L'élément central** : les joueurs sont ces ombres |
-| Cabanes en ogive, disposées en rayons autour d'un foyer, filmées au drone | L'emblème au dos des cartes |
-| Nuit bleue, façades éclairées par le dessous, braises | L'assemblée : le feu éclaire les ombres par derrière |
-| Arche d'entrée en bois avec lanterne et panneau gravé | Écran d'accueil : on entre par l'arche |
-| Affiche S1 cadrée comme une caméra de surveillance : coins blancs, point REC | Réservé à la régie, qui est « derrière les écrans » |
-| Bande-annonce : un mot par carton, Futura fin, blanc sur noir puis noir sur blanc | Annonce des morts et des votes, mot par mot |
-| « JOUR 1 » minuscule au centre d'un écran noir, avec un filet orné | Transition entre deux tours |
-| Noms des joueurs en didone très étroite, reliés par une flèche tracée à la main | Nom du rôle à côté de la carte retournée |
-| Cartes carrées, aplat de couleur, motif noir façon linogravure, sur un socle métallique | Carte de rôle carrée, à maintenir pour voir |
-| Confessionnal en bois rouge sombre, une bougie | Coin confidences : une tablette à part, fond `sang` |
-| Règles racontées en images de conte, sur parchemin, avec rinceaux de roses | Écran des quêtes, `parchemin` |
-| Joueurs habillés dans une seule gamme par saison (bleus en S1, verts en S3) | Dress code possible : tous en bleu et denim |
-| Voix off qui commente avec humour des images très sérieuses | L'image reste grave, le texte peut être drôle |
+### Le générique, plan par plan
+
+Relevé tous les huitièmes de seconde sur [l'épisode 1 de la saison 3, de 3:57 à 4:09](https://www.youtube.com/watch?v=39qAgFUEvBg&t=237s). Douze secondes, huit plans.
+
+| Temps | Lumière | Composition | Mouvement et transition | Chez nous |
+|---|---|---|---|---|
+| 3:56,8 | Noir, puis rouge | Quatre paires d'yeux dans le noir | Coupe franche depuis la forêt en plein jour. La lumière s'ouvre au centre comme un iris | `ouverture` : les yeux d'abord, la lumière ensuite |
+| 3:57 à 3:58 | Rouge | Une foule d'ombres, de l'enfant minuscule au géant coupé par le cadre | Recul rapide de la caméra, les corps glissent à des vitesses différentes | `ouverture` : treize ombres, treize tailles |
+| 3:58,1 | Rouge | Un visage immense, puis on traverse son œil | L'œil avale l'image, rayons grattés, plan suivant | Transition vers la première phase, en option |
+| 3:58,3 à 3:58,7 | Rouge | Un loup noir se dresse sur ses pattes arrière, gueule ouverte | Quelques poses tenues, pas d'images intermédiaires. Cercles grattés à la craie | `carte-loup` |
+| 3:58,8 à 3:59,4 | Rouge et noir inversés | Le loup devient rouge et géant, la nuit devient noire. Une lune griffonnée | L'inversion fait la coupe | `victime` : le loup rouge ouvre la gueule sur la lune |
+| 3:59,5 à 4:00,3 | Olive | Des corps longs et maigres dansent sur des blocs de pierre, herbes au pied | Poses tenues, rythme sec | `libre`, `quete`, `chrono` |
+| 4:00,4 à 4:01,8 | Bleu | La même danse vire au bleu en une image, puis le sol s'enroule et devient le cercle des cabanes. Titre beige | La couleur change, la pose continue | `nuit`, `assemblee` |
+| 4:02 à 4:04 | Rouge | Un loup géant penché sur une fillette, entre les troncs | La caméra remonte, le loup cligne une fois et baisse la tête | `conseil` : trois loups penchés sur le village |
+| 4:04 à 4:08,7 | Olive | Un enfant tend une main plus grande que lui vers nous. Titre de l'épisode | Le poing sort de l'ombre et s'ouvre d'un coup | `quete` : la main géante tient la clé |
+| 4:08,8 | Noir | « JOUR 1 » minuscule et son filet orné | Coupe franche, silence | Le carton noir |
+
+Constantes de tous les plans : bande de 2,35:1, coins qui tombent dans le noir, grain de pigment, poussières blanches, bords coupés aux ciseaux, crédits blancs posés par-dessus l'action sans la contourner.
 
 ## Colors
 
-Du rouge sombre, du noir, du crème. Le reste est un éclairage de passage.
+Trois lumières. Chacune a un cœur, un milieu et un bord presque noir, en dégradé radial. Les valeurs ont été prélevées sur les images puis arrondies.
 
 ### Primary
-- **Rouge** (`rouge`) : le fond de l'app, en dégradé vertical `#110102` vers `rouge`, puis noir en bas. Texte `creme` dessus (8,9:1).
-- **Ombre** (`ombre`) : le corps des silhouettes et le bas de l'écran, où tout se fond.
-- **Œil** (`oeil`) et **Iris** (`iris`) : les yeux des ombres, et rien d'autre.
-
-### Secondary
-- **Loup** (`loup`) : la face de la carte loup, la case choisie au vote, la victoire des loups.
-- **Feu** (`feu`, alias `primary`) : l'action principale de l'admin et la phase en cours. Texte `encre` dessus (8,7:1).
-- **Braise** (`braise`) : la lueur derrière les ombres pendant l'assemblée. Jamais en petit texte.
-- **Sang** (`sang`) : fond du coin confidences, sur une tablette à part.
-
-### Tertiary
-- **Forêt** (`foret`) : le jour, le réveil, les quêtes en extérieur.
-- **Parchemin** (`parchemin`) : les règles et les quêtes. Texte `encre` dessus (11,2:1).
+- **Rouge** (`rouge`, `rouge-2`) : les loups, le danger, l'ouverture. Texte `papier` : 7,7:1 au cœur.
+- **Olive** (`olive`, `olive-2`) : le jeu, les gens éveillés, les quêtes. Texte `papier` : 3,5:1 au cœur, donc grands titres et chiffres seulement. Les consignes se placent sur `olive-2` (6,4:1).
+- **Bleu** (`bleu`, `bleu-2`) : le village, la nuit, l'assemblée. Texte `papier` : 8,4:1.
 
 ### Neutral
-- **Nuit** (`nuit`) : le ciel de l'assemblée et les cartons noirs.
-- **Cabane** (`cabane`) : surfaces posées sur la nuit, dos des cartes.
-- **Lune** (`lune`) : contrôles au repos et traits fins.
-- **Brume** (`brume`) : texte secondaire (9,3:1 sur `nuit`) et tout ce qui touche aux fantômes.
-- **Crème** (`creme`) : texte principal (15,9:1 sur `nuit`) et cartes du village.
-- **Encre** (`encre`) : texte sur fond clair. Un noir chaud, jamais `#000` pour du texte.
+- **Encre** (`encre`) : toutes les silhouettes. Un noir un peu chaud.
+- **Papier** (`papier`) : les yeux et le texte. Rien d'autre n'est blanc.
+- **Lune** (`lune`) et **Sable** (`sable`) : la lune, le dos des cartes, quelques fenêtres.
+- **Jaune** (`jaune`) : le bandeau de métier sur les fiches des participants, et nulle part ailleurs.
+- **Nuit**, **Cabane**, **Trait**, **Brume**, **Feu** : l'admin seulement.
 
 ### La lumière par phase
 
-Une phase change les variables du ciel, des arbres et du halo derrière les ombres, avec une transition lente. Les valeurs sont dans `design/tokens.css`, sous `[data-phase]`.
-
-| Phase | Lumière | Le projecteur montre |
-|---|---|---|
-| Ouverture | Rouge | Le titre, toutes les ombres, yeux ouverts |
-| Moment libre | Crépuscule mauve, lueur chaude | Les ombres clignent des yeux |
-| Le village s'endort | Rouge presque noir | Les yeux se ferment un par un |
-| Conseil des loups | Rouge presque noir | Tous les yeux fermés, trois paires d'yeux rouges dans le noir au-dessus |
-| Réveil | Aube pâle, forêt verte | Carton noir, puis les yeux se rouvrent, sauf un |
-| Quête 1, les objets | Parchemin | La règle, puis la grille de 12 objets et le timer |
-| Quête 2, les scellés | Nuit, une lanterne sur le coffre | La règle, puis le coffre et le timer |
-| Assemblée | Nuit bleue, feu derrière | Les ombres ; celle qui vient de voter cligne des yeux |
-| Victoire du village | Lever de soleil, tous les yeux ouverts | « Le village a gagné » |
-| Victoire des loups | Fond `loup`, seuls les loups gardent les yeux ouverts, en rouge | « Les loups ont gagné » |
+| Phase | Scène | Lumière | Texte |
+|---|---|---|---|
+| Ouverture | `ouverture.svg` | Rouge | Ce soir / Loup-garou |
+| Début d'un jour | carton noir | Aucune | Jour 2 |
+| Moment libre | `libre.svg` | Olive | Jour 2 / Moment libre |
+| Quête, annonce | `quete.svg` | Olive | Quête du jour / son nom |
+| Quête, règle et timer | `chrono.svg` | Olive | La règle à gauche, le timer à droite |
+| Assemblée | `assemblee.svg` | Bleu | Jour 2 / L'assemblée |
+| Le village s'endort | `nuit.svg` | Bleu | Nuit 2 / Le village s'endort |
+| Conseil des loups | `conseil.svg` | Rouge | Les loups / ouvrent les yeux |
+| Réveil, annonce de la victime | `victime.svg` | Rouge sur noir | Cette nuit / le prénom, écrit dans la lune |
+| Victoire du village | `libre.svg` | Olive | Le village / a gagné |
+| Victoire des loups | `conseil.svg` | Rouge | Les loups / ont gagné |
 
 ### Named Rules
-**The Same Eyes Rule.** Toutes les ombres vivantes ont les mêmes yeux : même blanc, même iris, même façon de cligner. Des yeux rouges sur une seule ombre désigneraient un loup. Les yeux rouges du conseil flottent dans le noir, à une place fixe, sans lien avec un joueur.
+**The One Light Rule.** Un écran, une couleur. Si une scène a besoin d'une deuxième teinte, c'est du noir ou du blanc.
 
-**The Neighbour Rule.** Vu à deux mètres, le téléphone d'un loup et celui d'un villageois sont identiques. Tous les téléphones vivants sont rouges, donc la carte rouge du loup ne se remarque pas. Même luminosité, mêmes boutons, aucun son, aucune vibration.
+**The Same Eyes Rule.** Les ombres des joueurs ont toutes les mêmes yeux blancs, sans pupille. Une pupille noire désigne un loup : elle n'existe que sur les loups des scènes, jamais sur l'ombre d'un joueur.
+
+**The Neighbour Rule.** Les téléphones des joueurs sont tous rouges et tous pareils. Même bouton, même luminosité, aucun son, aucune vibration. Seule la carte retournée change, à l'écart et le temps d'un appui.
 
 ## Typography
 
-**Display Font:** Stint Ultra Condensed (repli Bodoni 72 Smallcaps)
-**Body Font:** Jost (repli Futura)
-**Label Font:** Old Standard TT gras, très espacé
+**Display Font :** Bahiana, des capitales étroites découpées à la main, proches des crédits du générique
+**Label Font :** Abril Fatface, pour les cartons « Jour 2 »
+**Body Font :** Jost, un Futura libre, pour les consignes et les fiches
 
-Les trois sont sur Google Fonts, à charger avec `next/font/google`. Stint Ultra Condensed est la plus proche des noms incrustés dans l'émission. Jost descend du Futura des cartons de la bande-annonce. Old Standard TT reprend le petit « JOUR 1 » gravé.
+Les trois sont sur Google Fonts, à charger avec `next/font/google`.
 
 ### Hierarchy
-- **Display** (400, 10rem sur une image de 1920, soit 8,4 % de la largeur) : le titre de la phase au projecteur, en capitales. Un seul par écran.
-- **Headline** (400, 52px) : titre d'un écran de téléphone, en capitales. 34px dans la régie.
-- **Name** (400, 27px) : prénoms, partout. En casse normale, jamais tronqués. Deux Sacha : écrire « Sacha D. » et « Sacha H. ».
-- **Engraved** (700, 18px, espacement 0,14em) : « Jour 2 », « Nuit 2 ». Rien d'autre.
-- **Body** (400, 17px) : consignes, en une phrase. 600 pour les boutons, 18px.
-- **Timer** (400, 34 % de la hauteur de l'écran) : les chiffres d'une quête, dans la police Display.
-- **Word** (300, 17rem sur une image de 1920, soit 14 % de la largeur) : le mot seul sur écran noir.
+- **Crédit** (Bahiana, 7,6 % de la largeur) : deux lignes centrées, une petite (42 %) puis une grande. « Nuit 2 / Le village s'endort ». Posé par-dessus l'action, comme dans le générique.
+- **Timer** (Bahiana, 21 % de la largeur) : quatre chiffres, sans deux-points, chacun dans une case de largeur fixe.
+- **Carton** (Abril Fatface, 3 % de la largeur, espacement 0,1em) : minuscule au centre du noir, un filet orné dessous.
+- **Headline** (Bahiana, 52px) : titre d'un écran de téléphone.
+- **Nom de fiche** (Jost 900 italique, capitales) et **métier** (Jost 800 italique, capitales).
+- **Body** (Jost 400, 17px) : consignes, en une phrase. Au projecteur, 2,15 % de la largeur en graisse 500.
 
-Au projecteur, aucun texte sous 28px sur une image de 1920 de large.
-
-### Named Rules
-**The One Word Rule.** Une annonce importante passe mot par mot, chaque mot seul au centre, en coupe franche : `CETTE NUIT` / `LE VILLAGE` / `A PERDU` / `EYTAN`. Alterner fond `nuit` et fond `creme` sur le mot qui compte.
+Deux Sacha : écrire « Sacha D. » et le second avec l'initiale de son nom.
 
 ## Layout
 
-- **Projecteur** : 16:9 plein écran, sans curseur ni défilement. Titre en haut au centre. Les ombres occupent toute la largeur et les deux tiers bas : les plus grandes sur les bords, les plus petites au milieu, pour qu'elles se penchent vers le titre. Prénoms sur le noir, en bas, sur deux lignes alternées.
-- **Téléphone** : une colonne, marges de 22px égales à gauche et à droite. Titre en haut, contenu au milieu, bouton en bas sous le pouce. Respecter `env(safe-area-inset-bottom)`.
-- **Grille de vote** : trois colonnes, écart de 6px, pour que 12 ombres tiennent sans défiler sur 390 × 844.
-- **Régie** : trois colonnes alignées en haut (phases, joueurs, son et action). Sous 1000px, une seule colonne, l'action suivante d'abord.
-- Espacement : 6 / 12 / 22 / 40 / 64. Serré dans un groupe, large entre deux groupes.
+- **Présentation** : fond noir 16:9, bande 2,35:1 centrée. La scène remplit la bande, le grain passe dessus, le texte en dernier. Aucun curseur.
+- **Place du texte** : au centre par défaut. `--x` et `--y` le décalent quand un visage passe dessous, voir l'objet `PH` de la planche.
+- **Téléphone** : une colonne, marges égales de 22px, bouton en bas sous le pouce, `env(safe-area-inset-bottom)` respecté.
+- **Grille de vote** : trois colonnes, écart de 6px, pour tenir sans défiler sur 390 × 844.
+- **Admin** : trois colonnes (phases, joueurs, son et action). Sous 1000px, une seule.
 
 ## Elevation & Depth
 
-La profondeur vient de la lumière, pas des cadres. Trois plans suffisent : le ciel, une forêt lointaine en option, les ombres. Les ombres sont toujours éclairées par derrière, jamais de face.
+Pas d'ombre portée : la profondeur vient des tailles et de trois valeurs de noir. Le plus loin est teinté par la lumière (`#4a0d11` sur rouge, `#10243a` sur bleu), le plus proche est `encre`.
 
-### Shadow Vocabulary
-- **Carte posée** (`box-shadow: 0 18px 30px #0009`) : la carte de rôle, seul objet qui a une ombre.
-- **Foyer** (dégradé radial `feu` vers `braise` vers transparent) : derrière les ombres, uniquement au projecteur.
-
-Un grain léger (`feTurbulence`, opacité 0,16, mode `overlay`) est permis sur le projecteur. Pas sur les téléphones : il coûte de la batterie et gêne la lecture.
+- **Grain** : `design/scenes/grain.png`, tuile de 512px par-dessus chaque scène, déplacée quatre fois par demi-seconde. Il s'applique aussi aux fiches et aux téléphones de la planche ; le retirer des téléphones si la batterie souffre.
+- **Vignette** : elle est dans le dégradé de la lumière. Ne pas en ajouter une autre.
 
 ## Shapes
 
-- **L'ombre** est la forme signature : contour organique, tête ovale un peu penchée, épaules tombantes, un seul signe distinctif (queue de cheval, bonnet, chapeau, capuche). Aucun détail à l'intérieur du noir : ni bouche, ni nez, ni vêtement.
-- **L'œil** : une amande irrégulière, jamais symétrique, un peu trop grande pour la tête. Les deux yeux n'ont pas la même taille.
-- **L'ogive** des cabanes reste dans l'emblème seulement.
-- **Le carré** est réservé aux cartes, avec un bord noir épais (5 % du côté) et un angle de 10px.
-- **Les contrôles** ont un angle de 4px, comme une planche coupée. Pas de pilules.
-- **La flèche à la main** : trait crème de 4px, bouts ronds, un seul arc. Elle relie un nom à une carte, rien d'autre.
-- **Le trait linogravure** : bords légèrement mangés avec `feDisplacementMap` (échelle 1,4 à 3,2), sur les cartes et l'emblème seulement.
-
-L'emblème est un cercle de treize cabanes autour d'un feu (`#cercle` dans la planche). Il est au dos de toutes les cartes et sert d'icône à l'app.
+- **Papier découpé** : contours en petites facettes irrégulières, jamais de courbe parfaite. C'est `chemin()` dans le générateur.
+- **Humains en buste** : tête ovale, cou fin, épaules tombantes, un seul signe distinctif (chignon, chapeau, bonnet). Rien à l'intérieur du noir.
+- **Humains en pied** : très longs, très maigres, articulations marquées, doigts écartés.
+- **Yeux humains** : deux galets blancs de tailles différentes, un peu penchés.
+- **Loups** : angles, oreilles en lames, poils en dents de scie, amande blanche à pupille noire.
+- **Lune** : un disque mal coupé, entouré de cercles griffonnés.
+- **Ogive** : la forme des cabanes et de leurs portes.
+- **Contrôles** : angle de 4px. Les scènes et les fiches n'ont aucun arrondi.
 
 ## Components
 
+### Les scènes
+Huit scènes et quatre cartes, en SVG animés et sans texte, à afficher telles quelles.
+
+```html
+<div class="bande">
+  <img src="/scenes/nuit.svg?3" alt="">
+  <h1 class="credit"><small>Nuit 2</small>Le village s'endort</h1>
+</div>
+```
+
+- Changer le numéro après `?` à chaque affichage : l'animation repart de zéro. C'est indispensable pour `ouverture`, où les yeux s'allument avant la lumière.
+- Pour modifier un dessin : `design/scenes/generer.py`, puis `python3 generer.py`. Ne pas retoucher les SVG à la main.
+
 ### Les ombres
-Le composant principal, sur la présentation, au vote et chez les fantômes. Les 13 dessins sont dans [`design/ombres.json`](design/ombres.json) : `corps` (tracés SVG), `yeux` (x, y, taille, angle), `rot` et `miroir`. Le rendu est la fonction `corps()` de la planche, à reprendre telle quelle.
-- **Choix** : à l'arrivée, chaque joueur choisit son ombre parmi celles qui restent. L'app n'en attribue jamais une d'après un prénom.
-- **Vivant** : corps noir, yeux ouverts, un clignement de temps en temps, chacun à son rythme.
-- **Endormi** : une simple courbe claire à la place de l'œil.
-- **Fantôme** : silhouette pâle et translucide, yeux vides, bas du corps qui s'efface. Elle garde sa place dans le groupe.
-- **A voté** : un clignement appuyé. Ne jamais montrer pour qui.
-- **Désigné** : tous les regards se tournent vers l'accusé (variable `--rx` sur l'iris, voir `regarder()` dans la planche). C'est l'image forte de l'assemblée.
+Treize bustes dans [`design/ombres.json`](design/ombres.json) : `corps` (tracés), `yeux` (x, y, taille, angle), `rot`, `miroir`. Le rendu est la fonction `corps()` de la planche.
+- **Choix** : chaque joueur choisit son ombre. L'app n'en attribue jamais une d'après un prénom.
+- **Vivant** : yeux ouverts, un clignement de temps en temps. **Endormi** : deux courbes blanches. **Fantôme** : silhouette pâle, yeux vides, bas du corps effacé.
 - L'ordre est celui des places, jamais celui des rôles.
 
-### La carte de rôle
-Secrète par défaut. Le dos est identique pour tous.
-- **Repos** : fond d'écran rouge, dos de carte bleu nuit, emblème crème, bouton « Maintenir pour voir ».
-- **Maintenu** : la carte pivote en 700ms, le nom du rôle apparaît avec la flèche.
-- **Relâché, onglet quitté ou écran verrouillé** : retour immédiat au dos (`pointerup`, `pointercancel`, `blur`, `visibilitychange`).
-- **Faces** : loup noir sur `loup`. Villageois `encre` sur `creme`. Rôles spéciaux, pas encore choisis : un aplat franc et un motif noir, sans rouge.
+### La fiche d'un participant
+Le format de l'émission, au 4:5.
+- **Photo** : buste, regard caméra, visage grave, fond rouge uni, lumière rouge sur les bords des cheveux. Bas de l'image fondu dans le noir.
+- **Nom** : prénom en Jost 900 italique, capitales, blanc, en bas à gauche.
+- **Métier** : juste dessous, dans un bandeau `jaune` penché de 2 degrés, texte noir.
+- **Sans photo** : l'ombre du joueur prend sa place.
+
+### Les cartes
+Carrées, bord `papier`, dos commun à emblème beige (treize cabanes autour d'un feu).
+- `carte-loup` : loup noir sur rouge. `carte-village` : trois ombres sur olive. `carte-special` : une ombre seule sur bleu, en attendant le choix des rôles.
+- Au téléphone, la carte se voit tant que le doigt appuie et se cache sur `pointerup`, `pointercancel`, `blur` et `visibilitychange`.
 - Le téléphone ne reçoit que son propre rôle. Un rôle caché en CSS est un rôle visible.
 
-### Boutons
-- **Principal** : fond `creme` sur les écrans rouges, fond `feu` dans l'admin. 56px de haut, pleine largeur sur téléphone. Un verbe et son objet : « Voter contre Eytan », « Réveiller le village ».
-- **Secondaire** : trait `brume` de 1px, fond transparent.
-- **Survol** : fond `feu-vif` dans l'admin. **Appui** : descend de 1px, échelle 0,985, en 120ms. **Focus** : contour `feu` de 2px, décalé de 3px.
-- **Envoi** : le libellé devient « Vote envoyé ». **Échec** : « Pas de réseau. Réessaie. », sans rouge.
-
-### Le vote
-- Une grille d'ombres aux yeux fermés, le prénom dessous. L'ombre choisie ouvre les yeux, son fond passe en `loup` avec un contour `creme`.
-- Rien n'est présélectionné. Le bouton reste inactif et dit « Choisis un prénom ».
-- On peut changer d'avis jusqu'à ce que le présentateur ferme le vote.
-
-### L'écran des règles
-En mode présentation, avant chaque phase nouvelle et chaque quête.
-- Fond `parchemin`, texte `encre`, titre en Display.
-- Trois lignes au maximum, une action par ligne, 48px au minimum sur une image de 1920.
-- Le présentateur explique à l'oral : l'écran donne les mots clés, pas le discours.
-
-### Le timer
-En grand sur la présentation, pendant les quêtes seulement.
-- **Forme** : minutes et secondes en Stint Ultra Condensed, sans deux-points, entre deux filets ornés, comme dans l'émission. Chaque chiffre a une largeur fixe pour que rien ne tremble.
-- **Départ** : l'admin choisit la durée et lance. Aucune durée par défaut, aucun lancement automatique.
-- **En pause** : les chiffres passent à 50 % d'opacité et « En pause » s'affiche dessous.
-- **Dix dernières secondes** : l'écran s'inverse à chaque seconde, `encre` sur `parchemin` puis `parchemin` sur `encre`. Pas de rouge.
-- **Sur fond `nuit`** (quête du coffre) : chiffres `creme`, inversion vers `creme`.
-- **Zéro** : « C'est fini », en coupe franche. Le timer ne change jamais de phase tout seul.
-- **Admin** : le même timer en 34px, avec « Lancer », « Mettre en pause » et « Ajouter 30 secondes ».
-- **Synchronisation** : enregistrer l'heure de fin en base et calculer le reste sur chaque écran. Ne pas envoyer un message par seconde.
-- **Avec `prefers-reduced-motion`** : pas d'inversion, le texte « Dernières secondes » suffit.
+### L'écran de quête
+Deux temps : l'annonce (`quete.svg` et le nom), puis la règle et le timer sur `chrono.svg`.
+- **Règle** : trois lignes au maximum, une action par ligne. Le présentateur explique le reste à l'oral.
+- **Timer** : l'admin choisit la durée et lance. Aucune durée par défaut.
+- **En pause** : chiffres à 50 % et « En pause » dessous.
+- **Dix dernières secondes** : l'image s'inverse à chaque seconde, silhouettes olive sur noir, comme le passage au négatif du générique (`filter` ou deuxième SVG).
+- **Zéro** : « C'est fini », coupe franche. Le timer ne change jamais de phase seul.
+- **Admin** : « Lancer », « Mettre en pause », « Ajouter 30 secondes ».
+- **Synchronisation** : enregistrer l'heure de fin en base, calculer le reste sur chaque écran.
 
 ### Le carton noir
-Fond `nuit`, tout s'arrête. Il sert à ouvrir un tour (« Jour 2 » et son filet), à annoncer un mort et à donner son camp. Le présentateur le fait avancer, jamais une minuterie.
+Noir complet, « Jour 2 » et son filet. Le présentateur le fait avancer.
+
+### Boutons
+- **Joueur** : fond `papier`, texte `encre`. **Admin** : fond `feu`. 56px de haut, un verbe et son objet : « Voter contre Eytan ».
+- **Appui** : descend de 1px, échelle 0,985, 120ms. **Focus** : contour `feu` de 2px, décalé de 3px.
+- **Envoi** : « Vote envoyé ». **Échec** : « Pas de réseau. Réessaie. », sans rouge.
+
+### Le vote
+Une grille d'ombres aux yeux fermés. L'ombre choisie ouvre les yeux, son fond s'éclaire, contour `papier`. Rien n'est présélectionné, et on peut changer d'avis jusqu'à la fermeture du vote.
 
 ### L'écran fantôme
-Le téléphone quitte le rouge et passe en bleu, du noir vers la brume. Titre « Tu es un fantôme », son ombre devenue pâle, et un seul bouton : « Lever la main », pour « Rappelle ton ex ».
+Le téléphone quitte le rouge pour le bleu. « Tu es un fantôme », l'ombre devenue pâle, un seul bouton.
 
-### La régie
-- L'action suivante est le seul bouton plein.
-- Les rôles sont masqués par défaut et s'affichent au maintien, comme pour les joueurs.
-- Coins de caméra blancs et point REC autorisés ici, autour du retour projecteur.
-- Le timer n'existe que pour les quêtes. Ailleurs, le présentateur décide du rythme.
+### L'admin
+Sobre et sans grain. L'action suivante est le seul bouton plein. Les rôles sont masqués et s'affichent au maintien.
 
 ## Motion
 
-Le mouvement est lent chez les ombres et brutal dans les annonces.
+Tout avance par saccades, comme un pantin filmé image par image. En CSS : `steps()`, jamais de courbe douce au projecteur.
 
-| Moment | Mouvement | Durée |
+| Moment | Mouvement | Réglage |
 |---|---|---|
-| Changer de phase | La lumière glisse, rien ne bouge de place | 2400ms, `cubic-bezier(.65,0,.35,1)` |
-| Le village s'endort | Les yeux se ferment un par un, de gauche à droite | 180ms d'écart |
-| Cligner | L'œil s'écrase puis se rouvre | 250ms, toutes les 5 s environ |
-| Regarder l'accusé | Les iris glissent ensemble | 500ms, `cubic-bezier(.22,1,.36,1)` |
-| Annonce mot par mot | Coupe franche, aucun fondu | au clic du présentateur |
-| Retourner la carte | Rotation sur l'axe vertical | 700ms, `cubic-bezier(.22,1,.36,1)` |
-| Appuyer | 1px et échelle 0,985 | 120ms |
+| Arrivée d'une scène | Coupe franche, puis la caméra recule de 7 % | 6 s, `steps(48)` |
+| Ouverture | Les yeux seuls dans le noir, puis la lumière s'ouvre en cercle | 1,3 s d'attente, 1,5 s, `steps(15)` |
+| Crédit | Le texte apparaît en fines lames horizontales | 0,55 s, `steps(6)`, 0,25 s après la coupe |
+| Clignement | Trois images | toutes les 6 s, décalé pour chaque ombre |
+| Danseurs, clé, coureurs | Quatre poses tenues | 3,2 s, `steps(1)` |
+| Grain | Quatre positions | 0,5 s, `steps(1)` |
+| Retourner la carte (téléphone) | Rotation | 700ms, `cubic-bezier(.22,1,.36,1)` |
 
-Les regards qui se tournent vers l'accusé sont le grand moment de la soirée : ne rien ajouter qui leur fasse concurrence. Le corps des ombres ne bouge jamais. Avec `prefers-reduced-motion`, plus de clignement et les changements sont instantanés.
+Les phases s'enchaînent sans fondu. Avant l'annonce d'une victime, tenir le noir et couper la musique : c'est le présentateur qui lance l'image. Avec `prefers-reduced-motion`, tout est fixe.
 
 ## Sound
 
@@ -346,8 +306,6 @@ La bande originale officielle de Leonardo Dessi a un morceau par phase. Le son s
 | Moment libre | Une heure d'ambiance CANAL+ (feu, village, piano) | `81LqDUor82Y` |
 | Le village s'endort | Le village s'endort | `LBk5QPr1ins` |
 | Conseil des loups | Réveil des loups | `CVu0L-WEnNQ` |
-| Rôle spécial, voyante | La voyante | `dLQ6emUE37U` |
-| Rôle spécial, guérisseuse | La sorcière | `2XGLx_a0YhI` |
 | Réveil | Le village se réveille | `RHz3A3xRxFs` |
 | Quête | Entre chien et loup | `BqLI-WY-GnQ` |
 | Débat | Temps calme | `IPfxRL-H9TI` |
@@ -376,22 +334,18 @@ L'attribution suit les titres des morceaux. À ajuster à l'oreille avant le dé
 ## Do's and Don'ts
 
 ### Do:
-- **Do** tester le projecteur dans le noir : le contour des ombres doit rester lisible, même avec un projecteur fatigué. Si le noir se perd, éclaircir le fond, pas les ombres.
-- **Do** fermer tous les yeux pendant le conseil des loups, y compris ceux des loups.
-- **Do** mettre les ombres au centre : si un écran de présentation n'en a pas, il lui faut une bonne raison (règles, timer, carton noir).
-- **Do** garder une seule action pleine par écran.
-- **Do** baisser la luminosité générale des téléphones la nuit : rouge presque noir, pas de grand aplat clair.
-- **Do** garder les cibles tactiles à 52px, avec un minimum de 44px.
-- **Do** aligner les bords gauche et droit de tous les blocs d'un écran.
+- **Do** remplir la moitié de l'image de noir.
+- **Do** couper les personnages les plus proches par le bord du cadre.
+- **Do** poser le texte par-dessus les silhouettes, en blanc, sans fond ni ombre.
+- **Do** tester le projecteur dans le noir du salon. Si les corps se perdent, éclaircir la lumière, pas les corps.
+- **Do** garder des cibles tactiles de 44px au minimum et des bords gauche et droit égaux.
 
 ### Don't:
-- **Don't** utiliser le violet des premiers blocs Notion comme fond.
-- **Don't** donner aux ombres un visage, une bouche, des habits ou une couleur.
-- **Don't** se servir du rouge pour dire « erreur » : ici, le rouge est le décor.
-- **Don't** reprendre le logo de l'émission, ses cartes, ses photos ou celles du jeu de société. Les ombres, l'emblème et le loup de la planche sont des dessins originaux.
-- **Don't** faire apparaître des éléments au défilement, ni animer une liste ligne par ligne.
-- **Don't** ajouter une légende sous une image ou un petit surtitre au-dessus d'un titre.
-- **Don't** poser des emoji, du verre dépoli, des néons ou une police « horreur » dégoulinante.
+- **Don't** mélanger deux lumières, ni ajouter du violet.
+- **Don't** dessiner un visage, une bouche ou des habits aux ombres des joueurs.
+- **Don't** lisser : ni courbe parfaite, ni fondu, ni animation à 60 images par seconde au projecteur.
+- **Don't** reprendre le logo, les cartes, les captures ou les personnages de l'émission. Le repo est public : on garde la langue, pas les dessins.
+- **Don't** utiliser une police « horreur » dégoulinante, des emoji, des néons ou du verre dépoli.
 - **Don't** afficher de timer hors des quêtes, ni choisir une durée à la place du présentateur.
 
 ## Sources
@@ -401,4 +355,4 @@ L'attribution suit les titres des morceaux. À ajuster à l'oreille avant le dé
 - [Une heure d'images et de sons d'ambiance, CANAL+](https://www.youtube.com/watch?v=81LqDUor82Y)
 - [Bande originale, Leonardo Dessi](https://music.youtube.com/playlist?list=OLAK5uy_kcsBdiNHFDHnFh9c9I4ZTY1_3fm8My5Yk)
 
-Les couleurs ont été échantillonnées sur des captures de ces vidéos puis ajustées pour le contraste. Les polices sont des équivalents libres, choisis en comparant avec les images.
+Les couleurs ont été prélevées sur des captures du générique. Les polices sont des équivalents libres, choisis en comparant avec les images.

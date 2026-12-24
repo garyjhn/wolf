@@ -1,38 +1,33 @@
 /* Tokens de l'app Loup-Garou. Source : DESIGN.md. */
 :root {
-  --nuit: #060a13;
-  --cabane: #0e1a2b;
-  --lune: #1b3145;
-  --brume: #9db4cf;
-  --creme: #f3e5c5;
-  --encre: #17120e;
-  --feu: #f0a052;
-  --braise: #d2602a;
-  --loup: #c5222d;
-  --rouge: #7c090c;
-  --sang: #6f1107;
-  --foret: #12241f;
-  --parchemin: #d8c7a0;
+  /* Papier découpé */
+  --encre: #0b0709;
+  --papier: #f4f1ea;
+  --creme: #f4f1ea;
+  --sable: #d9b98c;
+  --lune: #ddd0c4;
+  --jaune: #ffb800;
 
-  --titre: "Stint Ultra Condensed", "Bodoni 72 Smallcaps", serif;
-  --gravure: "Old Standard TT", "Bodoni 72", serif;
+  /* Une seule lumière par écran : coeur, milieu, bord */
+  --rouge: #96141a;  --rouge-2: #640d13;  --rouge-3: #17070a;
+  --olive: #83843a;  --olive-2: #565a29;  --olive-3: #12140f;
+  --bleu: #23486c;   --bleu-2: #17324d;   --bleu-3: #0a0d14;
+
+  /* Interface (admin) */
+  --nuit: #0b0f17;
+  --cabane: #111a26;
+  --trait: #24364a;
+  --brume: #9db4cf;
+  --feu: #f0a052;
+
+  --titre: "Bahiana", "Mouse Memoirs", Impact, sans-serif;
+  --gravure: "Abril Fatface", "Bodoni 72", serif;
   --texte: "Jost", "Futura", "Century Gothic", sans-serif;
 
   --sort: cubic-bezier(.22, 1, .36, 1);
-  --aller: cubic-bezier(.65, 0, .35, 1);
   --t-doigt: 120ms;
   --t-carte: 700ms;
-  --t-nuit: 2400ms;
-
-  /* Lumière derrière les ombres, changée par [data-phase] */
-  --ciel-haut: #110102;
-  --ciel-bas: #7c090c;
-  --arbres-loin: #3a0508;
-  --halo: #a3141a;
 }
-[data-phase="ouverture"] { --ciel-haut: #110102; --ciel-bas: #7c090c; --halo: #a3141a; }
-[data-phase="libre"]     { --ciel-haut: #0d1530; --ciel-bas: #5a4056; --arbres-loin: #1b2236; --halo: #a86a4a; }
-[data-phase="nuit"]      { --ciel-haut: #050102; --ciel-bas: #2c0305; --halo: #3a0407; }
-[data-phase="conseil"]   { --ciel-haut: #050102; --ciel-bas: #3c0406; --halo: #5a070a; }
-[data-phase="reveil"]    { --ciel-haut: #7f959c; --ciel-bas: #e6d3a6; --arbres-loin: #58706a; --halo: #f0dfb4; }
-[data-phase="assemblee"] { --ciel-haut: #060a13; --ciel-bas: #14263c; --arbres-loin: #0f2033; --halo: #e2702c; }
+[data-lumiere="rouge"] { --coeur: var(--rouge); --milieu: var(--rouge-2); --bord: var(--rouge-3); }
+[data-lumiere="olive"] { --coeur: var(--olive); --milieu: var(--olive-2); --bord: var(--olive-3); }
+[data-lumiere="bleu"]  { --coeur: var(--bleu);  --milieu: var(--bleu-2);  --bord: var(--bleu-3); }
