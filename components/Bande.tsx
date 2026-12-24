@@ -1,6 +1,7 @@
 import { Fragment, type CSSProperties } from "react";
 import { Chrono, type Timer } from "@/components/Chrono";
 import { Decor } from "@/components/Decor";
+import { Revelation, type CarteRevelee } from "@/components/Revelation";
 import { Salle } from "@/components/Salle";
 import { Couple, Portrait, Village, type Habitant } from "@/components/Village";
 import type { Lumiere, Plan } from "@/lib/soiree/deroule";
@@ -11,6 +12,8 @@ export interface Annonce {
   nom: string;
   quand: string;
   camp: Camp | null;
+  /** La carte exacte du mort, une fois révélée. Absente au clavier, qui ne connaît que le camp. */
+  carte?: CarteRevelee;
   /** Les deux amoureux, quand le second meurt de chagrin. */
   couple?: { noms: string[]; rangs: number[] };
 }
@@ -30,10 +33,13 @@ interface Props {
 /** L'image projetée, commune à la présentation au clavier (/clavier) et à l'écran relié à la régie (/ecran). */
 export function Bande({ plan, annonce, reveler, joueurs, toucher, grille, grilleCachee, timer }: Props) {
   const couple = annonce?.couple;
+  const carte = annonce?.camp ? (annonce.carte ?? (annonce.camp === "loups" ? { id: "loup", nom: "Loup-garou" } : { id: "village", nom: "Du village" })) : null;
   const lumiere: Lumiere = couple ? "rouge" : plan.type === "regle" ? plan.lumiere : plan.type === "salle" ? "rouge" : plan.type === "portrait" && plan.retour ? "olive" : "bleu";
   return (
     <div className="bande" data-plan={couple ? "couple" : annonce ? "victime" : plan.type} data-scene={!annonce && plan.type === "scene" ? plan.scene : undefined} data-lumiere={lumiere} data-retour={(!annonce && plan.type === "portrait" && plan.retour) || undefined}>
-      {annonce ? (
+      {annonce && carte ? (
+        <Revelation key={`${annonce.nom}-${carte.id}`} nom={annonce.nom} carte={carte} loup={annonce.camp === "loups"} />
+      ) : annonce ? (
         <>
           {couple ? (
             <Fragment key="couple">
@@ -47,18 +53,29 @@ export function Bande({ plan, annonce, reveler, joueurs, toucher, grille, grille
             <Fragment key="seul">
               <Decor scene="victime" />
               <h1 className="credit lune" style={{ "--y": "47.4%", "--x": "8.5%", "--lettres": Math.max(6, ...annonce.nom.split(" ").map((m) => m.length)) } as CSSProperties}>
-                <small>{annonce.quand}</small>
+                <small>
+                  {annonce.quand === "Cette nuit" ? (
+                    <>
+                      Cette nuit,
+                      <br />
+                      le village a perdu
+                    </>
+                  ) : annonce.quand === "Le village a chassé" ? (
+                    <>
+                      Au vote,
+                      <br />
+                      le village a chassé
+                    </>
+                  ) : (
+                    annonce.quand
+                  )}
+                </small>
                 {annonce.nom}
               </h1>
             </Fragment>
           )}
           <div className="camps">
-            {annonce.camp ? (
-              <span className="camp" data-camp={annonce.camp}>
-                {couple && `${annonce.nom} : `}
-                {annonce.camp === "loups" ? "Loup-garou" : "Du village"}
-              </span>
-            ) : reveler ? (
+            {reveler ? (
               <>
                 <button type="button" className="camp" onClick={() => reveler("village")}>
                   Du village

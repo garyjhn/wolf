@@ -119,6 +119,14 @@ describe("écran projeté", () => {
     expect(vueEcran(p).annonce?.camp).toBe("loups")
   })
 
+  it("reçoit la carte du mort, et elle seule, une fois révélée", () => {
+    let p = jouer(a13(), [{ type: "role-joueur", joueur: "j4", role: "sorciere" }, { type: "role-joueur", joueur: "j5", role: "loup" }, etape("reveil", 2), { type: "annoncer", joueur: "j4" }])
+    expect(vueEcran(p).annonce?.carte).toBeUndefined()
+    p = jouer(p, [{ type: "reveler", camp: "village" }])
+    expect(vueEcran(p).annonce?.carte).toEqual({ id: "sorciere", nom: "Sorcière" })
+    expect(JSON.stringify(vueEcran(p))).not.toMatch(/"loup"|Loup-garou/)
+  })
+
   it("ne reçoit plus les objets une fois cachés", () => {
     let p = jouer({ ...a13(), quetes: QUETES_EN_RESERVE }, [etape("quete", 1), { type: "quete-choisir", id: "objets" }])
     for (let i = 0; i < 5 && vueEcran(p).plan.type !== "grille"; i++) p = jouer(p, [{ type: "suivant" }])

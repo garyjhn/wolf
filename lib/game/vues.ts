@@ -11,7 +11,8 @@ export interface VueEcran {
   plan: Plan
   joueurs: { id: string; nom: string; vivant: boolean; pris: boolean; pret: boolean }[]
   /** `couple` : la place des deux amoureux, celui qui meurt de chagrin en second. */
-  annonce: { nom: string; quand: string; camp: Camp | null; couple?: { noms: string[]; rangs: number[] } } | null
+  /** `carte` : le rôle du mort, seulement une fois que les maîtres du jeu l'ont révélé. */
+  annonce: { nom: string; quand: string; camp: Camp | null; carte?: { id: string; nom: string }; couple?: { noms: string[]; rangs: number[] } } | null
   grille: string[]
   grilleCachee: boolean
   timer: Timer | null
@@ -26,6 +27,13 @@ export function planEnCours(p: Partie): Plan {
   if (p.village) return { type: "village", titre: "Le village" }
   const liste = plansDe(p)
   return liste[Math.min(p.v, liste.length - 1)]!
+}
+
+/** Sans rôle noté dans le site, on s'en tient au camp annoncé. */
+function carteRevelee(p: Partie, role: string | null, camp: Camp): { id: string; nom: string } {
+  const carte = carteDe(p, role)
+  if (carte) return { id: carte.id, nom: carte.nom }
+  return camp === "loups" ? { id: "loup", nom: "Loup-garou" } : { id: "village", nom: "Du village" }
 }
 
 export function vueEcran(p: Partie): VueEcran {
@@ -44,7 +52,15 @@ export function vueEcran(p: Partie): VueEcran {
       pris: Boolean(p.sieges?.[id]?.jeton),
       pret: Boolean(p.sieges?.[id]?.pret),
     })),
-    annonce: mort ? { nom: mort.nom, quand: p.annonce!.quand, camp: p.annonce!.camp, ...(rangs && { couple: { noms: rangs.map((r) => p.joueurs[r]!.nom), rangs } }) } : null,
+    annonce: mort
+      ? {
+          nom: mort.nom,
+          quand: p.annonce!.quand,
+          camp: p.annonce!.camp,
+          ...(p.annonce!.camp && { carte: carteRevelee(p, mort.role, p.annonce!.camp) }),
+          ...(rangs && { couple: { noms: rangs.map((r) => p.joueurs[r]!.nom), rangs } }),
+        }
+      : null,
     // Cachés à l'écran, les objets ne partent pas non plus sur le réseau.
     grille: plan.type === "grille" ? p.grille.map((objet) => (p.grilleCachee ? "" : objet)) : [],
     grilleCachee: p.grilleCachee,

@@ -59,7 +59,7 @@ function prochaine(p: Partie): { texte: string; action: Action } | null {
     const chagrin = p.joueurs.find((j) => j.id === p.annonce!.chagrin)
     if (p.annonce.camp || !role)
       return { texte: chagrin ? `Son amour meurt aussi : ${chagrin.nom}` : "Fermer l'annonce", action: { type: "annonce-fermer" } }
-    return { texte: "Révéler son camp", action: { type: "reveler", camp: role === "loup" ? "loups" : "village" } }
+    return { texte: "Révéler sa carte", action: { type: "reveler", camp: role === "loup" ? "loups" : "village" } }
   }
   if (p.carton)
     return {

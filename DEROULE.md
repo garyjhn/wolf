@@ -29,7 +29,7 @@ flowchart LR
 - Les loups gagnent à égalité numérique avec le village.
 - Si un amoureux meurt, l'autre meurt aussi, sauf s'il est immortel. Un loup et un villageois amoureux gagnent s'ils restent seuls.
 - Si le Maire meurt, il désigne son successeur.
-- Le présentateur annonce le camp de chaque éliminé.
+- La carte de chaque éliminé est révélée à l'écran quand le maître du jeu le décide.
 - Les morts dorment pendant le conseil des loups, s'expriment en mourant et jouent dans les quêtes.
 - Aucune durée imposée : le présentateur lance le chrono quand il veut.
 

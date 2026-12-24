@@ -44,6 +44,7 @@ npm run build
 | Ce qu'une mort entraîne (amoureux, victoire, Maire) | `lib/game/consequences.ts` |
 | La quête des morts et le retour d'un mort | `lib/game/retour.ts` |
 | Qui appeler la nuit, dans quel ordre | `lib/game/nuit.ts` |
+| La carte d'un mort qui se révèle au mur | `components/Revelation.tsx` |
 | Ombres des joueurs | `components/Village.tsx`, `design/ombres.json` |
 | Scènes animées | `design/scenes/` (redessinées par `generer.py`, celles des quêtes par `quetes.py`) |
 | Styles | `app/globals.css`, couleurs et polices dans `design/tokens.css` |
@@ -56,7 +57,8 @@ npm run build
 3. **Peu de texte à l'écran** : aucune phrase pendant une quête, trois lignes pour les règles de la soirée, aucune durée proposée comme obligatoire.
 4. **Le présentateur a le dernier mot** : il élimine, fait revenir et saute une étape à la main.
    Aucun pouvoir de rôle n'est codé : `/mj` garde des repères, et applique ce qu'une mort entraîne.
-   Aucun rôle ne part vers `/ecran`, et `/players` ne reçoit que la carte de son joueur, après son appel.
+   Le seul rôle qui part vers `/ecran` est la carte d'un mort, quand les maîtres du jeu la révèlent.
+   `/players` ne reçoit que la carte de son joueur, après son appel.
 5. Ce qui est dans `lib/` reste sans réseau et testé.
 6. **Aucune musique sous droits dans le repo** : seules les ambiances fabriquées par `scripts/ambiances.py`.
 7. **Le code de `/mj`** est la variable `CODE_SOIREE` de Vercel. Il ne va jamais dans le repo, ni en clair ni en empreinte.
