@@ -11,7 +11,7 @@
 
 .mj { min-height: 100dvh; padding: 0 4% max(64px, env(safe-area-inset-bottom)); background: var(--cabane); }
 .mj nav { display: flex; gap: 6px; padding: 22px 0; overflow-x: auto; }
-.mj nav button { min-height: 48px; padding: 0 18px; border-radius: 4px; color: var(--brume); font-size: 18px; }
+.mj nav button { flex: none; min-height: 48px; padding: 0 18px; border-radius: 4px; color: var(--brume); font-size: 18px; }
 .mj nav [aria-current] { background: var(--creme); color: var(--encre); font-weight: 600; }
 .mj h2 { font: 400 34px/1 var(--titre); text-transform: uppercase; margin-bottom: 16px; }
 .mj p { color: var(--brume); max-width: 60ch; }
@@ -64,6 +64,14 @@
 .carte-edition { display: grid; grid-template-columns: 1fr 100px; gap: 12px; padding: 0 0 28px; }
 .carte-edition + .carte-edition, .carte-edition + h2 { border-top: 1px solid var(--trait); padding-top: 22px; }
 .large, .carte-edition .ligne { grid-column: 1 / -1; margin: 0; }
+.qui ul, .qui dl { font-size: 18px; color: var(--brume); }
+.qui li { padding: 8px 0; border-bottom: 1px solid var(--trait); }
+.qui b { margin-right: 8px; font: 400 27px/1.1 var(--titre); color: var(--creme); }
+.qui h3 { margin-top: 22px; font: 600 17px/1.4 var(--texte); color: var(--creme); }
+.qui [data-role="loup"] h3 { color: var(--feu); }
+.qui dt { margin-top: 12px; }
+.qui dd { font: 400 27px/1.1 var(--titre); color: var(--creme); }
+.qui small { display: block; margin-top: 4px; font: 400 16px/1.4 var(--texte); color: var(--brume); }
 .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .etroite { max-width: 340px; margin-top: 12px; }
 .pouvoir { display: grid; gap: 12px; margin-bottom: 40px; }
@@ -78,7 +86,7 @@
 @media (max-width: 1100px) {
   .colonnes { grid-template-columns: minmax(0, 1fr); }
   /* Ce qu'il faut dire, puis le bouton, puis le reste. */
-  .pile { display: contents; }
+  .colonnes > .pile { display: contents; }
   .fiche { order: -2; }
   .action { order: -1; position: static; }
   .phases { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }

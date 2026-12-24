@@ -38,7 +38,7 @@ Une autre façon de mener la soirée, avec les mêmes images, pilotée depuis un
 |---|---|
 | `/` | La présentation au clavier, décrite plus haut. Autonome, sans base ni code |
 | `/ecran` | La même image à projeter, mais c'est `/mj` qui la fait avancer |
-| `/mj` | Le déroulé, les joueurs, les rôles, les quêtes, le Maire, Lisa, les pires ennemis |
+| `/mj` | Le déroulé, qui est qui, les joueurs, les rôles, les quêtes, le Maire, Lisa, les pires ennemis |
 
 `/` et `/ecran` ne partagent pas leur partie : choisir l'une des deux pour la soirée.
 `/ecran` ne reçoit jamais les rôles. Sur un ordinateur, la partie est gardée dans `.partie.json`.

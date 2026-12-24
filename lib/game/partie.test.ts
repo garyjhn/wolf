@@ -254,6 +254,13 @@ describe("conséquences d'une mort", () => {
     expect(jouer(p, [fermer]).annonce).toBeNull()
   })
 
+  it("retient quand chacun est mort, pour /mj seulement", () => {
+    const p = jouer(couple(), [tuer("j2"), fermer, fermer, etape("vote", 3), tuer("j4")])
+    expect(p.joueurs.map((j) => j.mort)).toEqual([undefined, "nuit 2", "chagrin, nuit 2", "vote du jour 3", undefined, undefined])
+    expect(JSON.stringify(vueEcran(p))).not.toMatch(/nuit 2|vote du jour/)
+    expect(jouer(p, [{ type: "vivant", joueur: "j4", vivant: true }]).joueurs[3]!.mort).toBeUndefined()
+  })
+
   it("ramène les deux amoureux si la mort était une erreur", () => {
     for (const suite of [[tuer("j2")], [tuer("j2"), fermer]])
       for (const id of ["j2", "j3"]) {

@@ -11,6 +11,8 @@ export interface Joueur {
   vivant: boolean
   /** Id d'un rôle, « villageois », ou null avant la distribution. */
   role: string | null
+  /** Quand et comment il est mort, pour /mj. */
+  mort?: string
 }
 
 export interface Role {
@@ -277,6 +279,11 @@ function tirerPaire(p: Partie, hasard: () => number): Paire {
   return paires[Math.floor(hasard() * paires.length)]!
 }
 
+function causeDeLaMort({ phase, tour }: Partie): string {
+  if (phase === "nuit" || phase === "reveil") return `nuit ${tour}`
+  return phase === "assemblee" || phase === "vote" ? `vote du jour ${tour}` : `jour ${tour}`
+}
+
 /** Remplace l'élément de même id, ou l'ajoute à la fin. */
 const poser = <T extends { id: string }>(liste: T[], element: T): T[] =>
   liste.some((e) => e.id === element.id) ? liste.map((e) => (e.id === element.id ? element : e)) : [...liste, element]
@@ -311,10 +318,10 @@ function changer(p: Partie, a: Action, { maintenant, hasard }: Contexte): Partie
     case "annoncer": {
       const { id, vivant } = trouver(p, a.joueur)
       if (!vivant) throw new ActionImpossible("Ce joueur est déjà un fantôme.")
-      const apres = { ...majJoueur(fermerTout(p), id, { vivant: false }), duel: duelApresMort(p, id) }
+      const apres = { ...majJoueur(fermerTout(p), id, { vivant: false, mort: causeDeLaMort(p) }), duel: duelApresMort(p, id) }
       const chagrin = mortDeChagrin(apres, id)
       return {
-        ...(chagrin ? majJoueur(apres, chagrin, { vivant: false }) : apres),
+        ...(chagrin ? majJoueur(apres, chagrin, { vivant: false, mort: `chagrin, ${causeDeLaMort(p)}` }) : apres),
         annonce: { joueur: id, quand: QUAND[p.phase] ?? "Le village a perdu", camp: null, ...(chagrin && { chagrin }) },
       }
     }
@@ -333,7 +340,7 @@ function changer(p: Partie, a: Action, { maintenant, hasard }: Contexte): Partie
       trouver(p, a.joueur)
       const apres = {
         ...p,
-        joueurs: p.joueurs.map((j) => (j.id === a.joueur || (erreur && annonces.includes(j.id)) ? { ...j, vivant } : j)),
+        joueurs: p.joueurs.map((j) => (j.id === a.joueur || (erreur && annonces.includes(j.id)) ? { ...j, vivant, mort: undefined } : j)),
         annonce: erreur ? null : p.annonce,
       }
       // Ranimer l'ennemi éliminé annule la victoire de l'autre : c'est ainsi qu'on corrige une erreur.
@@ -452,7 +459,7 @@ function changer(p: Partie, a: Action, { maintenant, hasard }: Contexte): Partie
         version: p.version,
         musique: p.musique,
         roles: p.roles,
-        joueurs: p.joueurs.map((j) => ({ ...j, vivant: true, role: null })),
+        joueurs: p.joueurs.map((j) => ({ id: j.id, nom: j.nom, vivant: true, role: null })),
         quetes: p.quetes,
       }
     default:

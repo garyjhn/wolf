@@ -3,6 +3,7 @@ import { useCallback, useState } from "react"
 import type { Action, Partie } from "@/lib/game/partie"
 import { OngletJoueurs } from "./regie/OngletJoueurs"
 import { OngletPouvoirs } from "./regie/OngletPouvoirs"
+import { OngletQui } from "./regie/OngletQui"
 import { OngletQuetes } from "./regie/OngletQuetes"
 import { OngletRoles } from "./regie/OngletRoles"
 import { OngletSoiree } from "./regie/OngletSoiree"
@@ -10,7 +11,7 @@ import { useSuivi } from "./useSuivi"
 
 export type Agir = (action: Action) => Promise<boolean>
 
-const ONGLETS = ["Soirée", "Joueurs", "Rôles", "Pouvoirs", "Quêtes"] as const
+const ONGLETS = ["Soirée", "Qui est qui", "Joueurs", "Rôles", "Pouvoirs", "Quêtes"] as const
 
 export function Regie() {
   const { donnees: partie, panne, decalage, recevoir } = useSuivi<Partie>("/api/mj")
@@ -42,6 +43,7 @@ export function Regie() {
         {message}
       </p>
       {partie && onglet === "Soirée" && <OngletSoiree partie={partie} decalage={decalage} agir={agir} />}
+      {partie && onglet === "Qui est qui" && <OngletQui partie={partie} />}
       {partie && onglet === "Joueurs" && <OngletJoueurs partie={partie} agir={agir} />}
       {partie && onglet === "Rôles" && <OngletRoles partie={partie} agir={agir} />}
       {partie && onglet === "Pouvoirs" && <OngletPouvoirs partie={partie} agir={agir} />}
