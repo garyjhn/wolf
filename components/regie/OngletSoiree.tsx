@@ -429,7 +429,7 @@ function Consequences({ partie, agir }: Omit<Props, "decalage">) {
   const veuf = partie.joueurs.find(
     (j) => j.vivant && partie.amoureux?.includes(j.id) && estImmortel(partie, j.id) && partie.joueurs.some((k) => !k.vivant && partie.amoureux!.includes(k.id)),
   )
-  const cartesOubliees = partie.joueurs.length > 0 && sansRoles(partie) && rangEtape(partie) >= ETAPES.findIndex((e) => e.phase === "cartes")
+  const cartesOubliees = partie.joueurs.length > 0 && sansRoles(partie) && rangEtape(partie) > ETAPES.findIndex((e) => e.phase === "cartes")
   if (partie.fin || !(maire || gagnant || veuf || cartesOubliees)) return null
   return (
     <section className="fiche">
@@ -465,6 +465,35 @@ function Consequences({ partie, agir }: Omit<Props, "decalage">) {
         </label>
       )}
       {veuf && <p className="dire">{veuf.nom} a perdu son amour. Son immortalité l’empêche d’en mourir.</p>}
+    </section>
+  )
+}
+
+/** Au réveil et au vote, tant que personne n'est parti, c'est la seule chose à faire. */
+function attendUnDepart(p: Partie): boolean {
+  if (p.phase !== "reveil" && p.phase !== "vote") return false
+  if (p.annonce || p.carton || p.fin || p.village || p.explication != null || vainqueur(p)) return false
+  const moment = p.phase === "reveil" ? `nuit ${p.tour}` : `vote du jour ${p.tour}`
+  return p.joueurs.length > 0 && !p.joueurs.some((j) => !j.vivant && j.mort?.endsWith(moment))
+}
+
+/** Les prénoms en gros, en haut : on touche celui qui part. */
+function QuiPart({ partie, choisir, personne }: { partie: Partie; choisir: (id: string, nom: string) => void; personne: () => void }) {
+  return (
+    <section className="fiche">
+      <h2>{partie.phase === "reveil" ? "Qui est mort cette nuit ?" : "Qui est éliminé ?"}</h2>
+      <div className="noms">
+        {partie.joueurs
+          .filter((j) => j.vivant)
+          .map((j) => (
+            <button key={j.id} className="btn second" onClick={() => choisir(j.id, j.nom)}>
+              {j.nom}
+            </button>
+          ))}
+      </div>
+      <button className="btn second" onClick={personne}>
+        Personne : continuer
+      </button>
     </section>
   )
 }
@@ -557,6 +586,15 @@ export function OngletSoiree({ partie, decalage, agir }: Props) {
   const avancer = (action: Action) =>
     agir(action.type === "suivant" || action.type === "precedent" || action.type === "carton-avancer" || action.type === "annonce-fermer" ? { ...action, de: position(partie) } : action)
 
+  const attend = attendUnDepart(partie)
+  const enCoursDeJeu = partie.fin !== null || rangEtape(partie) > ETAPES.findIndex((e) => e.phase === "presentation")
+
+  async function nouvellesCartes() {
+    if (!confirm(`Effacer la partie en cours (${nomDuTour(partie.tour)}) et revenir aux cartes ? Les prénoms restent.`)) return
+    if (await agir({ type: "nouvelle-partie" })) await agir({ type: "etape", phase: "cartes", tour: 0 })
+    window.scrollTo(0, 0)
+  }
+
   return (
     <div className="colonnes">
       <section>
@@ -571,7 +609,7 @@ export function OngletSoiree({ partie, decalage, agir }: Props) {
           ))}
         </ol>
         <label className="etroite">
-          Aller à un autre moment
+          Changer d’étape
           <select value={rangEtape(partie)} onChange={(e) => agir({ type: "etape", ...ETAPES[Number(e.target.value)]! })}>
             {ETAPES.map((e, i) => (
               <option key={i} value={i}>
@@ -581,9 +619,15 @@ export function OngletSoiree({ partie, decalage, agir }: Props) {
             ))}
           </select>
         </label>
+        {enCoursDeJeu && (
+          <button className="btn second recommencer" onClick={nouvellesCartes}>
+            Nouvelle partie : les cartes
+          </button>
+        )}
       </section>
 
       <div className="pile">
+        {attend && <QuiPart partie={partie} choisir={annoncerMort} personne={() => suite && void avancer(suite.action)} />}
         {slideEnCours(partie) !== null && <Explications partie={partie} agir={agir} />}
         <Consequences partie={partie} agir={agir} />
         {partie.phase === "nuit" ? (
@@ -653,10 +697,16 @@ export function OngletSoiree({ partie, decalage, agir }: Props) {
           >
             ←
           </button>
-          {suite && (
-            <button className="btn suite" onClick={() => avancer(suite.action)}>
-              {suite.texte}
+          {attend ? (
+            <button className="btn suite" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>
+              {partie.phase === "reveil" ? "Choisir la victime ↑" : "Choisir l’éliminé ↑"}
             </button>
+          ) : (
+            suite && (
+              <button className="btn suite" onClick={() => avancer(suite.action)}>
+                {suite.texte}
+              </button>
+            )
           )}
           <button className="btn second village-mj" aria-pressed={partie.village} onClick={() => agir({ type: "village", visible: !partie.village })}>
             Village

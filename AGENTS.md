@@ -40,6 +40,7 @@ npm run build
 | Rôles proposés, Maire, Lisa, pires ennemis | `lib/game/contenu.ts`, `lib/game/statuts.ts` |
 | Actions de la partie, et ce que l'écran a le droit de voir | `lib/game/partie.ts`, `lib/game/vues.ts` |
 | Textes à dire à chaque étape | `lib/soiree/conduite.ts` |
+| Le gros bouton de `/mj`, toujours l'action attendue | `prochaine()` et `attendUnDepart()` dans `components/regie/OngletSoiree.tsx` |
 | Ce qu'une mort entraîne (amoureux, victoire, Maire) | `lib/game/consequences.ts` |
 | La quête des morts et le retour d'un mort | `lib/game/retour.ts` |
 | Qui appeler la nuit, dans quel ordre | `lib/game/nuit.ts` |

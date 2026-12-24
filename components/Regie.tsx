@@ -48,6 +48,17 @@ export function Regie() {
       {partie && onglet === "Rôles" && <OngletRoles partie={partie} agir={agir} />}
       {partie && onglet === "Pouvoirs" && <OngletPouvoirs partie={partie} agir={agir} />}
       {partie && onglet === "Quêtes" && <OngletQuetes partie={partie} agir={agir} />}
+      {onglet !== "Soirée" && (
+        <button
+          className="btn vers-soiree"
+          onClick={() => {
+            setOnglet("Soirée")
+            window.scrollTo(0, 0)
+          }}
+        >
+          Retour à la soirée →
+        </button>
+      )}
     </main>
   )
 }

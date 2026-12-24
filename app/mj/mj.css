@@ -103,6 +103,10 @@
 .barre .suite { order: -1; }
 .action .barre .btn { width: 100%; }
 .plus { display: grid; gap: 12px; }
+.mj .noms { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; margin-bottom: 14px; }
+.mj .noms .btn { min-height: 56px; margin: 0; padding: 6px 8px; font-size: 17px; line-height: 1.2; }
+.mj .recommencer { width: 100%; min-height: 48px; margin-top: 10px; font-size: 16px; }
+.mj .vers-soiree { position: sticky; bottom: 12px; display: block; width: min(420px, 100%); min-height: 64px; margin: 24px auto 0; }
 .action .deplier { display: none; }
 
 /* Sur téléphone : le bouton suivant reste en bas, le reste se range. */
@@ -114,7 +118,7 @@
   .colonnes, .pile { gap: 26px; }
   .colonnes > .pile ~ .action, .colonnes .fiche, .action { order: 0; }
   .colonnes > section:first-child > h2, .colonnes .phases { display: none; }
-  .colonnes > section:first-child .etroite { max-width: none; margin: 0; font-size: 0; }
+  .colonnes > section:first-child .etroite { max-width: none; margin: 0; font-size: 14px; }
   .colonnes > section:first-child select { font-size: 18px; font-weight: 600; }
   .mj .dire { font-size: 20px; }
   .mj th { font-size: 21px; }
@@ -127,6 +131,7 @@
   .barre .suite { order: 0; grid-column: 2; min-height: 64px; padding: 6px 10px; font-size: 17px; line-height: 1.2; }
   .barre .revenir { grid-column: 1; grid-row: -2; min-height: 64px; padding: 0; font-size: 24px; }
   .barre .village-mj { grid-column: 3; grid-row: -2; min-height: 64px; padding: 0; font-size: 16px; }
+  .mj .vers-soiree { position: fixed; z-index: 5; inset: auto 10px max(10px, env(safe-area-inset-bottom)); width: auto; margin: 0; }
 }
 
 /* Les notes privées, une par ligne. */
