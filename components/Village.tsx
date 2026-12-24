@@ -83,6 +83,28 @@ export function Portrait({ rang }: { rang: number }) {
   );
 }
 
+/** Deux amoureux : l'un est déjà mort, l'autre ferme les yeux à son tour, puis ils s'enfoncent ensemble. */
+export function Couple({ rangs }: { rangs: number[] }) {
+  return (
+    <svg className="village couple" viewBox="0 0 1300 552" aria-hidden="true">
+      <defs>
+        <Degrades />
+      </defs>
+      <rect className="iris" width="1300" height="552" fill="url(#lumiere)" />
+      {rangs.map((rang, n) => (
+        <g key={rang} className="ombre">
+          <g className="pose">
+            <g transform={`translate(${n ? 652 : 368} 60) rotate(${n ? -7 : 7} 140 420) scale(1.4)`}>
+              <Ombre rang={rang} />
+            </g>
+          </g>
+        </g>
+      ))}
+      <rect x="0" y="340" width="1300" height="212" fill="url(#bas)" />
+    </svg>
+  );
+}
+
 /** Toucher un joueur l'élimine (ou le fait revenir). */
 export function Village({ joueurs, toucher }: { joueurs: Habitant[]; toucher: (id: string) => void }) {
   const [vise, setVise] = useState<string | null>(null);

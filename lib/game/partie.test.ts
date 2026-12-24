@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { appelEnCours, appliquer, nouvellePartie, resteDuTimer, rolesAGagner, type Action, type Partie } from "./partie"
 import type { Phase } from "../soiree/deroule"
+import { maireMort, vainqueur } from "./consequences"
 import { appelsDeNuit } from "./nuit"
 import { QUETES_EN_RESERVE } from "./quetes"
 import { estImmortel, etatDuel, sansVote } from "./statuts"
@@ -226,5 +227,65 @@ describe("appels de la nuit", () => {
   it("ne tire jamais le couple d'amoureux comme pires ennemis", () => {
     const trois = jouer(nouvellePartie(), [{ type: "joueurs", noms: ["A", "B", "C"] }, { type: "amoureux", paire: ["j1", "j2"] }])
     for (let i = 0; i < 100; i++) expect(jouer(trois, [{ type: "ennemis", paire: "hasard" }]).duel!.ennemis).toContain("j3")
+  })
+})
+
+describe("conséquences d'une mort", () => {
+  const camps = (...roles: string[]) => {
+    const p = jouer(nouvellePartie(), [{ type: "joueurs", noms: NOMS.slice(0, roles.length) }, etape("reveil", 2)])
+    return { ...p, joueurs: p.joueurs.map((j, i) => ({ ...j, role: roles[i]! })) }
+  }
+  const V = "villageois"
+  const couple = () => jouer(camps("loup", V, V, V, V, V), [{ type: "amoureux", paire: ["j2", "j3"] }])
+  const vivant = (p: Partie, id: string) => p.joueurs.find((j) => j.id === id)!.vivant
+  const tuer = (joueur: string): Action => ({ type: "annoncer", joueur })
+  const fermer: Action = { type: "annonce-fermer" }
+
+  it("emporte l'autre amoureux, annoncé juste après sans que l'écran le sache avant", () => {
+    let p = jouer(couple(), [tuer("j2")])
+    expect([vivant(p, "j2"), vivant(p, "j3")]).toEqual([false, false])
+    expect(vueEcran(p).annonce).toEqual({ nom: "Joueur 2", quand: "Cette nuit", camp: null })
+    expect(vueEcran(p).joueurs[2]!.vivant).toBe(true)
+    p = jouer(p, [{ type: "reveler", camp: "village" }, fermer])
+    expect(vueEcran(p).annonce).toEqual({
+      nom: "Joueur 3", quand: "Mort de chagrin", camp: null, couple: { noms: ["Joueur 2", "Joueur 3"], rangs: [1, 2] },
+    })
+    expect(vueEcran(p).joueurs[2]!.vivant).toBe(false)
+    expect(jouer(p, [fermer]).annonce).toBeNull()
+  })
+
+  it("ramène les deux amoureux si la mort était une erreur", () => {
+    for (const suite of [[tuer("j2")], [tuer("j2"), fermer]])
+      for (const id of ["j2", "j3"]) {
+        const p = jouer(couple(), [...suite, { type: "vivant", joueur: id, vivant: true }])
+        expect(p.joueurs.every((j) => j.vivant)).toBe(true)
+        expect(p.annonce).toBeNull()
+      }
+  })
+
+  it("laisse vivre un amoureux immortel", () => {
+    const p = jouer(couple(), [{ type: "ennemis", paire: ["j3", "j4"] }, etape("vote", 2), tuer("j4"), tuer("j2")])
+    expect(vivant(p, "j3")).toBe(true)
+    expect(p.annonce?.chagrin).toBeUndefined()
+  })
+
+  it("ne fait pas gagner le duel par un chagrin", () => {
+    const p = jouer(couple(), [{ type: "ennemis", paire: ["j3", "j4"] }, etape("vote", 2), tuer("j2")])
+    expect(etatDuel(p)).toEqual({ type: "fini" })
+  })
+
+  it("reconnaît la victoire de chaque camp", () => {
+    expect(vainqueur(camps("loup", V, V))).toBeNull()
+    expect(vainqueur(jouer(camps("loup", V, V), [tuer("j1")]))).toBe("village")
+    expect(vainqueur(jouer(camps("loup", V, V), [tuer("j2")]))).toBe("loups")
+    const mixtes = jouer(camps("loup", V, V), [{ type: "amoureux", paire: ["j1", "j2"] }])
+    expect(vainqueur(jouer(mixtes, [tuer("j3")]))).toBe("amoureux")
+    expect(vainqueur(jouer(a13(), [etape("reveil", 1)]))).toBeNull()
+  })
+
+  it("demande un successeur quand le Maire meurt", () => {
+    const p = jouer(couple(), [{ type: "maire", joueur: "j5" }, tuer("j5")])
+    expect(maireMort(p)?.id).toBe("j5")
+    expect(maireMort(jouer(p, [{ type: "maire", joueur: "j6" }]))).toBeUndefined()
   })
 })

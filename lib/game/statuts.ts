@@ -42,7 +42,7 @@ export function etatDuel(p: Partie): EtatDuel | null {
   if (gagnant) {
     // La nuit suit le vote : deux nuits et deux votes protégés, à partir de l'élimination.
     const dernier = gagnant.tour + TOURS_IMMORTEL
-    const immortel = p.tour < dernier || (p.tour === dernier && !APRES_LE_VOTE.includes(p.phase))
+    const immortel = enVie(p, gagnant.joueur) && (p.tour < dernier || (p.tour === dernier && !APRES_LE_VOTE.includes(p.phase)))
     return immortel ? { type: "immortel", joueur: gagnant.joueur } : { type: "fini" }
   }
   if (!ennemis.every((id) => enVie(p, id))) return { type: "fini" }

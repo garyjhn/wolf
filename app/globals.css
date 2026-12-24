@@ -40,6 +40,18 @@ button:disabled { cursor: default; opacity: 0.45; }
 @keyframes redresse { 0% { transform: translateY(46px); } 44% { transform: translateY(30px); } 60% { transform: translateY(12px); } 76% { transform: translateY(-6px); } 90%, 100% { transform: none; } }
 .portrait ~ .credit { animation-delay: 1.5s; }
 
+/* Les amoureux : le premier a déjà les yeux fermés, le second le suit, puis la lumière baisse. */
+.couple .ouvert { transform: scaleY(0.05); animation: none; }
+.couple .ombre:last-of-type .ouvert { animation: ferme 2.4s steps(1) both; }
+@keyframes ferme { 0% { transform: none; } 45% { transform: scaleY(0.35); } 52% { transform: scaleY(0.05); } 62% { transform: scaleY(0.5); } 78%, 100% { transform: scaleY(0.05); } }
+.couple .pose { animation: sombre 1.4s steps(7) 2.4s both; }
+@keyframes sombre { to { transform: translateY(34px); } }
+.couple .iris { opacity: 0.6; animation: baisse 1.4s steps(7) 2.4s both; }
+@keyframes baisse { from { opacity: 1; } to { opacity: 0.6; } }
+.credit.duo-mort { font-size: min(7.6cqw, 190cqw / var(--lettres)); animation-delay: 1.9s; }
+.credit.duo-mort small { font-size: 2.6cqw; }
+.bande[data-plan="couple"] .camps { top: 3cqw; bottom: auto; }
+
 /* La victime : le prénom s'écrit dans la lune. */
 .credit.lune { color: var(--encre); font-size: min(9.4cqw, 62cqw / var(--lettres)); }
 .credit.lune small { font-size: 2.6cqw; }

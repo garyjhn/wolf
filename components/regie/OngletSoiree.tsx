@@ -1,6 +1,7 @@
 "use client"
 import { useState } from "react"
 import { VILLAGEOIS } from "@/lib/game/contenu"
+import { maireMort, vainqueur } from "@/lib/game/consequences"
 import { appelsDeNuit } from "@/lib/game/nuit"
 import { appelEnCours, plansDe, queteDuTour, rangEtape, rolesAGagner, type Action, type Partie } from "@/lib/game/partie"
 import { BLOCAGES_DE_LISA, estImmortel, etatDuel, sansVote, TOURS_DE_DUEL } from "@/lib/game/statuts"
@@ -18,13 +19,17 @@ interface Props {
   agir: Agir
 }
 
+const VICTOIRE = { village: "le village a gagné", loups: "les loups ont gagné", amoureux: "les amoureux ont gagné" }
+
 const nomDuTour = (tour: number) => (tour === 0 ? "Avant le jour 1" : `Jour ${tour}`)
 
 /** Le seul bouton plein de la page : ce qui vient juste après. */
 function prochaine(p: Partie): { texte: string; action: Action } | null {
   if (p.annonce) {
     const role = p.joueurs.find((j) => j.id === p.annonce!.joueur)?.role
-    if (p.annonce.camp || !role) return { texte: "Fermer l'annonce", action: { type: "annonce-fermer" } }
+    const chagrin = p.joueurs.find((j) => j.id === p.annonce!.chagrin)
+    if (p.annonce.camp || !role)
+      return { texte: chagrin ? `Son amour meurt aussi : ${chagrin.nom}` : "Fermer l'annonce", action: { type: "annonce-fermer" } }
     return { texte: "Révéler son camp", action: { type: "reveler", camp: role === "loup" ? "loups" : "village" } }
   }
   if (p.carton)
@@ -34,6 +39,8 @@ function prochaine(p: Partie): { texte: string; action: Action } | null {
     }
   if (p.fin) return { texte: "Reprendre la partie", action: { type: "fin", camp: null } }
   if (p.village) return { texte: "Cacher le village", action: { type: "village", visible: false } }
+  const gagnant = vainqueur(p)
+  if (gagnant) return { texte: `Afficher : ${VICTOIRE[gagnant]}`, action: { type: "fin", camp: gagnant } }
   const total = plansDe(p).length
   if (p.v + 1 < total && p.phase === "presentation") return { texte: "Prochain joueur", action: { type: "suivant" } }
   if (p.phase === "nuit") {
@@ -184,7 +191,7 @@ function AvantLeVote({ partie, agir }: Omit<Props, "decalage">) {
       {muets.length > 0 && (
         <p className="dire">Ne votent pas : {muets.map((m) => `${nom(m.joueur)} (${m.raison})`).join(", ")}</p>
       )}
-      {partie.maire && <p>En cas d’égalité, {nom(partie.maire)} tranche.</p>}
+      {partie.maire && !maireMort(partie) && <p>En cas d’égalité, {nom(partie.maire)} tranche.</p>}
       {lisa && lisaVivante && (bloque || reste > 0) && (
         <label className="etroite">
           Après le débat, Lisa bloque le vote de
@@ -201,6 +208,43 @@ function AvantLeVote({ partie, agir }: Omit<Props, "decalage">) {
         </label>
       )}
       {!partie.maire && <p>Pas encore de Maire : note-le dans l’onglet Pouvoirs, avec Lisa.</p>}
+    </section>
+  )
+}
+
+/** Ce que la dernière mort entraîne et que le maître du jeu doit régler. */
+function Consequences({ partie, agir }: Omit<Props, "decalage">) {
+  const maire = maireMort(partie)
+  const gagnant = vainqueur(partie)
+  const veuf = partie.joueurs.find(
+    (j) => j.vivant && partie.amoureux?.includes(j.id) && estImmortel(partie, j.id) && partie.joueurs.some((k) => !k.vivant && partie.amoureux!.includes(k.id)),
+  )
+  if (partie.fin || !(maire || gagnant || veuf)) return null
+  return (
+    <section className="fiche">
+      <h2>À régler</h2>
+      {gagnant && (
+        <>
+          <p className="dire">D’après les rôles, {VICTOIRE[gagnant]}.</p>
+          <p>S’il reste une mort à annoncer, fais-le d’abord. Pour continuer quand même, choisis une étape dans le déroulé.</p>
+        </>
+      )}
+      {maire && !gagnant && (
+        <label className="etroite">
+          {maire.nom} était Maire et désigne son successeur
+          <select value="" onChange={(e) => agir({ type: "maire", joueur: e.target.value })}>
+            <option value="">Choisir</option>
+            {partie.joueurs
+              .filter((j) => j.vivant)
+              .map((j) => (
+                <option key={j.id} value={j.id}>
+                  {j.nom}
+                </option>
+              ))}
+          </select>
+        </label>
+      )}
+      {veuf && <p className="dire">{veuf.nom} a perdu son amour. Son immortalité l’empêche d’en mourir.</p>}
     </section>
   )
 }
@@ -272,9 +316,6 @@ export function OngletSoiree({ partie, decalage, agir }: Props) {
       .filter(Boolean)
       .join(", ")
 
-  const amants = partie.joueurs.filter((j) => partie.amoureux?.includes(j.id))
-  const survivant = amants.some((j) => !j.vivant) ? amants.find((j) => j.vivant) : undefined
-
   function annoncerMort(id: string, nom: string) {
     if (estImmortel(partie, id) && !confirm(`${nom} est immortel ce tour-ci. Annoncer sa mort quand même ?`)) return
     void agir({ type: "annoncer", joueur: id })
@@ -307,6 +348,7 @@ export function OngletSoiree({ partie, decalage, agir }: Props) {
       </section>
 
       <div className="pile">
+        <Consequences partie={partie} agir={agir} />
         {partie.phase === "nuit" ? (
           <Nuit partie={partie} agir={agir} />
         ) : (
@@ -323,7 +365,6 @@ export function OngletSoiree({ partie, decalage, agir }: Props) {
           <h2>
             {vivants.length} {vivants.length > 1 ? "vivants" : "vivant"}
           </h2>
-          {survivant && <p className="dire">{survivant.nom} a perdu son amour et doit mourir aussi.</p>}
           {partie.joueurs.length === 0 && <p>Ajoute les prénoms dans l’onglet Joueurs.</p>}
           <table>
             <tbody>
@@ -397,6 +438,9 @@ export function OngletSoiree({ partie, decalage, agir }: Props) {
             </button>
             <button className="btn second" onClick={() => agir({ type: "fin", camp: "loups" })}>
               Les loups gagnent
+            </button>
+            <button className="btn second" onClick={() => agir({ type: "fin", camp: "amoureux" })}>
+              Les amoureux gagnent
             </button>
           </div>
         </details>

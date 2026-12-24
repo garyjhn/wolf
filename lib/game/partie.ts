@@ -1,4 +1,5 @@
 import { ETAPES, plans, plansDeQuete, portraits, type Phase, type Plan } from "../soiree/deroule"
+import { mortDeChagrin } from "./consequences"
 import { ROLES_DE_DEPART, VILLAGEOIS } from "./contenu"
 import { appelsDeNuit, type Appel } from "./nuit"
 import { QUETES, type Quete } from "./quetes"
@@ -30,12 +31,17 @@ export interface Timer {
 }
 
 export type Camp = "loups" | "village"
+export type Fin = Camp | "amoureux"
 
 /** Une mort à l'écran. Le camp reste caché jusqu'à ce que le maître du jeu le révèle. */
 export interface Annonce {
   joueur: string
   quand: string
   camp: Camp | null
+  /** L'amoureux mort de chagrin, que l'écran n'a pas encore annoncé. */
+  chagrin?: string
+  /** Pendant l'annonce du chagrin : celui dont la mort l'a causé. */
+  avec?: string
 }
 
 export interface Partie {
@@ -45,7 +51,7 @@ export interface Partie {
   tour: number
   /** Plan affiché dans l'étape (lib/soiree/deroule.ts). */
   v: number
-  fin: Camp | null
+  fin: Fin | null
   joueurs: Joueur[]
   roles: Role[]
   quetes: Quete[]
@@ -71,7 +77,7 @@ export type Action =
   | { type: "suivant" }
   | { type: "precedent" }
   | { type: "etape"; phase: Phase; tour: number }
-  | { type: "fin"; camp: Camp | null }
+  | { type: "fin"; camp: Fin | null }
   | { type: "village"; visible: boolean }
   | { type: "carton"; mots: string[] }
   | { type: "carton-avancer" }
@@ -289,7 +295,7 @@ function changer(p: Partie, a: Action, { maintenant, hasard }: Contexte): Partie
       return allerA(p, rang, hasard)
     }
     case "fin":
-      return { ...fermerTout(p), fin: a.camp === "loups" || a.camp === "village" ? a.camp : null }
+      return { ...fermerTout(p), fin: a.camp === "loups" || a.camp === "village" || a.camp === "amoureux" ? a.camp : null }
     case "village":
       return { ...fermerTout(p), village: a.visible === true }
     case "carton": {
@@ -305,21 +311,30 @@ function changer(p: Partie, a: Action, { maintenant, hasard }: Contexte): Partie
     case "annoncer": {
       const { id, vivant } = trouver(p, a.joueur)
       if (!vivant) throw new ActionImpossible("Ce joueur est déjà un fantôme.")
+      const apres = { ...majJoueur(fermerTout(p), id, { vivant: false }), duel: duelApresMort(p, id) }
+      const chagrin = mortDeChagrin(apres, id)
       return {
-        ...majJoueur(fermerTout(p), id, { vivant: false }),
-        annonce: { joueur: id, quand: QUAND[p.phase] ?? "Le village a perdu", camp: null },
-        duel: duelApresMort(p, id),
+        ...(chagrin ? majJoueur(apres, chagrin, { vivant: false }) : apres),
+        annonce: { joueur: id, quand: QUAND[p.phase] ?? "Le village a perdu", camp: null, ...(chagrin && { chagrin }) },
       }
     }
     case "reveler":
       return p.annonce ? { ...p, annonce: { ...p.annonce, camp: a.camp === "loups" ? "loups" : "village" } } : p
     case "annonce-fermer":
-      return { ...p, annonce: null }
+      return {
+        ...p,
+        annonce: p.annonce?.chagrin ? { joueur: p.annonce.chagrin, quand: "Mort de chagrin", camp: null, avec: p.annonce.joueur } : null,
+      }
     case "vivant": {
       const vivant = a.vivant === true
+      // Ranimer un des deux amoureux pendant leur annonce corrige une erreur : l'autre revient avec lui.
+      const annonces = [p.annonce?.joueur, p.annonce?.chagrin, p.annonce?.avec]
+      const erreur = vivant && annonces.includes(a.joueur)
+      trouver(p, a.joueur)
       const apres = {
-        ...majJoueur(p, a.joueur, { vivant }),
-        annonce: vivant && p.annonce?.joueur === a.joueur ? null : p.annonce,
+        ...p,
+        joueurs: p.joueurs.map((j) => (j.id === a.joueur || (erreur && annonces.includes(j.id)) ? { ...j, vivant } : j)),
+        annonce: erreur ? null : p.annonce,
       }
       // Ranimer l'ennemi éliminé annule la victoire de l'autre : c'est ainsi qu'on corrige une erreur.
       const annule = vivant && p.duel?.gagnant && p.duel.gagnant.joueur !== a.joueur && p.duel.ennemis.includes(a.joueur)
@@ -337,7 +352,7 @@ function changer(p: Partie, a: Action, { maintenant, hasard }: Contexte): Partie
       return {
         ...p,
         joueurs,
-        annonce: reste(p.annonce?.joueur) ? p.annonce : null,
+        annonce: [p.annonce?.joueur, p.annonce?.chagrin ?? p.annonce?.joueur, p.annonce?.avec ?? p.annonce?.joueur].every(reste) ? p.annonce : null,
         maire: reste(p.maire) ? p.maire : null,
         lisa: reste(p.lisa?.joueur) ? p.lisa : null,
         duel: p.duel?.ennemis.every(reste) ? p.duel : null,

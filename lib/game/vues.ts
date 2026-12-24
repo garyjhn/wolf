@@ -7,7 +7,8 @@ export interface VueEcran {
   version: number
   plan: Plan
   joueurs: { id: string; nom: string; vivant: boolean }[]
-  annonce: { nom: string; quand: string; camp: Camp | null } | null
+  /** `couple` : la place des deux amoureux, celui qui meurt de chagrin en second. */
+  annonce: { nom: string; quand: string; camp: Camp | null; couple?: { noms: string[]; rangs: number[] } } | null
   grille: string[]
   grilleCachee: boolean
   timer: Timer | null
@@ -26,11 +27,17 @@ export function planEnCours(p: Partie): Plan {
 export function vueEcran(p: Partie): VueEcran {
   const plan = planEnCours(p)
   const mort = p.annonce && p.joueurs.find((j) => j.id === p.annonce!.joueur)
+  const rangs = p.annonce?.avec ? [p.annonce.avec, p.annonce.joueur].map((id) => p.joueurs.findIndex((j) => j.id === id)) : null
   return {
     version: p.version,
     plan,
-    joueurs: p.joueurs.map(({ id, nom, vivant }) => ({ id, nom, vivant })),
-    annonce: mort ? { nom: mort.nom, quand: p.annonce!.quand, camp: p.annonce!.camp } : null,
+    joueurs: p.joueurs.map(({ id, nom, vivant }) => ({
+      id,
+      nom,
+      // Le second amoureux reste vivant à l'écran tant que son chagrin n'est pas annoncé.
+      vivant: vivant || id === p.annonce?.chagrin,
+    })),
+    annonce: mort ? { nom: mort.nom, quand: p.annonce!.quand, camp: p.annonce!.camp, ...(rangs && { couple: { noms: rangs.map((r) => p.joueurs[r]!.nom), rangs } }) } : null,
     // Cachés à l'écran, les objets ne partent pas non plus sur le réseau.
     grille: plan.type === "grille" ? p.grille.map((objet) => (p.grilleCachee ? "" : objet)) : [],
     grilleCachee: p.grilleCachee,

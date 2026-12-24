@@ -71,6 +71,7 @@ export function plansDeQuete(tour: number, q: Omit<Quete, "id">): Plan[] {
 export const FIN = {
   village: { type: "scene", scene: "libre", haut: "Le village", bas: "a gagné", y: "74%" },
   loups: { type: "scene", scene: "conseil", haut: "Les loups", bas: "ont gagné", y: "60%" },
+  amoureux: { type: "scene", scene: "libre", haut: "Les amoureux", bas: "ont gagné", y: "74%" },
 } satisfies Record<string, Plan>;
 
 export function plans({ phase, tour }: Etape, queteId: string | null): Plan[] {

@@ -1,7 +1,7 @@
 import { Fragment, type CSSProperties } from "react";
 import { Chrono, type Timer } from "@/components/Chrono";
 import { Decor } from "@/components/Decor";
-import { Portrait, Village, type Habitant } from "@/components/Village";
+import { Couple, Portrait, Village, type Habitant } from "@/components/Village";
 import type { Lumiere, Plan } from "@/lib/soiree/deroule";
 
 export type Camp = "loups" | "village";
@@ -10,6 +10,8 @@ export interface Annonce {
   nom: string;
   quand: string;
   camp: Camp | null;
+  /** Les deux amoureux, quand le second meurt de chagrin. */
+  couple?: { noms: string[]; rangs: number[] };
 }
 
 interface Props {
@@ -26,19 +28,33 @@ interface Props {
 
 /** L'image projetée, commune à la présentation au clavier (/) et à l'écran relié à la régie (/ecran). */
 export function Bande({ plan, annonce, reveler, joueurs, toucher, grille, grilleCachee, timer }: Props) {
-  const lumiere: Lumiere = plan.type === "regle" ? plan.lumiere : "bleu";
+  const couple = annonce?.couple;
+  const lumiere: Lumiere = couple ? "rouge" : plan.type === "regle" ? plan.lumiere : "bleu";
   return (
-    <div className="bande" data-plan={annonce ? "victime" : plan.type} data-scene={!annonce && plan.type === "scene" ? plan.scene : undefined} data-lumiere={lumiere}>
+    <div className="bande" data-plan={couple ? "couple" : annonce ? "victime" : plan.type} data-scene={!annonce && plan.type === "scene" ? plan.scene : undefined} data-lumiere={lumiere}>
       {annonce ? (
         <>
-          <Decor scene="victime" />
-          <h1 className="credit lune" style={{ "--y": "47.4%", "--x": "8.5%", "--lettres": Math.max(6, ...annonce.nom.split(" ").map((m) => m.length)) } as CSSProperties}>
-            <small>{annonce.quand}</small>
-            {annonce.nom}
-          </h1>
+          {couple ? (
+            <Fragment key="couple">
+              <Couple rangs={couple.rangs} />
+              <h1 className="credit duo-mort" style={{ "--y": "82%", "--lettres": couple.noms.join(" et ").length } as CSSProperties}>
+                <small>{annonce.quand}</small>
+                {couple.noms.join(" et ")}
+              </h1>
+            </Fragment>
+          ) : (
+            <Fragment key="seul">
+              <Decor scene="victime" />
+              <h1 className="credit lune" style={{ "--y": "47.4%", "--x": "8.5%", "--lettres": Math.max(6, ...annonce.nom.split(" ").map((m) => m.length)) } as CSSProperties}>
+                <small>{annonce.quand}</small>
+                {annonce.nom}
+              </h1>
+            </Fragment>
+          )}
           <div className="camps">
             {annonce.camp ? (
               <span className="camp" data-camp={annonce.camp}>
+                {couple && `${annonce.nom} : `}
                 {annonce.camp === "loups" ? "Loup-garou" : "Du village"}
               </span>
             ) : reveler ? (
