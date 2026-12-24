@@ -1,8 +1,8 @@
 # Consignes pour les agents de code
 
 Site d'une soirée Loup-Garou entre amis, projeté au salon. Interface en français.
-La présentation (`/`) est autonome : tout se passe dans le navigateur du présentateur.
-L'espace des maîtres du jeu (`/mj`) pilote la même image sur `/ecran`, avec un serveur et une base Redis en ligne.
+La présentation au clavier (`/clavier`) est autonome : tout se passe dans le navigateur du présentateur.
+L'espace des maîtres du jeu (`/mj`) pilote la même image sur `/` et `/ecran` (le même écran), avec un serveur et une base Redis en ligne.
 
 ## À lire avant de coder
 
@@ -32,8 +32,8 @@ npm run build
 | Quel son à quel moment | `lib/soiree/musique.ts` |
 | Les ambiances MP3 | `scripts/ambiances.py`, puis `public/musique/` |
 | Quêtes | `lib/game/quetes.ts` et `lib/game/maison/quetes.ts` (Jossua) |
-| La page et la barre du présentateur | `app/page.tsx` |
-| L'image projetée, commune à `/` et `/ecran` | `components/Bande.tsx` |
+| La page et la barre du présentateur | `app/clavier/page.tsx` |
+| L'image projetée, commune à `/clavier` et `/ecran` | `components/Bande.tsx` |
 | L'espace des maîtres du jeu | `app/mj/`, `components/Regie.tsx`, `components/regie/` |
 | Rôles proposés, Maire, Lisa, pires ennemis | `lib/game/contenu.ts`, `lib/game/statuts.ts` |
 | Actions de la partie, et ce que l'écran a le droit de voir | `lib/game/partie.ts`, `lib/game/vues.ts` |

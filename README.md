@@ -6,9 +6,11 @@ Le site à projeter pendant la soirée : scènes animées, règles, chrono des q
 
 Le déroulé et les règles sont dans [`DEROULE.md`](DEROULE.md).
 
-## Le soir même
+## Le soir même, au clavier
 
-1. Brancher l'ordinateur au projecteur et à l'enceinte, ouvrir le site dans Chrome.
+Sans espace maître du jeu, sur un seul ordinateur : https://wolf-delta-ten.vercel.app/clavier
+
+1. Brancher l'ordinateur au projecteur et à l'enceinte, ouvrir cette adresse dans Chrome.
 2. Cliquer sur **Lancer la soirée** (plein écran et son).
 3. Bouton **Joueurs** : un prénom par ligne. Ils restent dans le navigateur, jamais dans le repo.
 4. Avancer avec les flèches ou une télécommande de présentation.
@@ -36,14 +38,14 @@ Une autre façon de mener la soirée, avec les mêmes images, pilotée depuis un
 
 | Adresse | Contenu |
 |---|---|
-| `/` | La présentation au clavier, décrite plus haut. Autonome, sans base ni code |
-| `/ecran` | La même image à projeter, mais c'est `/mj` qui la fait avancer |
+| `/` ou `/ecran` | L'image à projeter. C'est `/mj` qui la fait avancer |
+| `/clavier` | La présentation au clavier, décrite plus haut. Autonome, sans base ni code |
 | `/mj` | Le déroulé, qui est qui, les joueurs, les rôles, les quêtes, le Maire, Lisa, les pires ennemis |
 
-`/` et `/ecran` ne partagent pas leur partie : choisir l'une des deux pour la soirée.
+`/clavier` ne suit pas `/mj` : choisir l'un ou l'autre pour la soirée.
 `/ecran` ne reçoit jamais les rôles. Sur un ordinateur, la partie est gardée dans `.partie.json`.
 
-En ligne, `/ecran` et `/mj` ont besoin de deux réglages dans Vercel, puis d'un nouveau déploiement :
+En ligne, l'écran et `/mj` ont besoin de deux réglages dans Vercel, puis d'un nouveau déploiement :
 
 1. Onglet Storage : ajouter un Redis Upstash (il crée les variables `KV_REST_API_*`).
 2. Variable `CODE_MJ` : le code qui ouvre `/mj`. Un code long, que les joueurs ne devineront pas.

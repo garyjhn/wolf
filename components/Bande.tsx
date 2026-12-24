@@ -26,7 +26,7 @@ interface Props {
   timer: Timer | null;
 }
 
-/** L'image projetée, commune à la présentation au clavier (/) et à l'écran relié à la régie (/ecran). */
+/** L'image projetée, commune à la présentation au clavier (/clavier) et à l'écran relié à la régie (/ecran). */
 export function Bande({ plan, annonce, reveler, joueurs, toucher, grille, grilleCachee, timer }: Props) {
   const couple = annonce?.couple;
   const lumiere: Lumiere = couple ? "rouge" : plan.type === "regle" ? plan.lumiere : "bleu";
