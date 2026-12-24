@@ -1,6 +1,6 @@
 import type { Visuel } from "@/lib/game/types";
 
-/** Emblèmes repris des cartes de la page Notion. Couleurs par `--a`, `--b`, `--e`. */
+/** Emblèmes des cartes. Couleurs par `--a`, `--b`, `--e`. */
 const DESSINS: Record<Visuel | "fantome", React.ReactNode> = {
   loup: (
     <>
@@ -63,9 +63,22 @@ const DESSINS: Record<Visuel | "fantome", React.ReactNode> = {
   ),
 };
 
-export function Embleme({ nom, className }: { nom: keyof typeof DESSINS; className?: string }) {
+/** Le cercle de treize cabanes autour du feu (DESIGN.md) : dos des cartes et accueil. */
+export function Cercle() {
   return (
-    <svg viewBox="0 0 100 100" className={className} aria-hidden="true">
+    <svg viewBox="-100 -100 200 200" className="embleme" fill="currentColor" aria-hidden="true">
+      {Array.from({ length: 13 }, (_, i) => (
+        <path key={i} fillRule="evenodd" transform={`rotate(${((i * 360) / 13).toFixed(2)})`} d="M-11-50C-11-66-6-80 0-91 6-80 11-66 11-50zM-4-50h8v-15h-8z" />
+      ))}
+      <path fillRule="evenodd" d="M0-43A43 43 0 1 1-.1-43zM0-38A38 38 0 1 0 .1-38z" />
+      <path d="M0-27C13-13 19-5 17 9 15 20 8 25 0 25S-16 20-17 9c-1-8 5-12 7-19 4 3 5 6 6 10 3-8 6-17 4-27z" />
+    </svg>
+  );
+}
+
+export function Embleme({ nom }: { nom: keyof typeof DESSINS }) {
+  return (
+    <svg viewBox="0 0 100 100" className="embleme" aria-hidden="true">
       {DESSINS[nom]}
     </svg>
   );

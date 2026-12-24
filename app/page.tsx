@@ -3,8 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Decor } from "@/components/Decor";
-import { Embleme } from "@/components/Embleme";
+import { Cercle } from "@/components/Embleme";
 import { appeler, memoire } from "@/lib/client/parti";
 
 export default function Accueil() {
@@ -33,23 +32,13 @@ export default function Accueil() {
   };
 
   return (
-    <main className="ecran accueil">
-      <Decor />
-      <Embleme nom="loup" className="accueil-loup" />
+    <main className="tel accueil">
+      <Cercle />
       <h1>Loup-Garou</h1>
       <form onSubmit={entrer} className="pile">
         <label>
           Code de la partie
-          <input
-            className="champ-code"
-            value={code}
-            onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z]/g, ""))}
-            maxLength={4}
-            autoCapitalize="characters"
-            autoComplete="off"
-            required
-            minLength={4}
-          />
+          <input className="champ-code" value={code} onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z]/g, ""))} maxLength={4} minLength={4} autoCapitalize="characters" autoComplete="off" required />
         </label>
         <label>
           Ton prénom
@@ -60,9 +49,14 @@ export default function Accueil() {
         </button>
         {erreur && <p className="erreur" role="alert">{erreur}</p>}
       </form>
-      <Link href="/hote" className="lien">
-        Je présente la partie
-      </Link>
+      <nav className="liens-modes">
+        <Link href="/presentation" className="lien">
+          Présentation
+        </Link>
+        <Link href="/admin" className="lien">
+          Admin
+        </Link>
+      </nav>
     </main>
   );
 }

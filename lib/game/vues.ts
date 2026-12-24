@@ -3,7 +3,7 @@
  * Chaque vue est construite champ par champ : un champ ajouté à `Partie` reste secret par défaut.
  */
 import { joueurParJeton, nbLoups, phaseSuivante, vainqueurProbable } from "./regles";
-import type { Annonce, Camp, Joueur, Partie, Phase, Role } from "./types";
+import type { Annonce, Camp, Joueur, Partie, Phase, Role, Timer } from "./types";
 
 export interface JoueurPublic {
   id: string;
@@ -21,7 +21,11 @@ export interface VueBase {
   tour: number;
   joueurs: JoueurPublic[];
   composition: { loups: number; speciaux: Role[]; meuteVisible: boolean };
-  votes: { exprimes: number; attendus: number };
+  /** `ont` : qui a voté, jamais pour qui. */
+  votes: { exprimes: number; attendus: number; ont: string[] };
+  timer: Timer | null;
+  regles: boolean;
+  son: boolean;
   annonce: Annonce | null;
   quete: Partie["quete"];
   vainqueur: Camp | null;
@@ -44,8 +48,8 @@ export interface VueJoueur extends VueBase {
   };
 }
 
-export interface VueHote extends VueBase {
-  type: "hote";
+export interface VueAdmin extends VueBase {
+  type: "admin";
   roles: Record<string, Role | null>;
   /** ids des places libérées, en attente d'un téléphone. */
   placesLibres: string[];
@@ -53,9 +57,10 @@ export interface VueHote extends VueBase {
   loupsChoisis: number | null;
   suivante: Phase;
   vainqueurProbable: Camp | null;
+  quetesJouees: string[];
 }
 
-export type Vue = VuePublique | VueJoueur | VueHote;
+export type Vue = VuePublique | VueJoueur | VueAdmin;
 
 function joueurPublic(p: Partie, j: Joueur): JoueurPublic {
   const fini = p.phase === "fin";
@@ -78,7 +83,11 @@ function base(p: Partie): VueBase {
     votes: {
       exprimes: Object.keys(p.votes).length,
       attendus: p.joueurs.filter((j) => j.vivant).length,
+      ont: Object.keys(p.votes),
     },
+    timer: p.timer,
+    regles: p.regles,
+    son: p.son,
     annonce: p.annonce,
     // Une grille cachée ne quitte pas le serveur.
     quete: p.quete && { ...p.quete, grille: p.quete.grilleCachee ? null : p.quete.grille },
@@ -87,10 +96,10 @@ function base(p: Partie): VueBase {
 }
 
 export function vuePour(p: Partie, jeton: string | null): Vue {
-  if (jeton && jeton === p.jetonHote) {
+  if (jeton && jeton === p.jetonAdmin) {
     return {
       ...base(p),
-      type: "hote",
+      type: "admin",
       // Le présentateur garde la grille sous les yeux pour corriger.
       quete: p.quete,
       roles: Object.fromEntries(p.joueurs.map((j) => [j.id, j.role])),
@@ -99,6 +108,7 @@ export function vuePour(p: Partie, jeton: string | null): Vue {
       loupsChoisis: p.composition.loups,
       suivante: phaseSuivante(p),
       vainqueurProbable: vainqueurProbable(p),
+      quetesJouees: p.quetesJouees,
     };
   }
   const moi = joueurParJeton(p, jeton);

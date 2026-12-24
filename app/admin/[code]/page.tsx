@@ -2,15 +2,16 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useEffect, useState } from "react";
-import { Embleme } from "@/components/Embleme";
+import { useEffect, useState, type RefObject } from "react";
+import { Chrono } from "@/components/Chrono";
 import { memoire, useParti } from "@/lib/client/parti";
 import { NOM_CAMP, moment } from "@/lib/client/textes";
+import { reglesProjetees } from "@/lib/game/ecrans";
 import { QUETES } from "@/lib/game/quetes";
-import type { ActionHote } from "@/lib/game/regles";
+import type { ActionAdmin } from "@/lib/game/regles";
 import { ROLES_SPECIAUX } from "@/lib/game/roles";
 import type { Phase } from "@/lib/game/types";
-import type { VueHote } from "@/lib/game/vues";
+import type { VueAdmin } from "@/lib/game/vues";
 
 const NOM_PHASE: Record<Phase, string> = {
   salle: "Arrivée",
@@ -28,10 +29,10 @@ const NOM_PHASE: Record<Phase, string> = {
 /** Les phases où l'on peut sauter à la main. Réveil et résultat naissent d'une élimination. */
 const SAUTS: Phase[] = ["cartes", "presentation", "quete", "assemblee", "vote", "nuit", "libre"];
 
-type Agir = (action: ActionHote) => void;
-type Props = { vue: VueHote; agir: Agir; occupe: boolean };
+type Agir = (action: ActionAdmin) => void;
+type Props = { vue: VueAdmin; agir: Agir; occupe: boolean };
 
-export default function TableauHote() {
+export default function TableauAdmin() {
   const code = String(useParams().code).toUpperCase();
   const [jeton, setJeton] = useState<string | null | undefined>(undefined);
 
@@ -39,20 +40,20 @@ export default function TableauHote() {
     // Un lien « présentateur » porte le jeton après le # : il ne part jamais au serveur dans l'URL.
     const recu = new URLSearchParams(location.hash.slice(1)).get("jeton");
     if (recu) {
-      memoire.ecrire(`hote:${code}`, recu);
-      memoire.ecrire("hote:derniere", code);
+      memoire.ecrire(`admin:${code}`, recu);
+      memoire.ecrire("admin:derniere", code);
       history.replaceState(null, "", location.pathname);
     }
-    setJeton(recu ?? memoire.lire(`hote:${code}`));
+    setJeton(recu ?? memoire.lire(`admin:${code}`));
   }, [code]);
 
-  const { vue, erreur, occupe, envoyer } = useParti(code, jeton);
+  const { vue, erreur, occupe, envoyer, decalage } = useParti(code, jeton);
 
-  if (!vue || vue.type !== "hote") {
+  if (!vue || vue.type !== "admin") {
     return (
-      <main className="ecran hote">
-        <h1>{vue ? "Cet appareil n'est pas le présentateur" : (erreur ?? "Chargement…")}</h1>
-        <Link className="btn" href="/hote">
+      <main className="admin">
+        <h1>{vue ? "Cet appareil n'est pas l'admin" : (erreur ?? "Chargement…")}</h1>
+        <Link className="btn" href="/admin">
           Retour
         </Link>
       </main>
@@ -64,54 +65,69 @@ export default function TableauHote() {
   const { titre } = moment(vue);
 
   return (
-    <main className="ecran hote">
-      <header className="tete">
+    <main className="admin">
+      <header className="admin-tete">
         <span className="code">{code}</span>
-        <span>
+        <span className="gravure">
           {NOM_PHASE[vue.phase]}
           {distribue && vue.phase !== "fin" && ` · tour ${vue.tour}`}
         </span>
       </header>
-      <Liens code={code} jeton={jeton!} />
 
       {erreur && <p className="erreur" role="alert">{erreur}</p>}
 
-      {distribue && vue.phase !== "fin" && (
-        <nav className="sauts" aria-label="Aller à une phase">
-          {SAUTS.map((phase) => (
-            <button key={phase} type="button" aria-current={vue.phase === phase} disabled={occupe} onClick={() => agir({ type: "phase", phase })}>
-              {NOM_PHASE[phase]}
+      <div className="colonnes">
+        <section className="colonne">
+          <h2>{vue.phase === "salle" ? `${vue.joueurs.length} au village` : titre}</h2>
+          {vue.vainqueurProbable && vue.phase !== "fin" && (
+            <div className="pile">
+              <p className="aide">{vue.vainqueurProbable === "loups" ? "Les loups sont à égalité : ils gagnent." : "Plus de loup : le village gagne."}</p>
+              <button className="btn plein" disabled={occupe} onClick={() => agir({ type: "terminer", vainqueur: vue.vainqueurProbable! })}>
+                Annoncer la victoire
+              </button>
+            </div>
+          )}
+          {vue.phase === "salle" && <Salle vue={vue} agir={agir} occupe={occupe} />}
+          {["cartes", "presentation", "assemblee", "libre", "reveil", "resultat"].includes(vue.phase) && <Suite vue={vue} agir={agir} occupe={occupe} />}
+          {vue.phase === "nuit" && <Nuit key={vue.tour} vue={vue} agir={agir} occupe={occupe} />}
+          {vue.phase === "quete" && <PanneauQuete vue={vue} agir={agir} occupe={occupe} decalage={decalage} />}
+          {vue.phase === "vote" && <Depouillement key={vue.tour} vue={vue} agir={agir} occupe={occupe} />}
+          {vue.phase === "fin" && (
+            <button className="btn plein" disabled={occupe} onClick={() => confirm("Rejouer avec les mêmes joueurs ?") && agir({ type: "rejouer" })}>
+              Rejouer avec les mêmes
             </button>
-          ))}
-        </nav>
-      )}
-
-      {vue.vainqueurProbable && vue.phase !== "fin" && (
-        <section className="bandeau">
-          <p>{vue.vainqueurProbable === "loups" ? "Les loups sont à égalité : ils gagnent." : "Plus de loup : le village gagne."}</p>
-          <button className="btn plein" disabled={occupe} onClick={() => agir({ type: "terminer", vainqueur: vue.vainqueurProbable! })}>
-            Annoncer la victoire
-          </button>
+          )}
         </section>
-      )}
 
-      <section className="panneau">
-        <h1>{vue.phase === "salle" ? `${vue.joueurs.length} au village` : titre}</h1>
-        {vue.phase === "salle" && <Salle vue={vue} agir={agir} occupe={occupe} />}
-        {["cartes", "presentation", "assemblee", "libre", "reveil", "resultat"].includes(vue.phase) && (
-          <Suite vue={vue} agir={agir} occupe={occupe} />
-        )}
-        {vue.phase === "nuit" && <Nuit key={vue.tour} vue={vue} agir={agir} occupe={occupe} />}
-        {vue.phase === "quete" && <PanneauQuete vue={vue} agir={agir} occupe={occupe} />}
-        {vue.phase === "vote" && <Depouillement key={vue.tour} vue={vue} agir={agir} occupe={occupe} />}
-        {vue.phase === "fin" && (
-          <button className="btn plein" disabled={occupe} onClick={() => confirm("Rejouer avec les mêmes joueurs ?") && agir({ type: "rejouer" })}>
-            Rejouer avec les mêmes
-          </button>
-        )}
-      </section>
+        <Registre vue={vue} agir={agir} occupe={occupe} />
 
-      <Registre vue={vue} agir={agir} occupe={occupe} />
+        <section className="colonne">
+          <h2>Présentation</h2>
+          <div className="outils">
+            {reglesProjetees(vue) && (
+              <button type="button" disabled={occupe} onClick={() => agir({ type: "regles", visibles: !vue.regles })}>
+                {vue.regles ? "Montrer le village" : "Montrer les règles"}
+              </button>
+            )}
+            <button type="button" disabled={occupe} onClick={() => agir({ type: "son", actif: !vue.son })}>
+              {vue.son ? "Couper le son" : "Remettre le son"}
+            </button>
+          </div>
+          <Liens code={code} jeton={jeton!} />
+          {distribue && vue.phase !== "fin" && (
+            <>
+              <p className="aide">Aller à une étape</p>
+              <nav className="phases">
+                {SAUTS.map((phase) => (
+                  <button key={phase} type="button" aria-current={vue.phase === phase} disabled={occupe} onClick={() => agir({ type: "phase", phase })}>
+                    {NOM_PHASE[phase]}
+                  </button>
+                ))}
+              </nav>
+            </>
+          )}
+        </section>
+      </div>
     </main>
   );
 }
@@ -129,15 +145,15 @@ function Liens({ code, jeton }: { code: string; jeton: string }) {
     }
   };
   return (
-    <div className="liens">
-      <a href={`/ecran/${code}`} target="_blank" rel="noreferrer">
-        Ouvrir l'écran
+    <div className="outils">
+      <a href={`/presentation/${code}`} target="_blank" rel="noreferrer">
+        Ouvrir la présentation
       </a>
       <button type="button" onClick={() => copier("joueurs", `/?code=${code}`)}>
         {copie === "joueurs" ? "Copié" : "Lien joueurs"}
       </button>
-      <button type="button" onClick={() => copier("hote", `/hote/${code}#jeton=${jeton}`)}>
-        {copie === "hote" ? "Copié" : "Lien présentateur"}
+      <button type="button" onClick={() => copier("admin", `/admin/${code}#jeton=${jeton}`)}>
+        {copie === "admin" ? "Copié" : "Lien admin"}
       </button>
     </div>
   );
@@ -170,12 +186,12 @@ function Salle({ vue, agir, occupe }: Props) {
       <p className="aide">Rôles spéciaux ({choisis.length})</p>
       <div className="choix">
         {ROLES_SPECIAUX.map((r) => (
-          <button key={r.id} type="button" className="jeton-nom" aria-pressed={choisis.some((c) => c.id === r.id)} disabled={occupe} onClick={() => basculer(r.id)}>
+          <button key={r.id} type="button" className="nom-choix" aria-pressed={choisis.some((c) => c.id === r.id)} disabled={occupe} onClick={() => basculer(r.id)}>
             {r.nom}
           </button>
         ))}
         {inventes.map((r) => (
-          <button key={r.id} type="button" className="jeton-nom" aria-pressed disabled={occupe} onClick={() => composer(vue.loupsChoisis, choisis.filter((c) => c !== r))}>
+          <button key={r.id} type="button" className="nom-choix" aria-pressed disabled={occupe} onClick={() => composer(vue.loupsChoisis, choisis.filter((c) => c !== r))}>
             {r.nom}
           </button>
         ))}
@@ -252,11 +268,11 @@ function Nuit({ vue, agir, occupe }: Props) {
       <p className="aide">Qui les loups ont-ils désigné ?</p>
       <div className="choix">
         {cibles.map((j) => (
-          <button key={j.id} type="button" className="jeton-nom" aria-pressed={victime === j.id} onClick={() => setVictime(j.id)}>
+          <button key={j.id} type="button" className="nom-choix" aria-pressed={victime === j.id} onClick={() => setVictime(j.id)}>
             {j.nom}
           </button>
         ))}
-        <button type="button" className="jeton-nom" aria-pressed={victime === null} onClick={() => setVictime(null)}>
+        <button type="button" className="nom-choix" aria-pressed={victime === null} onClick={() => setVictime(null)}>
           Personne
         </button>
       </div>
@@ -267,18 +283,30 @@ function Nuit({ vue, agir, occupe }: Props) {
   );
 }
 
-function PanneauQuete({ vue, agir, occupe }: Props) {
+function PanneauQuete({ vue, agir, occupe, decalage }: Props & { decalage: RefObject<number> }) {
+  const [minutes, setMinutes] = useState("");
   const quete = QUETES.find((q) => q.id === vue.quete?.id);
+  const secondes = Math.round(Number(minutes.replace(",", ".")) * 60);
+  const chrono = (commande: "pause" | "reprendre" | "ajouter" | "arreter") => agir({ type: "timer", commande });
+
   return (
     <>
-      <div className="choix">
-        {QUETES.map((q) => (
-          <button key={q.id} type="button" className="jeton-nom" aria-pressed={vue.quete?.id === q.id} disabled={occupe} onClick={() => agir({ type: "quete", queteId: q.id })}>
-            {q.nom}
-          </button>
-        ))}
-      </div>
-      {quete && <p className="aide">Gain : {quete.gain}</p>}
+      <label>
+        Quête du tour
+        <select value={vue.quete?.id ?? ""} disabled={occupe} onChange={(e) => agir({ type: "quete", queteId: e.target.value })}>
+          <option value="" disabled>
+            Choisir une quête
+          </option>
+          {QUETES.map((q) => (
+            <option key={q.id} value={q.id}>
+              {q.nom}
+              {vue.quetesJouees.includes(q.id) && q.id !== vue.quete?.id ? " (jouée)" : ""}
+            </option>
+          ))}
+        </select>
+      </label>
+      {quete?.gain && <p className="aide">{quete.gain}</p>}
+
       {vue.quete?.grille && (
         <>
           <p className="aide">Réponse (toi seul la vois)</p>
@@ -292,6 +320,39 @@ function PanneauQuete({ vue, agir, occupe }: Props) {
           </button>
         </>
       )}
+
+      {vue.timer ? (
+        <>
+          <Chrono timer={vue.timer} decalage={decalage} />
+          <div className="outils">
+            <button type="button" disabled={occupe} onClick={() => chrono(vue.timer!.finA === null ? "reprendre" : "pause")}>
+              {vue.timer.finA === null ? "Reprendre" : "Mettre en pause"}
+            </button>
+            <button type="button" disabled={occupe} onClick={() => chrono("ajouter")}>
+              Ajouter 30 s
+            </button>
+            <button type="button" disabled={occupe} onClick={() => chrono("arreter")}>
+              Retirer le chrono
+            </button>
+          </div>
+        </>
+      ) : (
+        <>
+          <p className="aide">Chrono, en minutes (facultatif)</p>
+          <div className="durees">
+            {["1", "2", "3", "5"].map((m) => (
+              <button key={m} type="button" aria-pressed={minutes === m} onClick={() => setMinutes(m)}>
+                {m}
+              </button>
+            ))}
+            <input aria-label="Autre durée en minutes" inputMode="decimal" placeholder="autre" value={["1", "2", "3", "5"].includes(minutes) ? "" : minutes} onChange={(e) => setMinutes(e.target.value)} />
+          </div>
+          <button className="btn" disabled={occupe || !(secondes >= 5 && secondes <= 3600)} onClick={() => agir({ type: "timer", commande: "lancer", secondes })}>
+            Lancer le chrono
+          </button>
+        </>
+      )}
+
       <button className="btn plein" disabled={occupe} onClick={() => agir({ type: "phase", phase: vue.suivante })}>
         {vue.suivante === "nuit" ? "La nuit tombe : les loups" : "Ouvrir l'assemblée"}
       </button>
@@ -315,7 +376,7 @@ function Depouillement({ vue, agir, occupe }: Props) {
         {vue.votes.exprimes} sur {vue.votes.attendus} ont voté
         {attendus.length > 0 && attendus.length <= 5 && ` · manque ${attendus.map((j) => j.nom).join(", ")}`}
       </p>
-      {enTete.length > 1 && <p className="alerte">Égalité : {enTete.map((j) => j.nom).join(", ")}. Ils se défendent, les fantômes tranchent.</p>}
+      {enTete.length > 1 && <p className="erreur">Égalité : {enTete.map((j) => j.nom).join(", ")}. Ils se défendent, les fantômes tranchent.</p>}
       <ul className="urne">
         {classes.map((j) => (
           <li key={j.id}>
@@ -327,7 +388,7 @@ function Depouillement({ vue, agir, occupe }: Props) {
           </li>
         ))}
       </ul>
-      <button className="btn danger" disabled={occupe || !vise} onClick={() => agir({ type: "verdict", joueurId: vise!.id })}>
+      <button className="btn plein" disabled={occupe || !vise} onClick={() => agir({ type: "verdict", joueurId: vise!.id })}>
         {vise ? `${vise.nom} sort` : "Choisis qui sort"}
       </button>
       <button className="btn" disabled={occupe} onClick={() => agir({ type: "verdict", joueurId: null })}>
@@ -339,33 +400,41 @@ function Depouillement({ vue, agir, occupe }: Props) {
 
 /** Tous les joueurs et leurs rôles, avec les gestes de rattrapage. */
 function Registre({ vue, agir, occupe }: Props) {
-  const [masque, setMasque] = useState(false);
+  const [masque, setMasque] = useState(true);
   const [ouvert, setOuvert] = useState<string | null>(null);
   const distribue = vue.phase !== "salle";
   if (vue.joueurs.length === 0) return <p className="aide">Les joueurs apparaissent ici dès qu'ils entrent le code.</p>;
 
   return (
-    <section className="registre">
-      <header>
-        <h2>Joueurs</h2>
-        {distribue && (
-          <button type="button" aria-pressed={masque} onClick={() => setMasque(!masque)}>
-            {masque ? "Montrer les rôles" : "Masquer les rôles"}
+    <section className="colonne registre">
+      <h2>Joueurs</h2>
+      {distribue && (
+        <div className="outils">
+          <button
+            type="button"
+            aria-pressed={!masque}
+            onPointerDown={() => setMasque(false)}
+            onPointerUp={() => setMasque(true)}
+            onPointerLeave={() => setMasque(true)}
+            onPointerCancel={() => setMasque(true)}
+            onKeyDown={(e) => (e.key === " " || e.key === "Enter") && setMasque(false)}
+            onKeyUp={() => setMasque(true)}
+            onContextMenu={(e) => e.preventDefault()}
+            style={{ touchAction: "none", userSelect: "none", WebkitTouchCallout: "none" }}
+          >
+            Maintenir pour voir les rôles
           </button>
-        )}
-      </header>
+        </div>
+      )}
       <ul>
         {vue.joueurs.map((j) => {
           const role = vue.roles[j.id];
           const libre = vue.placesLibres.includes(j.id);
           return (
-            <li key={j.id} className={`${j.vivant ? "" : "mort"} ${!masque && role?.camp === "loups" ? "loup" : ""}`}>
+            <li key={j.id} className={j.vivant ? "" : "mort"}>
               <button type="button" aria-expanded={ouvert === j.id} onClick={() => setOuvert(ouvert === j.id ? null : j.id)}>
-                <span className="nom">
-                  {!j.vivant && <Embleme nom="fantome" />}
-                  {j.nom}
-                </span>
-                <span className="role">{libre ? "place libre" : masque ? (j.vivant ? "" : NOM_CAMP[j.camp ?? "village"]) : (role?.nom ?? "")}</span>
+                <span className="nom">{j.nom}</span>
+                <span className="role">{libre ? "place libre" : masque ? (j.camp ? NOM_CAMP[j.camp] : "") : (role?.nom ?? "")}</span>
               </button>
               {ouvert === j.id && (
                 <div className="gestes">

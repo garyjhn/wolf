@@ -136,3 +136,39 @@ describe("vote et victoire", () => {
     expect(jouer(3)).toEqual([4, "loups"]);
   });
 });
+
+describe("chrono, règles et quêtes", () => {
+  const enQuete = () => {
+    const p = partie(6);
+    agir(p, { type: "distribuer" });
+    agir(p, { type: "phase", phase: "quete" });
+    return p;
+  };
+  const chrono = (p: ReturnType<typeof partie>, commande: "lancer" | "pause" | "reprendre" | "ajouter", t: number, secondes?: number) =>
+    agir(p, { type: "timer", commande, secondes }, undefined, t);
+
+  it("garde le temps restant à travers pause, reprise et ajout", () => {
+    const p = enQuete();
+    chrono(p, "lancer", 1_000, 120);
+    expect(p.timer).toEqual({ finA: 121_000, resteMs: 120_000 });
+    chrono(p, "pause", 51_000);
+    expect(p.timer).toEqual({ finA: null, resteMs: 70_000 });
+    chrono(p, "ajouter", 60_000);
+    chrono(p, "reprendre", 200_000);
+    expect(p.timer).toEqual({ finA: 300_000, resteMs: 100_000 });
+    agir(p, { type: "phase", phase: "nuit" });
+    expect(p.timer).toBeNull();
+    expect(() => chrono(p, "lancer", 0, 60)).toThrow("quêtes");
+  });
+
+  it("montre les règles en entrant dans une étape, et une quête différente à chaque tour", () => {
+    const p = enQuete();
+    expect(p.regles).toBe(true);
+    const premiere = p.quete!.id;
+    agir(p, { type: "phase", phase: "nuit" });
+    agir(p, { type: "reveil", victimeId: null });
+    agir(p, { type: "phase", phase: "quete" });
+    expect(p.tour).toBe(2);
+    expect(p.quete!.id).not.toBe(premiere);
+  });
+});

@@ -28,11 +28,12 @@ async function lire(code: string) {
   return ligne;
 }
 
-export type Reponse = Vue & { version: number };
+/** `maintenant` : l'heure du serveur, pour que le chrono soit le même sur tous les écrans. */
+export type Reponse = Vue & { version: number; maintenant: number };
 
 export async function voir(code: string, jeton: string | null): Promise<Reponse> {
   const { partie, version } = await lire(code);
-  return { ...vuePour(partie, jeton), version };
+  return { ...vuePour(partie, jeton), version, maintenant: Date.now() };
 }
 
 /** Lit, modifie, écrit. Recommence si quelqu'un d'autre a écrit entre-temps. */

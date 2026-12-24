@@ -30,7 +30,7 @@ export function moment(vue: VueBase): { titre: string; sous: string } {
     }
     case "quete": {
       const q = QUETES.find((q) => q.id === vue.quete?.id);
-      return { titre: q?.nom ?? "Quête", sous: q?.consigne ?? "Écoutez le présentateur." };
+      return { titre: q?.nom ?? "La quête", sous: q?.regles.join(" ") ?? "Écoutez le présentateur." };
     }
     case "assemblee":
       return { titre: "L'assemblée", sous: "Débattez." };

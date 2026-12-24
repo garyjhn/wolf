@@ -8,10 +8,10 @@ export class ErreurRegle extends Error {}
 export const MAX_JOUEURS = 30;
 export const MIN_JOUEURS = 4;
 
-export function creerPartie(code: string, jetonHote: string): Partie {
+export function creerPartie(code: string, jetonAdmin: string): Partie {
   return {
     code,
-    jetonHote,
+    jetonAdmin,
     phase: "salle",
     tour: 1,
     joueurs: [],
@@ -20,6 +20,10 @@ export function creerPartie(code: string, jetonHote: string): Partie {
     annonce: null,
     quete: null,
     vainqueur: null,
+    quetesJouees: [],
+    timer: null,
+    regles: false,
+    son: true,
   };
 }
 
@@ -144,6 +148,13 @@ function lancerQuete(id: string, alea: Alea): Partie["quete"] {
   return { id, grilleCachee: false, grille: quete.objets ? melanger([...quete.objets], alea) : null };
 }
 
+/** Chaque étape commence par ses règles à l'écran, sans chrono en cours. */
+function entrer(p: Partie, phase: Phase): void {
+  if (p.phase !== phase) p.timer = null;
+  p.phase = phase;
+  p.regles = ["cartes", "presentation", "quete", "nuit", "assemblee"].includes(phase);
+}
+
 function distribuer(p: Partie, alea: Alea): void {
   if (p.phase !== "salle" && p.phase !== "cartes") throw new ErreurRegle("La partie a déjà commencé.");
   const n = p.joueurs.length;
@@ -163,8 +174,9 @@ function distribuer(p: Partie, alea: Alea): void {
     joueur.role = paquet[i];
     joueur.vivant = true;
   });
-  p.phase = "cartes";
+  entrer(p, "cartes");
   p.tour = 1;
+  p.quetesJouees = [];
   p.votes = {};
   p.annonce = null;
   p.quete = null;
@@ -201,15 +213,47 @@ function changerPhase(p: Partie, phase: unknown, alea: Alea): void {
   if (cible === "vote") p.votes = {};
   if (cible === "quete") {
     // Une quête par jour. Au-delà de celles qui sont écrites, le présentateur en choisit une ou improvise.
-    const prevue = QUETES[p.tour - 1];
-    // Revenir sur la quête du jour ne doit pas retirer une nouvelle grille.
-    if (p.quete?.id !== prevue?.id) p.quete = prevue ? lancerQuete(prevue.id, alea) : null;
+    // Une nouvelle quête à chaque tour : la première du catalogue pas encore jouée.
+    // Revenir sur la quête du tour ne doit pas en retirer une autre.
+    if (p.phase !== "quete" && !(p.quete && p.quetesJouees.length >= p.tour)) {
+      const prevue = QUETES.find((q) => !p.quetesJouees.includes(q.id));
+      p.quete = prevue ? lancerQuete(prevue.id, alea) : null;
+      if (prevue) p.quetesJouees.push(prevue.id);
+    }
   }
-  p.phase = cible;
+  entrer(p, cible);
   p.vainqueur = null;
 }
 
-export type ActionHote =
+function chrono(p: Partie, action: Extract<ActionAdmin, { type: "timer" }>, maintenant: number): void {
+  if (p.phase !== "quete") throw new ErreurRegle("Le chrono ne sert que pendant les quêtes.");
+  const reste = p.timer ? (p.timer.finA === null ? p.timer.resteMs : Math.max(0, p.timer.finA - maintenant)) : 0;
+  switch (action.commande) {
+    case "lancer": {
+      const s = action.secondes;
+      if (!Number.isInteger(s) || s! < 5 || s! > 3600) throw new ErreurRegle("Choisis une durée entre 5 secondes et 60 minutes.");
+      p.timer = { finA: maintenant + s! * 1000, resteMs: s! * 1000 };
+      p.regles = false;
+      return;
+    }
+    case "pause":
+      if (p.timer) p.timer = { finA: null, resteMs: reste };
+      return;
+    case "reprendre":
+      if (p.timer?.finA === null) p.timer = { finA: maintenant + reste, resteMs: reste };
+      return;
+    case "ajouter":
+      if (p.timer) p.timer = p.timer.finA === null ? { finA: null, resteMs: reste + 30_000 } : { finA: maintenant + reste + 30_000, resteMs: reste + 30_000 };
+      return;
+    case "arreter":
+      p.timer = null;
+      return;
+    default:
+      throw new ErreurRegle("Commande de chrono inconnue.");
+  }
+}
+
+export type ActionAdmin =
   | { type: "composer"; loups: number | null; speciaux: Partial<Role>[] }
   | { type: "meute"; visible: boolean }
   | { type: "distribuer" }
@@ -219,10 +263,13 @@ export type ActionHote =
   | { type: "eliminer" | "ressusciter" | "liberer" | "retirer"; joueurId: string }
   | { type: "quete"; queteId: string }
   | { type: "grille"; cachee: boolean }
+  | { type: "regles"; visibles: boolean }
+  | { type: "son"; actif: boolean }
+  | { type: "timer"; commande: "lancer" | "pause" | "reprendre" | "ajouter" | "arreter"; secondes?: number }
   | { type: "terminer"; vainqueur: Camp }
   | { type: "rejouer" };
 
-export function agir(p: Partie, action: ActionHote, alea: Alea = aleaSur): void {
+export function agir(p: Partie, action: ActionAdmin, alea: Alea = aleaSur, maintenant: number = Date.now()): void {
   switch (action.type) {
     case "composer":
       return composer(p, action.loups, action.speciaux);
@@ -240,7 +287,7 @@ export function agir(p: Partie, action: ActionHote, alea: Alea = aleaSur): void 
       const id = action.type === "reveil" ? action.victimeId : action.joueurId;
       if (id !== null) vivant(p, id).vivant = false;
       p.annonce = { source, joueurId: id };
-      p.phase = source === "nuit" ? "reveil" : "resultat";
+      entrer(p, source === "nuit" ? "reveil" : "resultat");
       return;
     }
     case "eliminer":
@@ -265,8 +312,21 @@ export function agir(p: Partie, action: ActionHote, alea: Alea = aleaSur): void 
       p.joueurs = p.joueurs.filter((j) => j.id !== action.joueurId);
       return;
     case "quete":
-      if (p.quete?.id !== action.queteId) p.quete = lancerQuete(action.queteId, alea);
+      if (p.quete?.id !== action.queteId) {
+        const ancienne = p.quete?.id;
+        p.quete = lancerQuete(action.queteId, alea);
+        p.quetesJouees = [...p.quetesJouees.filter((id) => id !== ancienne && id !== action.queteId), action.queteId];
+        p.timer = null;
+      }
       return;
+    case "regles":
+      p.regles = Boolean(action.visibles);
+      return;
+    case "son":
+      p.son = Boolean(action.actif);
+      return;
+    case "timer":
+      return chrono(p, action, maintenant);
     case "grille":
       if (p.quete) p.quete.grilleCachee = Boolean(action.cachee);
       return;
@@ -274,10 +334,11 @@ export function agir(p: Partie, action: ActionHote, alea: Alea = aleaSur): void 
       if (action.vainqueur !== "loups" && action.vainqueur !== "village") throw new ErreurRegle("Camp inconnu.");
       if (!p.joueurs.some((j) => j.role)) throw new ErreurRegle("Distribue d'abord les rôles.");
       p.vainqueur = action.vainqueur;
-      p.phase = "fin";
+      entrer(p, "fin");
       return;
     case "rejouer":
-      p.phase = "salle";
+      entrer(p, "salle");
+      p.quetesJouees = [];
       p.tour = 1;
       p.votes = {};
       p.annonce = null;

@@ -46,11 +46,14 @@ export function useParti(code: string, jeton: string | null | undefined) {
   const [erreur, setErreur] = useState<string | null>(null);
   const [occupe, setOccupe] = useState(false);
   const version = useRef(0);
+  /** Avance de l'horloge du serveur sur celle de cet appareil. */
+  const decalage = useRef(0);
 
   const appliquer = useCallback((nouvelle: Reponse) => {
     // Une réponse en retard ne doit pas revenir en arrière.
     if (nouvelle.version < version.current) return;
     version.current = nouvelle.version;
+    decalage.current = nouvelle.maintenant - Date.now();
     setVue(nouvelle);
   }, []);
 
@@ -103,5 +106,5 @@ export function useParti(code: string, jeton: string | null | undefined) {
     [code, jeton, appliquer],
   );
 
-  return { vue, erreur, occupe, envoyer };
+  return { vue, erreur, occupe, envoyer, decalage };
 }

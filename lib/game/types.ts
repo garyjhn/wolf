@@ -49,10 +49,18 @@ export interface Composition {
   meuteVisible: boolean;
 }
 
+/** Chrono d'une quête. On garde l'heure de fin : chaque écran calcule le reste tout seul. */
+export interface Timer {
+  /** Heure de fin (ms) quand il tourne, `null` en pause. */
+  finA: number | null;
+  /** Temps restant (ms) quand il est en pause. */
+  resteMs: number;
+}
+
 /** L'état complet d'une partie. Ne sort jamais tel quel du serveur : voir `vues.ts`. */
 export interface Partie {
   code: string;
-  jetonHote: string;
+  jetonAdmin: string;
   phase: Phase;
   tour: number;
   joueurs: Joueur[];
@@ -63,4 +71,10 @@ export interface Partie {
   /** `grille` : les objets dans l'ordre tiré au sort pour cette partie. */
   quete: { id: string; grilleCachee: boolean; grille: string[] | null } | null;
   vainqueur: Camp | null;
+  quetesJouees: string[];
+  timer: Timer | null;
+  /** La présentation montre les règles de l'étape (sinon le village). */
+  regles: boolean;
+  /** Musique de la présentation. */
+  son: boolean;
 }

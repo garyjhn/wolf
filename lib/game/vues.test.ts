@@ -56,7 +56,7 @@ describe("secrets", () => {
     agir(p, { type: "grille", cachee: true });
     expect(vuePour(p, null).quete!.grille).toBeNull();
     expect(vuePour(p, p.joueurs[0].jeton).quete!.grille).toBeNull();
-    expect(vuePour(p, p.jetonHote).quete!.grille).toHaveLength(12);
+    expect(vuePour(p, p.jetonAdmin).quete!.grille).toHaveLength(12);
   });
 
   it("l'écran public ne montre aucun rôle tant que la personne est en jeu", () => {
