@@ -25,6 +25,15 @@ function enLignes(texte: string): string[] {
   return phrases.length <= 3 ? phrases : [...phrases.slice(0, 2), phrases.slice(2).join(" ")];
 }
 
+/** Une partie commencée garde ses quêtes : celle qui a changé de nom suit, sauf ce qui a été réécrit à la main. */
+export function renommer(quetes: Quete[]): Quete[] {
+  return quetes.map((q) => {
+    if (q.id !== "amours" || q.nom !== "Les Amours") return q;
+    const { nom, regles } = QUETES.find((c) => c.id === q.id)!;
+    return { ...q, nom, regles: q.regles.join(" ") === "3 joueurs s'isolent. Ils choisissent un nom en réponse à une question. Devinez lequel." ? regles : q.regles };
+  });
+}
+
 /** Quêtes de la page Notion, mises de côté. Pour en jouer une, l'ajouter à QUETES. */
 export const QUETES_EN_RESERVE: Quete[] = [
   {

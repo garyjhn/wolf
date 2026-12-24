@@ -10,9 +10,10 @@ export interface QueteMaison {
 
 export const QUETES_MAISON: readonly QueteMaison[] = [
   {
+    // L'id d'origine reste : les parties déjà commencées le contiennent.
     id: "amours",
-    nom: "Les Amours",
-    regle: "3 joueurs s'isolent. Ils choisissent un nom en réponse à une question. Devinez lequel.",
+    nom: "Les Djamal",
+    regle: "3 joueurs s'isolent, et tout le monde entend la même question. Les 3 choisissent leur réponse, au village de la deviner.",
     note: "À jouer au jour 1 ou 2. Prépare la question perso.",
   },
   {

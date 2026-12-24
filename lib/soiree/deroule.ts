@@ -60,7 +60,7 @@ export type Plan =
   | { type: "carton"; texte: string }
   /** Une scène et deux lignes par-dessus ; `x` et `y` évitent les visages (table PH de design/planche.html). */
   | { type: "scene"; scene: Scene; haut: string; bas: string; y: string; x?: string }
-  | { type: "regle"; lumiere: Lumiere; titre: string; lignes: string[]; gain?: string; chrono?: boolean; fond?: Scene }
+  | { type: "regle"; lumiere: Lumiere; titre: string; lignes: string[]; gain?: string; chrono?: boolean; fond?: Scene; schema?: boolean }
   | { type: "grille"; titre: string }
   /** Les ombres des joueurs, avec leurs prénoms. */
   | { type: "village"; titre: string }
@@ -82,6 +82,9 @@ export function plansDeQuete(tour: number, q: Omit<Quete, "id"> & { id?: string 
       : scene("quete", "Quête du jour", q.nom, "24%", "-22%"),
     { type: "regle", lumiere: "olive", titre: q.nom, lignes: q.regles, gain: q.gain, chrono: true, ...(id && { fond: `regle-${id}` as const }) },
   ];
+  const regle = suite[2];
+  // Le schéma a une légende sous chacun de ses deux dessins. Réécrite autrement, la règle reprend la mise en page commune.
+  if (id === "amours" && regle.type === "regle") Object.assign(regle, q.regles.length === 2 ? { schema: true } : { fond: "chrono" });
   return q.objets ? [...suite, { type: "grille", titre: q.nom }] : suite;
 }
 

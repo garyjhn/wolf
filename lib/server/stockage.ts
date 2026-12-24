@@ -1,6 +1,7 @@
 import "server-only"
 import { readFileSync, renameSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
+import { renommer } from "@/lib/game/quetes"
 import { appliquer, nouvellePartie, type Action, type Partie } from "@/lib/game/partie"
 
 const CLE = "loup-garou:partie"
@@ -31,9 +32,11 @@ async function redis<T>(...commande: string[]): Promise<T> {
 /** Sur un ordinateur, la partie tient dans un fichier. Vercel n'a pas de disque partagé : il faut Redis. */
 const surDisque = !redisUrl && !process.env.VERCEL
 
+const reprendre = (partie: Partie): Partie => ({ ...partie, quetes: renommer(partie.quetes) })
+
 function lireFichier(): Partie {
   try {
-    return JSON.parse(readFileSync(FICHIER, "utf8")) as Partie
+    return reprendre(JSON.parse(readFileSync(FICHIER, "utf8")) as Partie)
   } catch (erreur) {
     if ((erreur as NodeJS.ErrnoException).code === "ENOENT") return nouvellePartie()
     throw erreur
@@ -43,7 +46,7 @@ function lireFichier(): Partie {
 export async function lire(): Promise<Partie> {
   if (surDisque) return lireFichier()
   const json = await redis<string | null>("GET", CLE)
-  return json ? (JSON.parse(json) as Partie) : nouvellePartie()
+  return json ? reprendre(JSON.parse(json) as Partie) : nouvellePartie()
 }
 
 /** N'écrit que si personne n'a modifié la partie entre-temps. */

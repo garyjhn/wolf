@@ -1,7 +1,7 @@
 """Une image d'annonce et un fond de règle pour chaque quête. Usage : uv run --python 3.12 --with shapely --with numpy --with pillow quetes.py
 
 Mêmes outils et mêmes règles que generer.py : du papier découpé noir devant une seule lumière, olive.
-L'annonce laisse une place au titre, la règle garde tout son dessin en bas, sous le texte.
+L'annonce laisse une place au titre, la règle garde tout son dessin en bas, sous le texte (sauf le schéma des Djamal).
 """
 from generer import *
 
@@ -24,9 +24,6 @@ def anime(*formes, d=0.0, fill=ENCRE, amp=.6):
 def terre(y, graine, touffes=(), h=40):
     r = random.Random(graine)
     return forme(unary_union([sol(y, r)] + [herbe(x, y + 4, r, h=h) for x in touffes]))
-
-def coeur(x, y, k=1.0, rot=0):
-    return pose(lisse([(0, -20), (20, -40), (44, -34), (50, -8), (32, 22), (0, 50), (-32, 22), (-50, -8), (-44, -34), (-20, -40)], 6), x, y, k, rot)
 
 def fil(*pts, e=1.6):
     return LineString(pts).buffer(e)
@@ -63,18 +60,44 @@ def dos(i, x, y, k):
     """Un spectateur vu de dos : son ombre, sans les yeux."""
     return ombre(i, x, y, k, yeux=False)
 
-# ---------- Les Amours ----------
-def amours():
-    # Deux ombres penchées l'une vers l'autre, un coeur pendu entre elles.
-    s = ombre(5, 800, 262, 1.5, d=1, rot=9) + ombre(2, 1090, 250, 1.6, True, d=3, rot=9)
-    s += anime(unary_union([fil((945, -10), (945, 74)), coeur(945, 118, 1.15, 5)]))
-    s += anime(unary_union([fil((640, -10), (640, 34)), coeur(640, 56, .5, -8)]), d=1.2) + anime(unary_union([fil((1236, -10), (1236, 62)), coeur(1236, 86, .56, 9)]), d=2)
-    scene('quete-amours', 'olive', s, (900, 230), (760, 430))
-    s = terre(520, 31, (30, 420, 890, 1260), 30)
-    for i, x in enumerate((130, 390, 650, 910, 1170)):
-        main = ((34, -52), (56, -26)); autre = ((-34, -52), (-56, -26))
-        s += anime(unary_union([bonhomme(x - 32, 518, .52, REPOS[0], main), bonhomme(x + 32, 518, .47, autre, REPOS[1]), coeur(x, 420, .3)]), d=i*.8)
-    scene('regle-amours', 'olive', s, (650, 230), (700, 380))
+# ---------- Les Djamal (id « amours », gardé pour les parties enregistrées) ----------
+def mur(x, y0, y1, l, graine):
+    """Un mur de pierres noires entre deux groupes, les joints éclairés."""
+    r = random.Random(graine)
+    g = forme(Polygon([(x - l/2, y1)] + [(x - l/2 + r.uniform(-3, 3), y) for y in range(int(y1) - 30, int(y0), -30)] + [(x - l/2 + 4, y0), (x + l*.1, y0 - 9), (x + l/2 - 3, y0 + 3)] + [(x + l/2 + r.uniform(-3, 3), y) for y in range(int(y0) + 30, int(y1), 30)] + [(x + l/2, y1)]), amp=1.2)
+    joints = []; y = y0 + 26; n = 0
+    while y < y1 - 6:
+        joints.append(fil((x - l/2 + 5, y), (x + l/2 - 5, y + r.uniform(-3, 3)), e=1.5))
+        joints.append(fil((x + (l*.16 if n % 2 else -l*.16), y + 3), (x + (l*.16 if n % 2 else -l*.16) + 2, y + 23), e=1.5)); y += 27; n += 1
+    return g + forme(unary_union(joints), '#565a29', .5)
+
+def fleche(*pts, e=4.5):
+    """Flèche de papier clair, la pointe au dernier point."""
+    (x0, y0), (x1, y1) = pts[-2], pts[-1]; a = math.atan2(y1 - y0, x1 - x0); p = 19
+    bout = Polygon([(x1 + math.cos(a)*8, y1 + math.sin(a)*8)] + [(x1 + math.cos(a + s_*2.45)*p, y1 + math.sin(a + s_*2.45)*p) for s_ in (1, -1)])
+    return forme(unary_union([LineString(pts).buffer(e), bout]), PAPIER, .8)
+
+def question(x, y, l, h, rot, k):
+    return f'<g class="lent">{feuille(x, y, l, h, rot)}{forme(interrogation(x, y + 2, k, rot), amp=.5)}</g>'
+
+def djamal():
+    # Trois ombres serrées d'un côté du mur, le village tenu à l'écart de l'autre.
+    s = ''.join(ombre(j, x, y, k, m, d=d) for j, x, y, k, m, d in ((9, 62, 446, .66, False, 1), (4, 196, 424, .7, False, 3), (0, 330, 440, .68, False, 2), (11, 458, 426, .7, False, 5)))
+    s += mur(612, 196, 560, 92, 41)
+    s += ombre(8, 958, 214, 1.12, d=4) + ombre(6, 806, 288, 1.3, d=2, rot=7) + ombre(12, 1118, 290, 1.34, d=0, rot=-7)
+    scene('quete-amours', 'olive', s, (900, 220), (800, 430))
+    # Le schéma : à gauche la question posée aux deux groupes, à droite la réponse cachée derrière le mur.
+    s = ''
+    for n, x0 in enumerate((0, 650)):
+        for i, (j, x, y) in enumerate(((3, 72, 338), (6, 136, 322), (0, 200, 340))):
+            s += ombre(j, x0 + x, y, .5, d=(i*1.7 + n) % 6)
+        s += mur(x0 + 278, 236, 440, 46, 42 + n)
+        for i, (j, x, y) in enumerate(((10, 360, 344), (1, 414, 326), (12, 474, 340), (5, 534, 324), (9, 592, 342))):
+            s += ombre(j, x0 + x, y, .46, d=(i*1.3 + n*2) % 6)
+    s += question(278, 176, 92, 78, -4, .74) + fleche((222, 186), (172, 206), (142, 250)) + fleche((334, 186), (412, 206), (446, 250))
+    s += f'<g class="lent">{feuille(786, 226, 104, 70, -6, 2)}</g>' + question(1130, 214, 92, 78, 5, .74) + fleche((1072, 204), (960, 168), (852, 206))
+    s += forme(sol(434, random.Random(44), 4))
+    scene('regle-amours', 'olive', s, (650, 270), (820, 330))
 
 # ---------- Le classement par taille ----------
 def tailles():
@@ -196,4 +219,4 @@ def paniers():
     scene('regle-paniers', 'olive', s, (700, 240), (820, 420))
 
 if __name__ == '__main__':
-    for f in (amours, tailles, mime, quiz_video, enigme, tableaux, mot_mystere, paniers): f()
+    for f in (djamal, tailles, mime, quiz_video, enigme, tableaux, mot_mystere, paniers): f()

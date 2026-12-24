@@ -3,7 +3,7 @@ import { appelEnCours, appliquer, nouvellePartie, resteDuTimer, rolesAGagner, ty
 import type { Phase } from "../soiree/deroule"
 import { maireMort, vainqueur } from "./consequences"
 import { appelsDeNuit } from "./nuit"
-import { QUETES_EN_RESERVE } from "./quetes"
+import { QUETES, QUETES_EN_RESERVE, renommer } from "./quetes"
 import { estImmortel, etatDuel, sansVote } from "./statuts"
 import { vueEcran } from "./vues"
 
@@ -37,6 +37,13 @@ describe("déroulé", () => {
     }
     expect(noms).toEqual(NOMS)
     expect(vueEcran(p).plan).toEqual({ type: "carton", texte: "Jour 1" })
+  })
+
+  it("renomme Les Amours dans une partie déjà commencée, sans écraser un texte réécrit", () => {
+    const vieille = { id: "amours", nom: "Les Amours", regles: ["3 joueurs s'isolent.", "Ils choisissent un nom en réponse à une question.", "Devinez lequel."], note: "x" }
+    expect(renommer([vieille])[0]).toMatchObject({ id: "amours", nom: "Les Djamal", note: "x", regles: QUETES[0]!.regles })
+    expect(renommer([{ ...vieille, regles: ["À moi."] }])[0]).toMatchObject({ nom: "Les Djamal", regles: ["À moi."] })
+    expect(QUETES[0]!.regles).toHaveLength(2)
   })
 
   it("montre les images de la quête du jour, ou les images communes pour une quête ajoutée", () => {
