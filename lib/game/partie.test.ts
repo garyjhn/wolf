@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
-import { appliquer, nouvellePartie, resteDuTimer, rolesAGagner, type Action, type Partie } from "./partie"
+import { appelEnCours, appliquer, nouvellePartie, resteDuTimer, rolesAGagner, type Action, type Partie } from "./partie"
 import type { Phase } from "../soiree/deroule"
+import { appelsDeNuit } from "./nuit"
 import { QUETES_EN_RESERVE } from "./quetes"
 import { estImmortel, etatDuel, sansVote } from "./statuts"
 import { vueEcran } from "./vues"
@@ -177,4 +178,53 @@ it("laisse Lisa bloquer un vote à 2 assemblées, et changer d'avis avant le vot
   expect(sansVote(p).map((s) => s.joueur)).toEqual(["j5"])
   p = jouer({ ...p, tour: 2 }, [{ type: "lisa-bloquer", joueur: "j6" }])
   expect(() => jouer({ ...p, tour: 3 }, [{ type: "lisa-bloquer", joueur: "j7" }])).toThrow("plus de pouvoir")
+})
+
+describe("appels de la nuit", () => {
+  const ROLES = ["loup", "loup", "loup", "cupidon"]
+  const partie = (tour: number, gagnes: string[] = []) => {
+    const cartes = [...ROLES, ...gagnes]
+    const p = a13()
+    return jouer({ ...p, joueurs: p.joueurs.map((j, i) => ({ ...j, role: cartes[i] ?? "villageois" })) }, [etape("nuit", tour)])
+  }
+  const ids = (p: Partie) => appelsDeNuit(p).map((a) => a.id)
+
+  it("suit l'ordre classique et n'appelle que les rôles obtenus", () => {
+    expect(ids(partie(1))).toEqual(["cupidon", "amoureux", "ennemis", "loup"])
+    expect(ids(partie(1, ["sorciere", "voyante"]))).toEqual(["cupidon", "amoureux", "ennemis", "voyante", "loup", "sorciere"])
+    expect(ids(partie(2, ["sorciere", "petite-fille"]))).toEqual(["loup", "sorciere"])
+  })
+
+  it("n'appelle plus un mort", () => {
+    expect(ids(jouer(partie(2, ["voyante"]), [{ type: "vivant", joueur: "j5", vivant: false }]))).toEqual(["loup"])
+  })
+
+  it("avance appel par appel, et l'écran ne change que pour les loups", () => {
+    let p = partie(1, ["voyante", "sorciere"])
+    const suite: [string | undefined, string][] = []
+    for (; p.phase === "nuit"; p = jouer(p, [{ type: "suivant" }])) {
+      const { plan } = vueEcran(p)
+      suite.push([appelEnCours(p)?.id, plan.type === "scene" ? plan.scene : plan.type])
+    }
+    expect(suite).toEqual([
+      [undefined, "regle"], [undefined, "nuit"], ["cupidon", "nuit"], ["amoureux", "nuit"], ["ennemis", "nuit"],
+      ["voyante", "nuit"], ["loup", "conseil"], ["sorciere", "nuit"],
+    ])
+    expect(p.phase).toBe("reveil")
+  })
+
+  it("reste au bon endroit si quelqu'un sort pendant la nuit", () => {
+    const suivant: Action = { type: "suivant" }
+    const auxLoups = jouer(partie(2, ["voyante", "sorciere"]), [suivant, suivant, suivant])
+    expect(appelEnCours(auxLoups)?.id).toBe("loup")
+    expect(appelEnCours(jouer(auxLoups, [{ type: "vivant", joueur: "j5", vivant: false }]))?.id).toBe("loup")
+    const aLaVoyante = jouer(partie(2, ["voyante", "sorciere"]), [suivant, suivant])
+    const apres = jouer(aLaVoyante, [{ type: "vivant", joueur: "j5", vivant: false }, suivant])
+    expect(appelEnCours(apres)?.id).toBe("loup")
+  })
+
+  it("ne tire jamais le couple d'amoureux comme pires ennemis", () => {
+    const trois = jouer(nouvellePartie(), [{ type: "joueurs", noms: ["A", "B", "C"] }, { type: "amoureux", paire: ["j1", "j2"] }])
+    for (let i = 0; i < 100; i++) expect(jouer(trois, [{ type: "ennemis", paire: "hasard" }]).duel!.ennemis).toContain("j3")
+  })
 })

@@ -21,6 +21,8 @@ flowchart LR
 
 **Jour 1 : pas d'assemblée.** Quête, puis nuit. Les loups découvrent leur meute pendant cette première nuit.
 
+**Ordre des appels la nuit :** Cupidon, les amoureux et les pires ennemis (première nuit seulement), puis la Voyante, les loups et la Sorcière. `/mj` n'affiche que les rôles en jeu dont le joueur est en vie.
+
 ## Règles
 
 - 13 joueurs, dont 3 loups.

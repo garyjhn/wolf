@@ -24,7 +24,9 @@
 .phases [aria-current] { background: var(--feu); color: var(--encre); font-weight: 600; }
 .mj .dire { color: var(--creme); font-size: 22px; margin-bottom: 6px; }
 .appel { padding-left: 1.2em; margin-top: 12px; color: var(--brume); }
-.appel b { color: var(--creme); }
+.appel [aria-current] { color: var(--feu); font-weight: 600; }
+.fiche .btn { margin: 12px 0; }
+.fiche .pouvoir { margin: 16px 0; }
 .mj table { width: 100%; border-collapse: collapse; margin-bottom: 22px; }
 .mj th, .mj td { padding: 6px 0; border-bottom: 1px solid var(--trait); text-align: left; }
 .mj th { font: 400 27px/1.1 var(--titre); }
@@ -75,6 +77,9 @@
 
 @media (max-width: 1100px) {
   .colonnes { grid-template-columns: minmax(0, 1fr); }
+  /* Ce qu'il faut dire, puis le bouton, puis le reste. */
+  .pile { display: contents; }
+  .fiche { order: -2; }
   .action { order: -1; position: static; }
   .phases { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
   .etroit { grid-template-columns: minmax(0, 1fr); }

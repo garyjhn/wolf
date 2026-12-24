@@ -1,5 +1,6 @@
 import { ETAPES, plans, plansDeQuete, portraits, type Phase, type Plan } from "../soiree/deroule"
 import { ROLES_DE_DEPART, VILLAGEOIS } from "./contenu"
+import { appelsDeNuit, type Appel } from "./nuit"
 import { QUETES, type Quete } from "./quetes"
 import { BLOCAGES_DE_LISA, duelApresMort, prochaineAssemblee, type Duel, type Lisa, type Paire } from "./statuts"
 
@@ -157,7 +158,27 @@ export const queteDuTour = (p: Partie): Quete | undefined => p.quetes.find((q) =
 export function plansDe(p: Partie): Plan[] {
   if (p.phase === "quete") return plansDeQuete(p.tour, queteDuTour(p) ?? { nom: "Quête", regles: [] })
   if (p.phase === "presentation") return [...plans(p, null), ...portraits(p.joueurs.map((j) => j.nom))]
+  if (p.phase === "nuit") {
+    // Un plan par appel : l'image ne change que pour les loups, l'écran ne dit pas qui est réveillé.
+    const [regle, endormi, conseil] = plans(p, null) as [Plan, Plan, Plan]
+    return [regle, endormi, ...appelsDeNuit(p).map((a) => (a.id === "loup" ? conseil : endormi))]
+  }
   return plans(p, null)
+}
+
+/** Les plans de la nuit avant le premier appel. */
+const AVANT_LES_APPELS = 2
+
+export const appelEnCours = (p: Partie): Appel | undefined =>
+  p.phase === "nuit" ? appelsDeNuit(p)[p.v - AVANT_LES_APPELS] : undefined
+
+/** Une mort ou un rôle changé en pleine nuit raccourcit la liste : on reste sur le même appel. */
+function garderAppel(avant: Partie, apres: Partie): Partie {
+  const appel = appelEnCours(avant)
+  if (!appel || apres.phase !== "nuit" || apres.tour !== avant.tour || apres.v !== avant.v) return apres
+  const rang = appelsDeNuit(apres).findIndex((a) => a.id === appel.id)
+  // L'appelé vient de sortir : on revient juste avant, le bouton propose alors le suivant.
+  return { ...apres, v: rang >= 0 ? rang + AVANT_LES_APPELS : Math.min(avant.v, plansDe(apres).length) - 1 }
 }
 
 export const rangEtape = (p: Partie) => ETAPES.findIndex((e) => e.phase === p.phase && e.tour === p.tour)
@@ -240,18 +261,23 @@ function verifierPaire(p: Partie, paire: Paire): Paire {
   return [trouver(p, paire[0]).id, trouver(p, paire[1]).id]
 }
 
+/** Jamais exactement le couple d'amoureux. */
 function tirerPaire(p: Partie, hasard: () => number): Paire {
   const vivants = p.joueurs.filter((j) => j.vivant).map((j) => j.id)
   if (vivants.length < 2) throw new ActionImpossible("Il faut au moins deux joueurs en vie.")
-  const [a] = vivants.splice(Math.floor(hasard() * vivants.length), 1)
-  return [a!, vivants[Math.floor(hasard() * vivants.length)]!]
+  const amants = (a: string, b: string) => Boolean(p.amoureux?.includes(a) && p.amoureux.includes(b))
+  const paires = vivants.flatMap((a, i) => vivants.slice(i + 1).map((b): Paire => [a, b])).filter(([a, b]) => !amants(a, b))
+  if (paires.length === 0) throw new ActionImpossible("Il ne reste que les deux amoureux.")
+  return paires[Math.floor(hasard() * paires.length)]!
 }
 
 /** Remplace l'élément de même id, ou l'ajoute à la fin. */
 const poser = <T extends { id: string }>(liste: T[], element: T): T[] =>
   liste.some((e) => e.id === element.id) ? liste.map((e) => (e.id === element.id ? element : e)) : [...liste, element]
 
-export function appliquer(p: Partie, a: Action, { maintenant, hasard }: Contexte): Partie {
+export const appliquer = (p: Partie, a: Action, contexte: Contexte): Partie => garderAppel(p, changer(p, a, contexte))
+
+function changer(p: Partie, a: Action, { maintenant, hasard }: Contexte): Partie {
   switch (a.type) {
     case "suivant":
       return avancer(p, 1, hasard)

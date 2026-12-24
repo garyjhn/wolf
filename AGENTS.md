@@ -38,6 +38,7 @@ npm run build
 | Rôles proposés, Maire, Lisa, pires ennemis | `lib/game/contenu.ts`, `lib/game/statuts.ts` |
 | Actions de la partie, et ce que l'écran a le droit de voir | `lib/game/partie.ts`, `lib/game/vues.ts` |
 | Textes à dire à chaque étape | `lib/soiree/conduite.ts` |
+| Qui appeler la nuit, dans quel ordre | `lib/game/nuit.ts` |
 | Ombres des joueurs | `components/Village.tsx`, `design/ombres.json` |
 | Scènes animées | `design/scenes/` (redessinées par `generer.py`) |
 | Styles | `app/globals.css`, couleurs et polices dans `design/tokens.css` |

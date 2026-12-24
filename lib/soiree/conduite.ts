@@ -9,6 +9,6 @@ export const CONDUITE: Record<Phase, { dire: string; faire: string }> = {
   quete: { dire: "Le village a une quête.", faire: "Explique la règle et lance le chrono si besoin. Si le village réussit, donne-lui un rôle." },
   assemblee: { dire: "Le village se réunit. Qui part ce soir ?", faire: "Laisse le débat se faire. Lisa agit juste après, avant le vote." },
   vote: { dire: "Écrivez un nom.", faire: "Compte les voix, puis annonce le départ du joueur choisi." },
-  nuit: { dire: "Le village s'endort. Fermez les yeux.", faire: "Appelle un par un les rôles de nuit ci-dessous." },
+  nuit: { dire: "Le village s'endort. Fermez les yeux.", faire: "Quand tout le monde a les yeux fermés, appelle les rôles un par un avec le bouton." },
   reveil: { dire: "Le village se réveille. Ouvrez les yeux.", faire: "Annonce la victime depuis la liste, s'il y en a une." },
 }

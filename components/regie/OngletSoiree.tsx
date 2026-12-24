@@ -1,7 +1,8 @@
 "use client"
 import { useState } from "react"
 import { VILLAGEOIS } from "@/lib/game/contenu"
-import { plansDe, queteDuTour, rangEtape, rolesAGagner, type Action, type Partie } from "@/lib/game/partie"
+import { appelsDeNuit } from "@/lib/game/nuit"
+import { appelEnCours, plansDe, queteDuTour, rangEtape, rolesAGagner, type Action, type Partie } from "@/lib/game/partie"
 import { BLOCAGES_DE_LISA, estImmortel, etatDuel, sansVote, TOURS_DE_DUEL } from "@/lib/game/statuts"
 import { CONDUITE } from "@/lib/soiree/conduite"
 import { ETAPES, NOM_PHASE } from "@/lib/soiree/deroule"
@@ -9,6 +10,7 @@ import { useReste } from "../Chrono"
 import type { Agir } from "../Regie"
 import { useTimerLocal } from "../useTimerLocal"
 import { Maintenir } from "./Maintenir"
+import { ChoixPaire } from "./OngletPouvoirs"
 
 interface Props {
   partie: Partie
@@ -34,6 +36,10 @@ function prochaine(p: Partie): { texte: string; action: Action } | null {
   if (p.village) return { texte: "Cacher le village", action: { type: "village", visible: false } }
   const total = plansDe(p).length
   if (p.v + 1 < total && p.phase === "presentation") return { texte: "Prochain joueur", action: { type: "suivant" } }
+  if (p.phase === "nuit") {
+    const appel = appelEnCours({ ...p, v: p.v + 1 })
+    if (appel) return { texte: `Appeler : ${appel.nom}`, action: { type: "suivant" } }
+  }
   if (p.v + 1 < total) return { texte: `Image suivante (${p.v + 2} sur ${total})`, action: { type: "suivant" } }
   const suite = ETAPES[rangEtape(p) + 1]
   if (!suite) return null
@@ -199,6 +205,51 @@ function AvantLeVote({ partie, agir }: Omit<Props, "decalage">) {
   )
 }
 
+/** La nuit, un appel à la fois : quoi dire, quoi faire, et ce qu'il faut noter sur le moment. */
+function Nuit({ partie, agir }: Omit<Props, "decalage">) {
+  const appel = appelEnCours(partie)
+  const nom = (id: string) => partie.joueurs.find((j) => j.id === id)?.nom ?? ""
+  return (
+    <section className="fiche">
+      <h2>{appel?.nom ?? NOM_PHASE.nuit}</h2>
+      <p className="dire">« {appel?.dire ?? CONDUITE.nuit.dire} »</p>
+      <p>{appel?.faire ?? CONDUITE.nuit.faire}</p>
+      {appel?.id === "cupidon" && (
+        <div className="pouvoir">
+          <ChoixPaire
+            key={partie.amoureux?.join()}
+            partie={partie}
+            actuelle={partie.amoureux}
+            enregistrer={(paire) => agir({ type: "amoureux", paire })}
+          />
+        </div>
+      )}
+      {appel?.id === "amoureux" && (
+        <p className="dire">{partie.amoureux ? partie.amoureux.map(nom).join(" et ") : "Reviens à Cupidon pour noter les amoureux."}</p>
+      )}
+      {appel?.id === "ennemis" && (
+        <>
+          {partie.duel && <p className="dire">{partie.duel.ennemis.map(nom).join(" et ")}</p>}
+          <button
+            className="btn second"
+            onClick={() => (!partie.duel || confirm("Refaire le tirage des ennemis ?")) && agir({ type: "ennemis", paire: "hasard" })}
+          >
+            {partie.duel ? "Refaire le tirage" : "Tirer deux ennemis au sort"}
+          </button>
+        </>
+      )}
+      {appel && <p className="dire">« {appel.fin} »</p>}
+      <ol className="appel">
+        {appelsDeNuit(partie).map((a) => (
+          <li key={a.id} aria-current={a.id === appel?.id ? "step" : undefined}>
+            {a.nom}
+          </li>
+        ))}
+      </ol>
+    </section>
+  )
+}
+
 export function OngletSoiree({ partie, decalage, agir }: Props) {
   const [visible, setVisible] = useState(false)
   const [annonce, setAnnonce] = useState("")
@@ -256,23 +307,15 @@ export function OngletSoiree({ partie, decalage, agir }: Props) {
       </section>
 
       <div className="pile">
-        <section className="fiche">
-          <h2>{NOM_PHASE[partie.phase]}</h2>
-          <p className="dire">« {conduite.dire} »</p>
-          <p>{conduite.faire}</p>
-          {partie.phase === "nuit" && (
-            <ol className="appel">
-              {partie.roles
-                .filter((r) => r.nuit === "chaque" || (r.nuit === "premiere" && partie.tour === 1))
-                .filter((r) => vivants.some((j) => j.role === r.id))
-                .map((r) => (
-                  <li key={r.id}>
-                    <b>{r.nom}</b> {r.texte}
-                  </li>
-                ))}
-            </ol>
-          )}
-        </section>
+        {partie.phase === "nuit" ? (
+          <Nuit partie={partie} agir={agir} />
+        ) : (
+          <section className="fiche">
+            <h2>{NOM_PHASE[partie.phase]}</h2>
+            <p className="dire">« {conduite.dire} »</p>
+            <p>{conduite.faire}</p>
+          </section>
+        )}
         {partie.phase === "quete" && <PanneauQuete partie={partie} decalage={decalage} agir={agir} />}
         {partie.phase === "quete" && <RecompenseDeQuete partie={partie} agir={agir} />}
         {(partie.phase === "assemblee" || partie.phase === "vote") && <AvantLeVote partie={partie} agir={agir} />}

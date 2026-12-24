@@ -26,7 +26,7 @@ function ChoixJoueur({ partie, titre, valeur, choisir }: { partie: Partie; titre
   )
 }
 
-function ChoixPaire({ partie, actuelle, enregistrer }: { partie: Partie; actuelle: Paire | null; enregistrer: (paire: Paire | null) => void }) {
+export function ChoixPaire({ partie, actuelle, enregistrer }: { partie: Partie; actuelle: Paire | null; enregistrer: (paire: Paire | null) => void }) {
   const [a, setA] = useState(actuelle?.[0] ?? "")
   const [b, setB] = useState(actuelle?.[1] ?? "")
   return (
