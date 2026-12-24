@@ -48,12 +48,13 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webki
 
 /* Fiche participant : photo de studio sur rouge, nom en Futura gras italique, métier sur bandeau jaune */
 .fiches{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;padding:64px 4% 0;background:var(--nuit)}
-.fiche{position:relative;overflow:hidden;aspect-ratio:4/5;container-type:inline-size;background:radial-gradient(circle at 50% 38%,#b01119,#8d0c12 55%,#4d070a);display:flex;flex-direction:column;justify-content:flex-end;padding:0 7% 8%}
-.fiche svg{position:absolute;inset:6% 0 0;width:100%;height:94%}
-.fiche:before{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(#0000,#000 82%);z-index:1}
+.fiche{position:relative;overflow:hidden;aspect-ratio:4/5;container-type:inline-size;background:#980016;display:flex;flex-direction:column;justify-content:flex-end;padding:0 7% 8%}
+.fiche svg{overflow:visible;position:absolute;inset:6% 0 0;width:100%;height:94%}
+.fiche:before{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(#2c0b1200,#2c0b12 78%);z-index:1}
 .fiche b,.fiche i{position:relative;z-index:2;align-self:flex-start;text-transform:uppercase;font-style:italic;line-height:1}
-.fiche b{font-weight:900;font-size:17cqw;letter-spacing:-.02em;color:#fff}
-.fiche i{margin:1.5cqw 0 0 -1cqw;padding:1.4cqw 3.4cqw;background:var(--jaune);color:#000;font-weight:800;font-size:7.4cqw;transform:rotate(-2deg)}
+.fiche b{font-weight:900;font-size:9.9cqw;letter-spacing:-.01em;color:#fff}
+.fiche i{margin:1.5cqw 0 0 -1cqw;padding:1.4cqw 3.4cqw;background:var(--jaune);color:#000;font-weight:800;font-size:4.2cqw;transform:rotate(-1.8deg)}
+.fiche p{position:relative;z-index:2;margin-top:3cqw;font-size:3.9cqw;line-height:1.3;color:#fff}
 
 /* Téléphones */
 .salle{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;padding:64px 4% ;background:var(--nuit)}
@@ -146,7 +147,7 @@ const c=document.getElementById('credit'),d=c.cloneNode();d.innerHTML=`<small>${
 [...B.children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===p))};
 B.innerHTML=Object.entries({ouverture:'Ouverture',jour:'Carton',libre:'Moment libre',quete:'Quête',chrono:'Timer',assemblee:'Assemblée',nuit:'Nuit',conseil:'Conseil',victime:'Victime'}).map(([k,l])=>`<button data-p="${k}">${l}</button>`).join('');
 B.onclick=e=>e.target.dataset.p&&phase(e.target.dataset.p);phase(new URLSearchParams(location.search).get('phase')||'ouverture');
-document.querySelector('.fiches').innerHTML=[0,12,5,6].map(i=>`<div class="fiche"><svg class="ombre" viewBox="10 0 180 225" preserveAspectRatio="xMidYMin slice" aria-hidden="true">${corps(OMBRES[i])}</svg><b>${J[i]}</b><i>Son métier</i></div>`).join('');
+document.querySelector('.fiches').innerHTML=[0,12,2,7].map(i=>`<div class="fiche"><svg class="ombre" viewBox="10 0 180 225" preserveAspectRatio="xMidYMin slice" aria-hidden="true">${corps(OMBRES[i])}</svg><b>${J[i]}</b><i>Son métier</i><p>Une phrase sur ce qui rend cette personne redoutable autour de la table.</p></div>`).join('');
 document.querySelector('.esprit').innerHTML=buste(4,'fantome-o');
 const G=document.querySelector('.noms');J.forEach((n,i)=>{if(n!=='Théo'&&!MORTS.has(n))G.insertAdjacentHTML('beforeend',`<button aria-label="${n}" aria-pressed="${n==='Eytan'}">${buste(i,n==='Eytan'?'':'dort')}<span>${n}</span></button>`)});
 const C=document.querySelector('button.carte');for(const z of [C,document.querySelector('[data-tenir]')]){z.addEventListener('pointerdown',()=>C.classList.add('vue'));z.addEventListener('keydown',e=>e.key===' '&&C.classList.add('vue'));for(const f of['pointerup','pointerleave','pointercancel','keyup','blur'])z.addEventListener(f,()=>C.classList.remove('vue'))}

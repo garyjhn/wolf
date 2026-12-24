@@ -13,7 +13,7 @@ colors:
   bleu-2: "#17324d"
   sable: "#d9b98c"
   lune: "#ddd0c4"
-  jaune: "#ffb800"
+  jaune: "#f5b000"
   nuit: "#0b0f17"
   cabane: "#111a26"
   trait: "#24364a"
@@ -44,7 +44,7 @@ typography:
     letterSpacing: "0.1em"
   name:
     fontFamily: "Jost, Futura, Century Gothic, sans-serif"
-    fontSize: "3.3rem"
+    fontSize: "5.75rem"
     fontWeight: 900
     lineHeight: 1
     letterSpacing: "-0.02em"
@@ -241,11 +241,12 @@ Treize bustes dans [`design/ombres.json`](design/ombres.json) : `corps` (tracés
 - L'ordre est celui des places, jamais celui des rôles.
 
 ### La fiche d'un participant
-Le format de l'émission, au 4:5.
-- **Photo** : buste, regard caméra, visage grave, fond rouge uni, lumière rouge sur les bords des cheveux. Bas de l'image fondu dans le noir.
-- **Nom** : prénom en Jost 900 italique, capitales, blanc, en bas à gauche.
-- **Métier** : juste dessous, dans un bandeau `jaune` penché de 2 degrés, texte noir.
-- **Sans photo** : l'ombre du joueur prend sa place.
+Le format de l'émission, au 4:5 (1080 × 1350). Tailles en part de la largeur.
+- **Photo** : buste, regard caméra, visage grave, fond `#980016` uni, contre-jour rouge sur le contour de la personne. Le bas descend vers un bordeaux `#2c0b12`.
+- **Prénom** : Jost 900 italique, capitales, blanc, 8,5 %, en bas à gauche.
+- **Métier** : juste dessous, dans un bandeau `jaune` penché de 1,8 degré, texte noir, 3,6 %.
+- **Phrase** : deux ou trois lignes sous le métier, Jost 400 blanc, 3,3 %.
+- **Sans photo** : une silhouette neutre avec un « ? » sur la fiche. Dans l'app, l'ombre du joueur.
 
 ### Les cartes
 Carrées, bord `papier`, dos commun à emblème beige (treize cabanes autour d'un feu).
