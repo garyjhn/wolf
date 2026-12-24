@@ -41,7 +41,7 @@ npm run build
 | Ce qu'une mort entraîne (amoureux, victoire, Maire) | `lib/game/consequences.ts` |
 | Qui appeler la nuit, dans quel ordre | `lib/game/nuit.ts` |
 | Ombres des joueurs | `components/Village.tsx`, `design/ombres.json` |
-| Scènes animées | `design/scenes/` (redessinées par `generer.py`) |
+| Scènes animées | `design/scenes/` (redessinées par `generer.py`, celles des quêtes par `quetes.py`) |
 | Styles | `app/globals.css`, couleurs et polices dans `design/tokens.css` |
 
 ## Règles d'or

@@ -38,7 +38,21 @@ export const NOM_PHASE: Record<Phase, string> = {
 };
 
 /** Les images de design/scenes/. */
-export type Scene = "ouverture" | "libre" | "quete" | "chrono" | "assemblee" | "nuit" | "conseil" | "victime";
+export type Scene = "ouverture" | "libre" | "quete" | "chrono" | "assemblee" | "nuit" | "conseil" | "victime" | `${"quete" | "regle"}-${QueteDessinee}`;
+
+/** Les quêtes qui ont leurs propres images (design/scenes/quetes.py), et la place du titre sur l'annonce. */
+export const QUETES_DESSINEES = {
+  amours: { y: "24%", x: "-22%" },
+  tailles: { y: "22%", x: "19%" },
+  mime: { y: "20%", x: "0%" },
+  "quiz-video": { y: "24%", x: "-22%" },
+  enigme: { y: "24%", x: "-22%" },
+  tableaux: { y: "24%", x: "-22%" },
+  "mot-mystere": { y: "24%", x: "-22%" },
+  paniers: { y: "20%", x: "-22%" },
+} as const;
+export type QueteDessinee = keyof typeof QUETES_DESSINEES;
+const dessinee = (id?: string): id is QueteDessinee => id !== undefined && Object.hasOwn(QUETES_DESSINEES, id);
 export type Lumiere = "rouge" | "olive" | "bleu";
 
 export type Plan =
@@ -46,7 +60,7 @@ export type Plan =
   | { type: "carton"; texte: string }
   /** Une scène et deux lignes par-dessus ; `x` et `y` évitent les visages (table PH de design/planche.html). */
   | { type: "scene"; scene: Scene; haut: string; bas: string; y: string; x?: string }
-  | { type: "regle"; lumiere: Lumiere; titre: string; lignes: string[]; gain?: string; chrono?: boolean }
+  | { type: "regle"; lumiere: Lumiere; titre: string; lignes: string[]; gain?: string; chrono?: boolean; fond?: Scene }
   | { type: "grille"; titre: string }
   /** Les ombres des joueurs, avec leurs prénoms. */
   | { type: "village"; titre: string }
@@ -59,11 +73,14 @@ const regle = (lumiere: Lumiere, titre: string, lignes: string[]): Plan => ({ ty
 /** Les joueurs un par un, dans l'ordre où ils sont enregistrés. Un prénom vide est sauté. */
 export const portraits = (noms: string[]): Plan[] => noms.map((nom, rang): Plan => ({ type: "portrait", nom, rang })).filter((_, n) => noms[n]);
 
-export function plansDeQuete(tour: number, q: Omit<Quete, "id">): Plan[] {
+export function plansDeQuete(tour: number, q: Omit<Quete, "id"> & { id?: string }): Plan[] {
+  const id = dessinee(q.id) ? q.id : null;
   const suite: Plan[] = [
     { type: "carton", texte: `Jour ${tour}` },
-    scene("quete", "Quête du jour", q.nom, "24%", "-22%"),
-    { type: "regle", lumiere: "olive", titre: q.nom, lignes: q.regles, gain: q.gain, chrono: true },
+    id
+      ? scene(`quete-${id}`, "Quête du jour", q.nom, QUETES_DESSINEES[id].y, QUETES_DESSINEES[id].x)
+      : scene("quete", "Quête du jour", q.nom, "24%", "-22%"),
+    { type: "regle", lumiere: "olive", titre: q.nom, lignes: q.regles, gain: q.gain, chrono: true, ...(id && { fond: `regle-${id}` as const }) },
   ];
   return q.objets ? [...suite, { type: "grille", titre: q.nom }] : suite;
 }

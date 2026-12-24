@@ -20,8 +20,8 @@ describe("déroulé", () => {
   it("ouvre chaque jour par un carton, l'annonce de la quête puis sa règle avec le chrono", () => {
     const [carton, annonce, regle] = plans({ phase: "quete", tour: 2 }, "tableaux");
     expect(carton).toMatchObject({ type: "carton", texte: "Jour 2" });
-    expect(annonce).toMatchObject({ type: "scene", scene: "quete", bas: "Les tableaux" });
-    expect(regle).toMatchObject({ type: "regle", chrono: true });
+    expect(annonce).toMatchObject({ type: "scene", scene: "quete-tableaux", bas: "Les tableaux" });
+    expect(regle).toMatchObject({ type: "regle", chrono: true, fond: "regle-tableaux" });
   });
 
   it("tient en trois lignes par règle, et propose les 8 quêtes choisies", () => {

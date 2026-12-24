@@ -39,6 +39,14 @@ describe("déroulé", () => {
     expect(vueEcran(p).plan).toEqual({ type: "carton", texte: "Jour 1" })
   })
 
+  it("montre les images de la quête du jour, ou les images communes pour une quête ajoutée", () => {
+    const images = (p: Partie) => [1, 2].map((v) => vueEcran({ ...p, v }).plan).map((plan) => (plan.type === "scene" ? plan.scene : plan.type === "regle" ? plan.fond : null))
+    const p = jouer(a13(), [etape("quete", 1), { type: "quete-choisir", id: "tailles" }])
+    expect(images(p)).toEqual(["quete-tailles", "regle-tailles"])
+    const ajoutee = jouer(p, [{ type: "quete-enregistrer", quete: { id: "neuve", nom: "Neuve", regles: ["Jouez."] } }, { type: "quete-choisir", id: "neuve" }])
+    expect(images(ajoutee)).toEqual(["quete", undefined])
+  })
+
   it("propose une quête différente chaque jour", () => {
     const p = jouer(a13(), [etape("quete", 1), etape("quete", 2), etape("quete", 3)])
     expect(new Set(Object.values(p.quetesDuTour)).size).toBe(3)

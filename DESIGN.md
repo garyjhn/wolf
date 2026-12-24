@@ -159,8 +159,8 @@ Trois lumières. Chacune a un cœur, un milieu et un bord presque noir, en dégr
 | Ouverture | `ouverture.svg` | Rouge | Ce soir / Loup-garou |
 | Début d'un jour | carton noir | Aucune | Jour 2 |
 | Moment libre | `libre.svg` | Olive | Jour 2 / Moment libre |
-| Quête, annonce | `quete.svg` | Olive | Quête du jour / son nom |
-| Quête, règle et timer | `chrono.svg` | Olive | La règle à gauche, le timer à droite |
+| Quête, annonce | `quete-<id>.svg`, sinon `quete.svg` | Olive | Quête du jour / son nom |
+| Quête, règle et timer | `regle-<id>.svg`, sinon `chrono.svg` | Olive | La règle à gauche, le timer à droite |
 | Assemblée | `assemblee.svg` | Bleu | Jour 2 / L'assemblée |
 | Le village s'endort | `nuit.svg` | Bleu | Nuit 2 / Le village s'endort |
 | Conseil des loups | `conseil.svg` | Rouge | Les loups / ouvrent les yeux |
@@ -255,7 +255,7 @@ Carrées, bord `papier`, dos commun à emblème beige (treize cabanes autour d'u
 - Le téléphone ne reçoit que son propre rôle. Un rôle caché en CSS est un rôle visible.
 
 ### L'écran de quête
-Deux temps : l'annonce (`quete.svg` et le nom), puis la règle et le timer sur `chrono.svg`.
+Deux temps : l'annonce et le nom, puis la règle et le timer. Chacune des 8 quêtes a ses deux images, dessinées par `design/scenes/quetes.py`. Une quête ajoutée à la main garde `quete.svg` et `chrono.svg`.
 - **Règle** : trois lignes au maximum, une action par ligne. Le présentateur explique le reste à l'oral.
 - **Timer** : l'admin choisit la durée et lance. Aucune durée par défaut.
 - **En pause** : chiffres à 50 % et « En pause » dessous.

@@ -86,7 +86,7 @@ export function Bande({ plan, annonce, reveler, joueurs, toucher, grille, grille
         </>
       ) : plan.type === "regle" ? (
         <>
-          {plan.chrono ? <Decor scene="chrono" /> : <div className="lumiere" />}
+          {plan.chrono ? <Decor key={plan.fond ?? "chrono"} scene={plan.fond ?? "chrono"} /> : <div className="lumiere" />}
           <section className="regle" key={plan.titre}>
             <div>
               <h2>{plan.titre}</h2>
