@@ -13,7 +13,7 @@ import { useReste } from "../Chrono"
 import type { Agir } from "../Regie"
 import { useTimerLocal } from "../useTimerLocal"
 import { Maintenir } from "./Maintenir"
-import { ChoixPaire } from "./OngletPouvoirs"
+import { ChoixJoueur, ChoixPaire } from "./OngletPouvoirs"
 
 interface Props {
   partie: Partie
@@ -44,6 +44,7 @@ function prochaine(p: Partie): { texte: string; action: Action } | null {
   const total = plansDe(p).length
   // Le retour se montre avant tout, même si la nouvelle carte change le résultat.
   if (p.phase === "morts" && p.v + 1 < total) return { texte: "Montrer son retour à l’écran", action: { type: "suivant" } }
+  if (p.phase === "election" && p.v + 1 < total) return { texte: "Montrer le Maire à l’écran", action: { type: "suivant" } }
   const gagnant = vainqueur(p)
   if (gagnant) return { texte: `Afficher : ${VICTOIRE[gagnant]}`, action: { type: "fin", camp: gagnant } }
   if (p.v + 1 < total && p.phase === "presentation") return { texte: "Prochain joueur", action: { type: "suivant" } }
@@ -319,6 +320,23 @@ function RecompenseDeQuete({ partie, agir }: Omit<Props, "decalage">) {
   )
 }
 
+/** Le vote se fait dans la pièce : ici, on note seulement le résultat. */
+function Election({ partie, agir }: Omit<Props, "decalage">) {
+  const nom = (id?: string | null) => partie.joueurs.find((j) => j.id === id)?.nom
+  const memes = partie.maire !== null && partie.maire === partie.lisa?.joueur
+  return (
+    <section className="pouvoir">
+      <h2>Résultat du vote</h2>
+      <ChoixJoueur partie={partie} titre="Premier : Maire" valeur={partie.maire ?? ""} choisir={(id) => agir({ type: "maire", joueur: id || null })} />
+      <ChoixJoueur partie={partie} titre="Deuxième : Lisa" valeur={partie.lisa?.joueur ?? ""} choisir={(id) => agir({ type: "lisa", joueur: id || null })} />
+      {memes && <p className="dire">{nom(partie.maire)} ne peut pas être Maire et Lisa : change l’un des deux.</p>}
+      <p>
+        L’écran montre seulement le Maire, quand tu appuies sur le bouton. Lisa pourra bloquer {BLOCAGES_DE_LISA} votes dans la partie, un par assemblée.
+      </p>
+    </section>
+  )
+}
+
 function AvantLeVote({ partie, agir }: Omit<Props, "decalage">) {
   const nom = (id: string) => partie.joueurs.find((j) => j.id === id)?.nom ?? ""
   const muets = sansVote(partie)
@@ -518,6 +536,7 @@ export function OngletSoiree({ partie, decalage, agir }: Props) {
             <p>{conduite.faire}</p>
           </section>
         )}
+        {partie.phase === "election" && <Election partie={partie} agir={agir} />}
         {partie.phase === "morts" && <QueteDesMorts partie={partie} decalage={decalage} agir={agir} />}
         {partie.phase === "quete" && <PanneauQuete partie={partie} decalage={decalage} agir={agir} />}
         {partie.phase === "quete" && <RecompenseDeQuete partie={partie} agir={agir} />}

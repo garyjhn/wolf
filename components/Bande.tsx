@@ -138,6 +138,7 @@ export function Bande({ plan, annonce, reveler, joueurs, toucher, grille, grille
         <Fragment key={plan.rang}>
           <Portrait rang={plan.rang} />
           <h1 className="credit" style={{ "--y": "87%" } as CSSProperties}>
+            {plan.haut && <small>{plan.haut}</small>}
             {plan.nom}
           </h1>
         </Fragment>

@@ -9,7 +9,7 @@ interface Props {
   agir: Agir
 }
 
-function ChoixJoueur({ partie, titre, valeur, choisir }: { partie: Partie; titre: string; valeur: string; choisir: (id: string) => void }) {
+export function ChoixJoueur({ partie, titre, valeur, choisir }: { partie: Partie; titre: string; valeur: string; choisir: (id: string) => void }) {
   return (
     <label>
       {titre}

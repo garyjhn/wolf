@@ -189,6 +189,11 @@ export function plansDe(p: Partie): Plan[] {
     const rang = p.retour?.tour === p.tour ? p.joueurs.findIndex((j) => j.id === p.retour!.joueur) : -1
     return [...plans(p, null), ...(rang < 0 ? [] : [{ type: "portrait", nom: p.joueurs[rang]!.nom, rang, retour: true } satisfies Plan])]
   }
+  if (p.phase === "election") {
+    // Le Maire est public. Lisa ne va jamais à l'écran.
+    const rang = p.joueurs.findIndex((j) => j.id === p.maire)
+    return [...plans(p, null), ...(rang < 0 ? [] : [{ type: "portrait", nom: p.joueurs[rang]!.nom, rang, haut: "Maire" } satisfies Plan])]
+  }
   if (p.phase === "presentation") return [...plans(p, null), ...portraits(p.joueurs.map((j) => j.nom))]
   if (p.phase === "nuit") {
     // Un plan par appel : l'image ne change que pour les loups, l'écran ne dit pas qui est réveillé.

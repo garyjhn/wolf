@@ -22,7 +22,7 @@ describe("déroulé", () => {
       const ici = `${p.tour} ${p.phase}`
       if (vues.at(-1) !== ici) vues.push(ici)
     }
-    expect(vues).toEqual(["0 accueil", "0 regles", "0 cartes", "0 presentation", "1 quete", "1 nuit", "1 reveil", "2 quete"])
+    expect(vues).toEqual(["0 accueil", "0 regles", "0 cartes", "0 presentation", "1 quete", "1 election", "1 nuit", "1 reveil", "2 quete"])
     expect(vueEcran(p).plan).toEqual({ type: "carton", texte: "Jour 2" })
     p = jouer(p, [{ type: "precedent" }])
     expect(p.phase).toBe("reveil")
@@ -341,4 +341,16 @@ it("garde les notes privées d'une quête, sans jamais les envoyer à l'écran",
   for (const v of [0, 1, 2, 3, 4]) expect(JSON.stringify(vueEcran({ ...p, v }))).not.toContain("secret")
   expect(renommer(p.quetes).find((q) => q.id === "amours")!.privee).toContain("Un secret")
   expect(() => jouer(p, [{ type: "quete-noter", id: "absente", texte: "x" }])).toThrow()
+})
+
+it("élit le Maire au jour 1, le montre à l'écran et garde Lisa secrète", () => {
+  let p = jouer(a13(), [etape("election", 1)])
+  expect(vueEcran(p).plan).toMatchObject({ type: "scene", scene: "election" })
+  expect(plansDe(p)).toHaveLength(1)
+  p = jouer(p, [{ type: "lisa", joueur: "j5" }, { type: "maire", joueur: "j4" }])
+  const avant = vueEcran(p)
+  p = jouer(p, [{ type: "suivant" }])
+  expect(vueEcran(p).plan).toEqual({ type: "portrait", nom: "Joueur 4", rang: 3, haut: "Maire" })
+  for (const vue of [avant, vueEcran(p)]) expect(JSON.stringify(vue)).not.toMatch(/lisa/i)
+  expect(jouer(p, [{ type: "suivant" }])).toMatchObject({ phase: "nuit", tour: 1, maire: "j4", lisa: { joueur: "j5" } })
 })

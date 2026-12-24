@@ -19,7 +19,7 @@ flowchart LR
   Q[Quête] --> A[Assemblée et vote écrit] --> N[Nuit des loups] --> R[Réveil] --> Q
 ```
 
-**Jour 1 : pas d'assemblée.** Quête, puis nuit. Les loups découvrent leur meute pendant cette première nuit.
+**Jour 1 : pas d'assemblée.** Quête, élection du Maire, puis nuit. Le deuxième du vote devient Lisa, en secret à l'écran. Les loups découvrent leur meute pendant cette première nuit.
 
 **Ordre des appels la nuit :** Cupidon, les amoureux et les pires ennemis (première nuit seulement), puis la Voyante, les loups et la Sorcière. `/mj` n'affiche que les rôles en jeu dont le joueur est en vie.
 

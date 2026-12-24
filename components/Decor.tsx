@@ -18,11 +18,12 @@ import queteTableaux from "@/design/scenes/quete-tableaux.svg";
 import queteMotMystere from "@/design/scenes/quete-mot-mystere.svg";
 import quetePaniers from "@/design/scenes/quete-paniers.svg";
 import queteMorts from "@/design/scenes/quete-morts.svg";
+import election from "@/design/scenes/election.svg";
 import regleMotMystere from "@/design/scenes/regle-mot-mystere.svg";
 import type { Scene } from "@/lib/soiree/deroule";
 
 const IMAGES: Record<Scene, { src: string }> = {
-  assemblee, chrono, conseil, libre, nuit, ouverture, quete, victime,
+  assemblee, chrono, conseil, election, libre, nuit, ouverture, quete, victime,
   "quete-amours": queteAmours,
   "quete-tailles": queteTailles,
   "quete-mime": queteMime,

@@ -267,5 +267,20 @@ def morts():
     s += anime(pose(unary_union([main, motte]), x, y, 1.12, 5), d=1.2, amp=.9)
     scene('quete-morts', 'olive', s, (820, 270), (800, 430))
 
+# ---------- L'élection du Maire ----------
+def election():
+    # Une urne au milieu, des mains de tous les côtés, et les votants qui regardent.
+    x, y = 650, 372
+    s = ''.join(ombre(j, a, b, k, m, d=i*1.1) for i, (j, a, b, k, m) in enumerate(((3, 108, 262, .92, False), (0, 300, 316, .76, False), (10, 1000, 316, .76, True), (12, 1192, 262, .92, True))))
+    papiers = ((560, 262, -16), (742, 256, 14), (652, 236, -4))
+    for i, (a, b, rot) in enumerate(papiers):
+        s += f'<g class="lent" style="animation-delay:-{i*.9:.1f}s">{feuille(a, b, 62, 44, rot)}{forme(pose(box(-18, -2.5, 18, 2.5), a, b, 1, rot), amp=.5)}</g>'
+    bras = [((330, 600, 40), (470, 380, 22), (536, 284, 13)), ((970, 600, 40), (830, 378, 22), (768, 278, 13))]
+    s += forme(unary_union([membre(*b) for b in bras] + [membre((536, 284, 10), (560, 268, 6)), membre((534, 278, 8), (552, 250, 5)), membre((768, 278, 10), (744, 264, 6)), membre((770, 272, 8), (752, 244, 5))]))
+    urne = unary_union([Polygon([(x - 104, y - 40), (x + 104, y - 46), (x + 94, 600), (x - 96, 600)]), Polygon([(x - 118, y - 62), (x + 118, y - 68), (x + 116, y - 38), (x - 116, y - 34)])])
+    s += forme(urne, '#101c2c', 1.4) + forme(pose(box(-44, -5, 44, 5), x, y - 51, 1, -1.5), amp=.5)
+    s += forme(pose(unary_union([box(-30, -3, 30, 3), box(-20, 15, 20, 20)]), x, y + 50, 1, 2), '#31507a', .5)
+    scene('election', 'bleu', s, (650, 250), (760, 420))
+
 if __name__ == '__main__':
-    for f in (djamal, tailles, mime, quiz_video, enigme, tableaux, mot_mystere, paniers, schema_mot, morts): f()
+    for f in (djamal, tailles, mime, quiz_video, enigme, tableaux, mot_mystere, paniers, schema_mot, morts, election): f()

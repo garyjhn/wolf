@@ -164,6 +164,7 @@ Trois lumières. Chacune a un cœur, un milieu et un bord presque noir, en dégr
 | Quête des morts | `quete-morts.svg` | Olive | Nuit 3 / La quête des morts, puis le timer |
 | Un mort revient | l'ombre du joueur | Olive | Son prénom seulement, jamais sa carte |
 | Quête, schéma | `regle-mot-mystere.svg` | Olive | Des dessins numérotés, aucune phrase |
+| Élection du Maire | `election.svg` | Bleu | Jour 1 / L'élection du Maire, puis l'ombre de l'élu |
 | Assemblée | `assemblee.svg` | Bleu | Jour 2 / L'assemblée |
 | Le village s'endort | `nuit.svg` | Bleu | Nuit 2 / Le village s'endort |
 | Conseil des loups | `conseil.svg` | Rouge | Les loups / ouvrent les yeux |

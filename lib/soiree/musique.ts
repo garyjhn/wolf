@@ -27,6 +27,7 @@ const PAR_PHASE: Record<Phase, Moment> = {
   cartes: "ambiance",
   presentation: "ambiance",
   quete: "quete",
+  election: "vote",
   nuit: "endormi",
   reveil: "reveil",
   morts: "quete",

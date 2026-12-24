@@ -5,7 +5,7 @@
  */
 import { QUETES, type Quete } from "../game/quetes";
 
-export type Phase = "accueil" | "regles" | "cartes" | "presentation" | "quete" | "nuit" | "reveil" | "morts" | "assemblee" | "vote";
+export type Phase = "accueil" | "regles" | "cartes" | "presentation" | "quete" | "election" | "nuit" | "reveil" | "morts" | "assemblee" | "vote";
 
 export interface Etape {
   phase: Phase;
@@ -17,12 +17,16 @@ export const TOURS_MAX = 6;
 /** La quête des morts se joue une seule fois, au réveil de cette nuit-là. */
 export const TOUR_DES_MORTS = 3;
 
-/** Tour 1 : quête puis nuit, sans assemblée. Ensuite : quête, assemblée, vote, nuit. */
+/** Tour 1 : quête, élection du Maire puis nuit, sans assemblée. Ensuite : quête, assemblée, vote, nuit. */
 export const ETAPES: Etape[] = [
   ...(["accueil", "regles", "cartes", "presentation"] as const).map((phase) => ({ phase, tour: 0 })),
   ...Array.from({ length: TOURS_MAX }, (_, i) => i + 1).flatMap((tour) =>
-    (["quete", "assemblee", "vote", "nuit", "reveil", "morts"] as const)
-      .filter((phase) => (phase === "morts" ? tour === TOUR_DES_MORTS : tour > 1 || (phase !== "assemblee" && phase !== "vote")))
+    (["quete", "election", "assemblee", "vote", "nuit", "reveil", "morts"] as const)
+      .filter((phase) => {
+        if (phase === "morts") return tour === TOUR_DES_MORTS;
+        if (phase === "election") return tour === 1;
+        return tour > 1 || (phase !== "assemblee" && phase !== "vote");
+      })
       .map((phase) => ({ phase, tour })),
   ),
 ];
@@ -33,6 +37,7 @@ export const NOM_PHASE: Record<Phase, string> = {
   cartes: "Les cartes",
   presentation: "Je suis villageois",
   quete: "Quête",
+  election: "Élection du Maire",
   nuit: "Nuit des loups",
   reveil: "Réveil",
   morts: "Quête des morts",
@@ -41,7 +46,7 @@ export const NOM_PHASE: Record<Phase, string> = {
 };
 
 /** Les images de design/scenes/. */
-export type Scene = "ouverture" | "libre" | "quete" | "chrono" | "assemblee" | "nuit" | "conseil" | "victime" | `quete-${QueteDessinee}` | "quete-morts" | "regle-mot-mystere";
+export type Scene = "ouverture" | "libre" | "quete" | "chrono" | "assemblee" | "nuit" | "conseil" | "victime" | `quete-${QueteDessinee}` | "quete-morts" | "election" | "regle-mot-mystere";
 
 /** Les quêtes qui ont leurs propres images (design/scenes/quetes.py), et la place du titre sur l'annonce. */
 export const QUETES_DESSINEES = {
@@ -70,7 +75,7 @@ export type Plan =
   /** Les ombres des joueurs, avec leurs prénoms. */
   | { type: "village"; titre: string }
   /** Un seul joueur, quand il se présente ou revient d'entre les morts. `rang` : sa place, donc son ombre. */
-  | { type: "portrait"; nom: string; rang: number; retour?: boolean };
+  | { type: "portrait"; nom: string; rang: number; retour?: boolean; haut?: string };
 
 const scene = (nom: Scene, haut: string, bas: string, y: string, x?: string): Plan => ({ type: "scene", scene: nom, haut, bas, y, x });
 const regle = (lumiere: Lumiere, titre: string, lignes: string[]): Plan => ({ type: "regle", lumiere, titre, lignes });
@@ -114,6 +119,8 @@ export function plans({ phase, tour }: Etape, queteId: string | null): Plan[] {
     case "quete": {
       return plansDeQuete(tour, QUETES.find((q) => q.id === queteId) ?? QUETES[0]);
     }
+    case "election":
+      return [scene("election", `Jour ${tour}`, "L'élection du Maire", "20%")];
     case "assemblee":
       return [
         regle("bleu", "L'assemblée", ["Débattez, accusez, défendez-vous.", "Puis chacun écrit un nom.", "Le plus de voix sort."]),
