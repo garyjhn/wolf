@@ -730,6 +730,11 @@ export function OngletSoiree({ partie, decalage, agir }: Props) {
     agir(action.type === "suivant" || action.type === "precedent" || action.type === "carton-avancer" || action.type === "annonce-fermer" ? { ...action, de: position(partie) } : action)
 
   const attend = attendUnDepart(partie)
+  /** La quête choisie ou jouée ce jour-là, pour s'y retrouver dans le menu. */
+  const nomDeQuete = (tour: number) => {
+    const quete = partie.quetes.find((q) => q.id === partie.quetesDuTour[tour])
+    return quete ? ` : ${quete.nom}` : ""
+  }
   const enQuete = partie.phase === "quete" && !partie.annonce && !partie.carton && !partie.fin && !partie.village && partie.explication == null
   const gagnee = partie.resultats?.[partie.tour]
   const quiz = enQuete && queteDuTour(partie)?.id === QUETE_VIDEO
@@ -782,6 +787,7 @@ export function OngletSoiree({ partie, decalage, agir }: Props) {
               <option key={i} value={i}>
                 {e.tour ? `Jour ${e.tour} · ` : ""}
                 {NOM_PHASE[e.phase]}
+                {e.phase === "quete" && nomDeQuete(e.tour)}
               </option>
             ))}
           </select>
