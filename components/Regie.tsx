@@ -14,10 +14,11 @@ export type Agir = (action: Action) => Promise<boolean>
 
 const ONGLETS = ["Soirée", "Qui est qui", "Joueurs", "Rôles", "Pouvoirs", "Quêtes"] as const
 
-/** Ce qu'une action vient de donner. Une fenêtre quand un joueur reçoit une carte en jeu, sinon un mot qui passe. */
+/** Ce qu'une action vient de faire. Une fenêtre quand un joueur reçoit une carte en jeu, sinon un mot qui passe. */
 interface Avis {
   titre: string
   role?: string
+  echec?: boolean
 }
 
 function avisDe(a: Action, avant: Partie | null, apres: Partie): Avis | null {
@@ -37,18 +38,61 @@ function avisDe(a: Action, avant: Partie | null, apres: Partie): Avis | null {
     return j ? { titre: `${j.nom} : ${nomDuRole(j.role)}` } : null
   }
   if (a.type === "distribuer") return { titre: `Rôles distribués aux ${apres.joueurs.length} joueurs` }
-  return null
+  const mot = enregistre(a, apres)
+  return mot ? { titre: mot } : null
+}
+
+/** Ce qu'on confirme une fois le serveur d'accord. Le reste se voit directement à l'écran. */
+function enregistre(a: Action, p: Partie): string | null {
+  const nom = (id: string | null) => p.joueurs.find((j) => j.id === id)?.nom
+  switch (a.type) {
+    case "joueurs":
+      return `${p.joueurs.length} joueurs enregistrés`
+    case "quete-enregistrer":
+      return `Quête « ${a.quete.nom} » enregistrée`
+    case "quete-noter":
+      return "Notes enregistrées"
+    case "quete-supprimer":
+      return "Quête supprimée"
+    case "quete-choisir":
+      return "Quête choisie"
+    case "role-enregistrer":
+      return `Rôle « ${a.role.nom} » enregistré`
+    case "role-supprimer":
+      return "Rôle supprimé"
+    case "maire":
+      return a.joueur ? `Maire : ${nom(a.joueur)}` : "Plus de Maire"
+    case "lisa":
+      return a.joueur ? `Lisa : ${nom(a.joueur)}` : "Plus de Lisa"
+    case "lisa-bloquer":
+      return a.joueur ? `${nom(a.joueur)} ne vote pas` : "Blocage retiré"
+    case "amoureux":
+      return p.amoureux ? `Amoureux : ${p.amoureux.map(nom).join(" et ")}` : "Amoureux effacés"
+    case "ennemis":
+      return p.duel ? `Ennemis : ${p.duel.ennemis.map(nom).join(" et ")}` : "Ennemis effacés"
+    case "siege-liberer":
+      return `Prénom de ${nom(a.joueur)} libéré`
+    case "vivant":
+      return a.vivant ? `${nom(a.joueur)} revient en vie` : null
+    case "revenir-annuler":
+      return "Retour annulé"
+    case "nouvelle-partie":
+      return "Partie remise à zéro"
+    case "carton":
+      return "Annonce affichée à l’écran"
+    default:
+      return null
+  }
 }
 
 export function Regie() {
   const { donnees: partie, panne, decalage, recevoir } = useSuivi<Partie>("/api/mj")
   const [onglet, setOnglet] = useState<(typeof ONGLETS)[number]>("Soirée")
-  const [refus, setRefus] = useState<string | null>(null)
   const [avis, setAvis] = useState<Avis | null>(null)
 
   useEffect(() => {
     if (!avis || avis.role) return
-    const fin = setTimeout(() => setAvis(null), 3000)
+    const fin = setTimeout(() => setAvis(null), avis.echec ? 7000 : 3000)
     return () => clearTimeout(fin)
   }, [avis])
 
@@ -61,13 +105,13 @@ export function Regie() {
         const nouveau = corps.donnees && avisDe(action, partie, corps.donnees)
         if (nouveau) setAvis(nouveau)
       }
-      setRefus(reponse?.ok ? null : (corps?.message ?? "Pas de réseau. Réessaie."))
+      // Un échec se voit où que l'on soit dans la page.
+      if (!reponse?.ok) setAvis({ titre: corps?.message ?? "Pas enregistré : pas de réseau. Réessaie.", echec: true })
       return reponse?.ok ?? false
     },
     [recevoir, partie],
   )
 
-  const message = refus ?? panne
   return (
     <main className="mj">
       <nav aria-label="Espace maître du jeu">
@@ -78,7 +122,7 @@ export function Regie() {
         ))}
       </nav>
       <p className="message" role="status">
-        {message}
+        {panne}
       </p>
       {partie && onglet === "Soirée" && <OngletSoiree partie={partie} decalage={decalage} agir={agir} />}
       {partie && onglet === "Qui est qui" && <OngletQui partie={partie} />}
@@ -109,9 +153,9 @@ export function Regie() {
         </div>
       )}
       {avis && !avis.role && (
-        <p className="toast" role="status">
-          ✓ {avis.titre}
-        </p>
+        <button className={avis.echec ? "toast echec" : "toast"} role={avis.echec ? "alert" : "status"} onClick={() => setAvis(null)}>
+          {avis.echec ? "✕" : "✓"} {avis.titre}
+        </button>
       )}
     </main>
   )

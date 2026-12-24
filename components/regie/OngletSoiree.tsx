@@ -9,7 +9,7 @@ import { cupidonRejoue, dejaLoup, lesMorts, revenantAReveiller } from "@/lib/gam
 import { BLOCAGES_DE_LISA, estEnnemi, estImmortel, etatDuel, sansVote, TOURS_DE_DUEL } from "@/lib/game/statuts"
 import { nombreDePrets } from "@/lib/game/sieges"
 import { CONDUITE } from "@/lib/soiree/conduite"
-import { ETAPES, NOM_PHASE } from "@/lib/soiree/deroule"
+import { ETAPES, NOM_PHASE, type Plan } from "@/lib/soiree/deroule"
 import { EXPLICATIONS } from "@/lib/soiree/explications"
 import { useReste } from "../Chrono"
 import type { Agir } from "../Regie"
@@ -28,6 +28,27 @@ const VICTOIRE = { village: "le village a gagné", loups: "les loups ont gagné"
 
 const nomDuTour = (tour: number) => (tour === 0 ? "Avant le jour 1" : `Jour ${tour}`)
 
+/** Ce que l'écran va montrer, en mots : le bouton ne dit jamais « image suivante ». */
+function afficherPlan(plan: Plan): string {
+  switch (plan.type) {
+    case "carton":
+      return `Afficher « ${plan.texte} »`
+    case "scene":
+      if (plan.haut === "Quête du jour") return `Afficher la quête « ${plan.bas} »`
+      // « Jour 2 », « Nuit 3 » ou « Ce soir » ne disent rien de l'image ; « Les loups » fait partie de la phrase.
+      return `Afficher « ${/^(Jour|Nuit|Ce soir)/.test(plan.haut) ? plan.bas : `${plan.haut} ${plan.bas}`} »`
+    case "regle":
+    case "village":
+      return `Afficher « ${plan.titre} »`
+    case "grille":
+      return "Afficher la grille des objets"
+    case "salle":
+      return "Afficher le QR code"
+    case "portrait":
+      return `Afficher ${plan.nom}`
+  }
+}
+
 /** Le seul bouton plein de la page : ce qui vient juste après. */
 function prochaine(p: Partie): { texte: string; action: Action } | null {
   const slide = slideEnCours(p)
@@ -42,7 +63,7 @@ function prochaine(p: Partie): { texte: string; action: Action } | null {
   }
   if (p.carton)
     return {
-      texte: p.carton.index + 1 < p.carton.mots.length ? "Mot suivant" : "Fermer l'annonce",
+      texte: p.carton.index + 1 < p.carton.mots.length ? `Afficher « ${p.carton.mots[p.carton.index + 1]} »` : "Fermer l'annonce",
       action: { type: "carton-avancer" },
     }
   if (p.fin) return { texte: "Reprendre la partie", action: { type: "fin", camp: null } }
@@ -69,7 +90,7 @@ function prochaine(p: Partie): { texte: string; action: Action } | null {
     const appel = appelEnCours({ ...p, v: p.v + 1 })
     if (appel) return { texte: `Appeler : ${appel.nom}`, action: { type: "suivant" } }
   }
-  if (p.v + 1 < total) return { texte: `Image suivante (${p.v + 2} sur ${total})`, action: { type: "suivant" } }
+  if (p.v + 1 < total) return { texte: afficherPlan(plansDe(p)[p.v + 1]!), action: { type: "suivant" } }
   const suite = ETAPES[rangEtape(p) + 1]
   if (!suite) return null
   return {
