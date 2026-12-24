@@ -109,13 +109,13 @@ L'écran projeté est un village de treize cabanes en arc de cercle, une par jou
 
 L'émission de CANAL+ tient sur un contraste : un monde bleu-noir, presque éteint, percé par un orange de feu très chaud. Tout le reste est rare, donc fort : le rouge du secret, l'écran noir avec deux mots, le parchemin des règles. On garde cette économie.
 
-L'app a trois surfaces, trois distances :
+L'app a trois modes, synchronisés en direct. Quand l'admin change de phase, la présentation et les téléphones suivent aussitôt.
 
-| Surface | Distance | Rôle | Densité |
+| Mode | Distance | Rôle | Densité |
 |---|---|---|---|
-| Projecteur | 3 à 5 m | Plonger la pièce dans l'ambiance | Un titre, le village, rien d'autre |
-| Téléphone du joueur | 30 cm, caché | Un secret ou un geste | Une seule action par écran |
-| Régie du présentateur | 50 cm, dans le noir | Savoir où on en est, déclencher la suite | Tout visible sans défiler |
+| Présentation (projecteur du salon) | 3 à 5 m | Plonger la pièce dans l'ambiance, expliquer les règles, montrer le timer | Une idée par écran |
+| Utilisateur (téléphone du joueur) | 30 cm, caché | Un secret ou un geste | Une seule action par écran |
+| Admin (régie du présentateur) | 50 cm, dans le noir | Savoir où on en est, déclencher la suite | Tout visible sans défiler |
 
 **Key Characteristics:**
 - Nuit bleu-noir et feu orange, jamais un gris neutre.
@@ -177,8 +177,8 @@ Une phase change les variables du ciel, des arbres, du sol et des façades, avec
 | Moment libre | Crépuscule mauve à l'horizon, fenêtres allumées | Le village, tout le monde chez soi |
 | Conseil des loups | Tout s'éteint, sauf un reste de braise | Treize cabanes identiques et noires |
 | Réveil | Aube pâle, forêt verte, feu mort | Écran noir, le mot, puis le village |
-| Quête 1, les objets | Parchemin | La grille de 12 objets, plein écran |
-| Quête 2, les scellés | Nuit, une lanterne sur le coffre | Le coffre fermé, puis ouvert |
+| Quête 1, les objets | Parchemin | La règle, puis la grille de 12 objets et le timer |
+| Quête 2, les scellés | Nuit, une lanterne sur le coffre | La règle, puis le coffre et le timer |
 | Assemblée | Nuit, grand feu | Le village, une fenêtre clignote quand un vote arrive |
 | Victoire du village | Lever de soleil, toutes les fenêtres | « Le village a gagné » |
 | Victoire des loups | Le feu s'éteint, fond `loup` | « Les loups ont gagné » |
@@ -202,6 +202,7 @@ Les trois sont sur Google Fonts, à charger avec `next/font/google`. Stint Ultra
 - **Name** (400, 27px) : prénoms, partout. En casse normale, jamais tronqués. Deux Sacha : écrire « Sacha D. » et « Sacha H. ».
 - **Engraved** (700, 18px, espacement 0,14em) : « Jour 2 », « Nuit 2 ». Rien d'autre.
 - **Body** (400, 17px) : consignes, en une phrase. 600 pour les boutons, 18px.
+- **Timer** (400, 34 % de la hauteur de l'écran) : les chiffres d'une quête, dans la police Display.
 - **Word** (300, 17rem sur une image de 1920, soit 14 % de la largeur) : le mot seul sur écran noir.
 
 Au projecteur, aucun texte sous 28px sur une image de 1920 de large.
@@ -265,6 +266,24 @@ Secrète par défaut. Le dos est identique pour tous.
 - Rien n'est présélectionné. Le bouton reste inactif et dit « Choisis un prénom ».
 - On peut changer d'avis jusqu'à ce que le présentateur ferme le vote.
 
+### L'écran des règles
+En mode présentation, avant chaque phase nouvelle et chaque quête.
+- Fond `parchemin`, texte `encre`, titre en Display.
+- Trois lignes au maximum, une action par ligne, 48px au minimum sur une image de 1920.
+- Le présentateur explique à l'oral : l'écran donne les mots clés, pas le discours.
+
+### Le timer
+En grand sur la présentation, pendant les quêtes seulement.
+- **Forme** : minutes et secondes en Stint Ultra Condensed, sans deux-points, entre deux filets ornés, comme dans l'émission. Chaque chiffre a une largeur fixe pour que rien ne tremble.
+- **Départ** : l'admin choisit la durée et lance. Aucune durée par défaut, aucun lancement automatique.
+- **En pause** : les chiffres passent à 50 % d'opacité et « En pause » s'affiche dessous.
+- **Dix dernières secondes** : l'écran s'inverse à chaque seconde, `encre` sur `parchemin` puis `parchemin` sur `encre`. Pas de rouge.
+- **Sur fond `nuit`** (quête du coffre) : chiffres `creme`, inversion vers `creme`.
+- **Zéro** : « C'est fini », en coupe franche. Le timer ne change jamais de phase tout seul.
+- **Admin** : le même timer en 34px, avec « Lancer », « Mettre en pause » et « Ajouter 30 secondes ».
+- **Synchronisation** : enregistrer l'heure de fin en base et calculer le reste sur chaque écran. Ne pas envoyer un message par seconde.
+- **Avec `prefers-reduced-motion`** : pas d'inversion, le texte « Dernières secondes » suffit.
+
 ### Le carton noir
 Fond `nuit`, tout s'arrête. Il sert à ouvrir un tour (« Jour 2 » et son filet), à annoncer un mort et à donner son camp. Le présentateur le fait avancer, jamais une minuterie.
 
@@ -275,7 +294,7 @@ Le téléphone passe en bleu, du noir vers la brume. Titre « Tu es un fantôme 
 - L'action suivante est le seul bouton plein.
 - Les rôles sont masqués par défaut et s'affichent au maintien, comme pour les joueurs.
 - Coins de caméra blancs et point REC autorisés ici, autour du retour projecteur.
-- Aucune durée ni compte à rebours : le présentateur décide du rythme.
+- Le timer n'existe que pour les quêtes. Ailleurs, le présentateur décide du rythme.
 
 ## Motion
 
@@ -294,7 +313,7 @@ L'extinction des fenêtres est le grand moment de la soirée : ne rien ajouter q
 
 ## Sound
 
-La bande originale officielle de Leonardo Dessi a un morceau par phase. Le son sort du projecteur uniquement. Les téléphones sont muets et ne vibrent pas : une vibration au mauvais moment dénonce un loup.
+La bande originale officielle de Leonardo Dessi a un morceau par phase. Le son sort de la page de présentation, reliée à l'enceinte du salon. Les téléphones sont muets et ne vibrent pas : une vibration au mauvais moment dénonce un loup.
 
 | Phase | Morceau | Vidéo YouTube |
 |---|---|---|
@@ -317,7 +336,8 @@ L'attribution suit les titres des morceaux. À ajuster à l'oreille avant le dé
 - **Démarrage** : les navigateurs bloquent le son sans geste. Le bouton « Lancer la soirée » débloque l'audio.
 - **Transition** : baisser le volume avec `setVolume` avant de changer de morceau. Couper net avant un carton noir : le silence annonce la mort.
 - **Boucle** : les morceaux sont courts. Relancer à l'événement `ENDED` tant que la phase dure.
-- **Secours** : une publicité peut surgir au pire moment. Garder l'[album sur Deezer](https://www.deezer.com/fr/album/864748022) ouvert sur un autre appareil.
+- **Pendant une quête** : la musique baisse à 40 % dans les dix dernières secondes du timer.
+- **Secours** : une publicité peut surgir au pire moment. L'admin a un bouton « Couper le son » pour passer la musique depuis son téléphone. Garder l'[album sur Deezer](https://www.deezer.com/fr/album/864748022) ouvert sur un autre appareil.
 - Aucun fichier audio dans le repo.
 
 ## Voice
@@ -345,7 +365,7 @@ L'attribution suit les titres des morceaux. À ajuster à l'oreille avant le dé
 - **Don't** faire apparaître des éléments au défilement, ni animer une liste ligne par ligne.
 - **Don't** ajouter une légende sous une image ou un petit surtitre au-dessus d'un titre.
 - **Don't** poser des emoji, du verre dépoli, des néons ou une police « horreur » dégoulinante.
-- **Don't** afficher un compte à rebours.
+- **Don't** afficher de timer hors des quêtes, ni choisir une durée à la place du présentateur.
 
 ## Sources
 

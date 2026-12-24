@@ -36,6 +36,13 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webki
 .regie-phases button{padding:10px 14px;min-height:44px;border-radius:4px;color:var(--creme);background:#060a13b3}
 .regie-phases [aria-pressed=true]{background:var(--creme);color:var(--encre)}
 
+/* Quête : règle et timer */
+.quete{display:none;position:absolute;inset:0;z-index:1;background:var(--parchemin);color:var(--encre);grid-template-columns:1fr 1fr;align-items:center;gap:5%;padding:9% 6% 5%}
+[data-phase=quete] .quete{display:grid}[data-phase=quete] .scene-titre,[data-phase=quete] .scene-jour{display:none}
+.quete .titre{font-size:7.6cqw}.quete ol{list-style:none;padding:0;margin-top:2.4cqw;font-size:2.5cqw;line-height:1.25}.quete li+li{margin-top:1.2cqw}
+.timer{text-align:center;font:400 19cqw/.9 var(--titre)}.timer div{display:flex;justify-content:center}.timer span{width:.4em}.timer span:nth-child(3){margin-left:.22em}
+.timer .filet{width:46%;height:auto;margin:1.6cqw auto;stroke-width:1.6}
+
 /* Téléphones */
 .salle{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;padding:64px 4% ;background:var(--nuit)}
 .tel{aspect-ratio:390/800;border-radius:34px;overflow:hidden;background:linear-gradient(var(--nuit),var(--cabane));outline:1px solid var(--lune);display:flex;flex-direction:column;padding:34px 22px 24px;text-align:center}
@@ -89,6 +96,8 @@ tr.mort td{color:var(--brume);opacity:.8}
 <svg viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" id="village"></svg>
 <h1 class="titre scene-titre" id="titre">L’assemblée</h1>
 <p class="gravure scene-jour" id="jour">Jour 2</p>
+<div class="quete"><div><h2 class="titre">Les objets disparus</h2><ol><li>Regardez les 12 objets.<li>La grille se vide.<li>Replacez-en 8 au bon endroit.</ol></div>
+<div class="timer" role="timer" aria-label="2 minutes 5 secondes"><svg class="filet" viewBox="0 0 200 20" aria-hidden="true"><path d="M4 10h70M126 10h70M100 3l7 7-7 7-7-7zM82 10c0-7 8-7 8 0s-8 7-8 0zM118 10c0-7-8-7-8 0s8 7 8 0zM4 10l8-5M4 10l8 5M196 10l-8-5M196 10l-8 5"/></svg><div><span>0</span><span>2</span><span>0</span><span>5</span></div><svg class="filet" viewBox="0 0 200 20" aria-hidden="true"><path d="M4 10h70M126 10h70M100 3l7 7-7 7-7-7zM82 10c0-7 8-7 8 0s-8 7-8 0zM118 10c0-7-8-7-8 0s8 7 8 0zM4 10l8-5M4 10l8 5M196 10l-8-5M196 10l-8 5"/></svg></div></div>
 <div class="regie-phases" role="group" aria-label="Phase"></div>
 </section>
 
@@ -112,7 +121,7 @@ tr.mort td{color:var(--brume);opacity:.8}
 <script>
 const J=['Théo','Etel','Jess','Sacha D.','Eytan','Joshua','Eve','Sacha H.','Yohan','Elisa','Lily','Roman','Clara'];
 const MORTS=new Set(['Lily']);
-const PH={libre:['Moment libre','Jour 2'],nuit:['Le village s’endort','Nuit 2'],reveil:['Le village se réveille','Jour 2'],assemblee:['L’assemblée','Jour 2']};
+const PH={libre:['Moment libre','Jour 2'],nuit:['Le village s’endort','Nuit 2'],reveil:['Le village se réveille','Jour 2'],quete:['Quête','Jour 2'],assemblee:['L’assemblée','Jour 2']};
 const v=document.getElementById('village');let s='<defs><linearGradient id="ciel" x2="0" y2="1"><stop stop-color="var(--ciel-haut)"/><stop offset="1" stop-color="var(--ciel-bas)"/></linearGradient><radialGradient id="halo"><stop stop-color="#f0a052" stop-opacity=".75"/><stop offset=".45" stop-color="#d2602a" stop-opacity=".25"/><stop offset="1" stop-color="#d2602a" stop-opacity="0"/></radialGradient></defs><rect width="1280" height="720" fill="url(#ciel)"/>';
 let r=7;const al=()=>(r=(r*16807)%2147483647)/2147483647;
 const foret=(n,base,h,c)=>{let o='';const t0=52;for(let i=0;i<n;i++){const t=h*(.6+al()*.7),l=t*.46,x=i*1280/n+al()*20-l/2;o+=`<use href="#sapin" x="${x|0}" y="${base-t|0}" width="${l|0}" height="${t|0}"/>`}return `<g fill="${c}">${o}<path d="M0 ${base-t0}h1280v260H0z"/></g>`};
@@ -125,7 +134,7 @@ s+='<g><ellipse cx="640" cy="620" rx="150" ry="36" fill="#0b0d12"/><ellipse cx="
 v.innerHTML=s;
 const E=document.getElementById('projecteur'),B=document.querySelector('.regie-phases');
 const phase=p=>{E.dataset.phase=p;titre.textContent=PH[p][0];jour.textContent=PH[p][1];[...B.children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===p))};
-B.innerHTML=Object.entries({libre:'Moment libre',nuit:'Nuit',reveil:'Réveil',assemblee:'Assemblée'}).map(([k,l])=>`<button data-p="${k}">${l}</button>`).join('');
+B.innerHTML=Object.entries({libre:'Moment libre',nuit:'Nuit',reveil:'Réveil',quete:'Quête',assemblee:'Assemblée'}).map(([k,l])=>`<button data-p="${k}">${l}</button>`).join('');
 B.onclick=e=>e.target.dataset.p&&phase(e.target.dataset.p);phase(new URLSearchParams(location.search).get('phase')||'assemblee');
 const C=document.querySelector('button.carte');for(const z of [C,document.querySelector('[data-tenir]')]){z.addEventListener('pointerdown',()=>C.classList.add('vue'));z.addEventListener('keydown',e=>e.key===' '&&C.classList.add('vue'));for(const f of['pointerup','pointerleave','pointercancel','keyup','blur'])z.addEventListener(f,()=>C.classList.remove('vue'))}
 document.querySelector('.noms').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('.noms button').forEach(x=>x.setAttribute('aria-pressed',x===b));voter.textContent='Voter contre '+b.textContent};
