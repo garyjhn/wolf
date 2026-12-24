@@ -30,7 +30,7 @@ export const QUETES_MAISON: readonly QueteMaison[] = [
   },
   {
     id: "quiz-video",
-    nom: "Le quiz vidéo",
+    nom: "Guette guette",
     regle: "Regardez bien la vidéo. Répondez aux questions sur ses détails.",
     note: "Prépare la vidéo et les questions.",
   },
