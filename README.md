@@ -45,10 +45,10 @@ Une autre façon de mener la soirée, avec les mêmes images, pilotée depuis un
 `/clavier` ne suit pas `/mj` : choisir l'un ou l'autre pour la soirée.
 `/ecran` ne reçoit jamais les rôles. Sur un ordinateur, la partie est gardée dans `.partie.json`.
 
-En ligne, l'écran et `/mj` ont besoin de deux réglages dans Vercel, puis d'un nouveau déploiement :
+En ligne, l'écran et `/mj` ont besoin d'un Redis Upstash relié au projet (onglet Storage de Vercel).
 
-1. Onglet Storage : ajouter un Redis Upstash (il crée les variables `KV_REST_API_*`).
-2. Variable `CODE_MJ` : le code qui ouvre `/mj`. Un code long, que les joueurs ne devineront pas.
+**`/mj` s'ouvre pour l'instant sans code** : quiconque tape l'adresse voit les rôles et peut mener la partie.
+Pour le refermer, passer `OUVERT` à `false` dans `lib/server/acces.ts` et définir `CODE_MJ` dans Vercel.
 
 ## Développer
 
@@ -63,7 +63,7 @@ npm run build
 ## Mettre en ligne
 
 **Pousser sur `main` publie le site.** Le repo est relié au projet `wolf` du compte Vercel de Gary,
-avec la base Redis (Upstash) et la variable `CODE_MJ`.
+avec la base Redis (Upstash).
 
 Ne jamais ajouter au repo une musique sous droits : il est public.
 Les ambiances de `public/musique/` sont fabriquées par `python3 scripts/ambiances.py`.

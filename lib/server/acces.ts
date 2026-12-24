@@ -5,8 +5,14 @@ import { cookies } from "next/headers"
 const COOKIE = "mj"
 const code = process.env.CODE_MJ
 
-/** En ligne, l'espace reste fermé tant que CODE_MJ n'est pas défini. En local, il s'ouvre sans code. */
-export const etatAcces = (): "libre" | "code" | "ferme" => (code ? "code" : process.env.VERCEL ? "ferme" : "libre")
+/**
+ * Pour la soirée, l'espace s'ouvre sans code (demande de Gary, 24/12) : quiconque connaît `/mj` y entre.
+ * Pour le refermer : passer OUVERT à false. CODE_MJ, dans Vercel, redevient alors obligatoire en ligne.
+ */
+const OUVERT: boolean = true
+
+export const etatAcces = (): "libre" | "code" | "ferme" =>
+  OUVERT ? "libre" : code ? "code" : process.env.VERCEL ? "ferme" : "libre"
 
 const signer = (valeur: string) => createHmac("sha256", valeur).update("maitre-du-jeu").digest()
 
