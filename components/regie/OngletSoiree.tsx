@@ -33,6 +33,7 @@ function prochaine(p: Partie): { texte: string; action: Action } | null {
   if (p.fin) return { texte: "Reprendre la partie", action: { type: "fin", camp: null } }
   if (p.village) return { texte: "Cacher le village", action: { type: "village", visible: false } }
   const total = plansDe(p).length
+  if (p.v + 1 < total && p.phase === "presentation") return { texte: "Prochain joueur", action: { type: "suivant" } }
   if (p.v + 1 < total) return { texte: `Image suivante (${p.v + 2} sur ${total})`, action: { type: "suivant" } }
   const suite = ETAPES[rangEtape(p) + 1]
   if (!suite) return null

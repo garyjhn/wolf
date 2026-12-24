@@ -1,7 +1,7 @@
-import type { CSSProperties } from "react";
+import { Fragment, type CSSProperties } from "react";
 import { Chrono, type Timer } from "@/components/Chrono";
 import { Decor } from "@/components/Decor";
-import { Village, type Habitant } from "@/components/Village";
+import { Portrait, Village, type Habitant } from "@/components/Village";
 import type { Lumiere, Plan } from "@/lib/soiree/deroule";
 
 export type Camp = "loups" | "village";
@@ -99,6 +99,13 @@ export function Bande({ plan, annonce, reveler, joueurs, toucher, grille, grille
             </div>
           </section>
         </>
+      ) : plan.type === "portrait" ? (
+        <Fragment key={plan.rang}>
+          <Portrait rang={plan.rang} />
+          <h1 className="credit" style={{ "--y": "87%" } as CSSProperties}>
+            {plan.nom}
+          </h1>
+        </Fragment>
       ) : (
         <>
           <Village joueurs={joueurs} toucher={toucher} />

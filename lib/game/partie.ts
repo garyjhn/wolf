@@ -1,4 +1,4 @@
-import { ETAPES, plans, plansDeQuete, type Phase, type Plan } from "../soiree/deroule"
+import { ETAPES, plans, plansDeQuete, portraits, type Phase, type Plan } from "../soiree/deroule"
 import { ROLES_DE_DEPART, VILLAGEOIS } from "./contenu"
 import { QUETES, type Quete } from "./quetes"
 import { BLOCAGES_DE_LISA, duelApresMort, prochaineAssemblee, type Duel, type Lisa, type Paire } from "./statuts"
@@ -154,8 +154,11 @@ function melanger<T>(liste: readonly T[], hasard: () => number): T[] {
 export const queteDuTour = (p: Partie): Quete | undefined => p.quetes.find((q) => q.id === p.quetesDuTour[p.tour])
 
 /** Ce que l'écran montre pendant l'étape en cours, dans l'ordre. */
-export const plansDe = (p: Partie): Plan[] =>
-  p.phase === "quete" ? plansDeQuete(p.tour, queteDuTour(p) ?? { nom: "Quête", regles: [] }) : plans(p, null)
+export function plansDe(p: Partie): Plan[] {
+  if (p.phase === "quete") return plansDeQuete(p.tour, queteDuTour(p) ?? { nom: "Quête", regles: [] })
+  if (p.phase === "presentation") return [...plans(p, null), ...portraits(p.joueurs.map((j) => j.nom))]
+  return plans(p, null)
+}
 
 export const rangEtape = (p: Partie) => ETAPES.findIndex((e) => e.phase === p.phase && e.tour === p.tour)
 

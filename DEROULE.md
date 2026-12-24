@@ -10,7 +10,7 @@ Les joueurs n'ont pas besoin de téléphone.
 | 1 | **Arrivée** | Tout le monde s'installe autour du canapé. |
 | 2 | **Les règles** | Projetées, le présentateur commente. |
 | 3 | **Les cartes** | Chacun tire une enveloppe identique et découvre sa carte à l'écart. |
-| 4 | **« Je suis villageois »** | Chacun le dit devant tout le monde, même les loups. |
+| 4 | **« Je suis villageois »** | L'écran montre les joueurs un par un. Chacun le dit devant tout le monde, même les loups. |
 
 ## Chaque jour
 

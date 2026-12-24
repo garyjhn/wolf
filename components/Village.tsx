@@ -30,6 +30,59 @@ function Oeil({ o: [x, y, taille, angle] }: { o: number[] }) {
   );
 }
 
+/** L'ombre d'une place : la même au village et pendant la présentation. */
+function Ombre({ rang }: { rang: number }) {
+  const o = OMBRES[rang % OMBRES.length];
+  return (
+    <g transform={`${o.miroir ? "translate(200 0)scale(-1 1)" : ""}rotate(${o.rot} 100 150)`}>
+      <g className="corps">
+        {o.corps.map((d, n) => (
+          <path key={n} d={d} />
+        ))}
+      </g>
+      {o.yeux.map((oeil, n) => (
+        <Oeil key={n} o={oeil} />
+      ))}
+    </g>
+  );
+}
+
+function Degrades() {
+  return (
+    <>
+      <radialGradient id="lumiere" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(650 300)scale(720 440)">
+        <stop stopColor="var(--coeur)" />
+        <stop offset=".5" stopColor="var(--milieu)" />
+        <stop offset="1" stopColor="var(--bord)" />
+      </radialGradient>
+      <linearGradient id="bas" x2="0" y2="1">
+        <stop stopColor="var(--encre)" stopOpacity="0" />
+        <stop offset=".6" stopColor="var(--encre)" />
+      </linearGradient>
+    </>
+  );
+}
+
+/** Un joueur se présente : ses yeux dans le noir, puis la lumière s'ouvre et l'ombre se redresse. */
+export function Portrait({ rang }: { rang: number }) {
+  return (
+    <svg className="village portrait" viewBox="0 0 1300 552" aria-hidden="true">
+      <defs>
+        <Degrades />
+      </defs>
+      <rect className="iris" width="1300" height="552" fill="url(#lumiere)" />
+      <g className="ombre" style={{ "--d": "2s" } as CSSProperties}>
+        <g className="pose">
+          <g transform="translate(490 22) scale(1.6)">
+            <Ombre rang={rang} />
+          </g>
+        </g>
+      </g>
+      <rect x="0" y="360" width="1300" height="192" fill="url(#bas)" />
+    </svg>
+  );
+}
+
 /** Toucher un joueur l'élimine (ou le fait revenir). */
 export function Village({ joueurs, toucher }: { joueurs: Habitant[]; toucher: (id: string) => void }) {
   const [vise, setVise] = useState<string | null>(null);
@@ -53,15 +106,7 @@ export function Village({ joueurs, toucher }: { joueurs: Habitant[]; toucher: (i
   return (
     <svg className="village" viewBox="0 0 1300 552" role="img" aria-label="Le village">
       <defs>
-        <radialGradient id="lumiere" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(650 300)scale(720 440)">
-          <stop stopColor="var(--coeur)" />
-          <stop offset=".5" stopColor="var(--milieu)" />
-          <stop offset="1" stopColor="var(--bord)" />
-        </radialGradient>
-        <linearGradient id="bas" x2="0" y2="1">
-          <stop stopColor="var(--encre)" stopOpacity="0" />
-          <stop offset=".6" stopColor="var(--encre)" />
-        </linearGradient>
+        <Degrades />
         <linearGradient id="fondu-degrade" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="120" y2="290">
           <stop stopColor="#fff" />
           <stop offset="1" stopColor="#000" />
@@ -72,28 +117,16 @@ export function Village({ joueurs, toucher }: { joueurs: Habitant[]; toucher: (i
       </defs>
 
       <rect width="1300" height="552" fill="url(#lumiere)" />
-      {places.map((p) => {
-        const o = OMBRES[p.i % OMBRES.length];
-        return (
-          <g
-            key={p.id}
-            className={p.vivant ? "ombre" : "ombre fantome"}
-            style={{ "--d": `${((p.i * 1.7) % 6).toFixed(1)}s` } as CSSProperties}
-            transform={`translate(${p.x - 100 * p.k} ${p.y}) scale(${p.k})`}
-          >
-            <g transform={`${o.miroir ? "translate(200 0)scale(-1 1)" : ""}rotate(${o.rot} 100 150)`}>
-              <g className="corps">
-                {o.corps.map((d, n) => (
-                  <path key={n} d={d} />
-                ))}
-              </g>
-              {o.yeux.map((oeil, n) => (
-                <Oeil key={n} o={oeil} />
-              ))}
-            </g>
-          </g>
-        );
-      })}
+      {places.map((p) => (
+        <g
+          key={p.id}
+          className={p.vivant ? "ombre" : "ombre fantome"}
+          style={{ "--d": `${((p.i * 1.7) % 6).toFixed(1)}s` } as CSSProperties}
+          transform={`translate(${p.x - 100 * p.k} ${p.y}) scale(${p.k})`}
+        >
+          <Ombre rang={p.i} />
+        </g>
+      ))}
       <rect x="0" y="430" width="1300" height="122" fill="url(#bas)" />
 
       {places.map((p) => (

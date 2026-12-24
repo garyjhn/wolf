@@ -26,6 +26,17 @@ describe("déroulé", () => {
     expect(p.phase).toBe("reveil")
   })
 
+  it("présente chaque joueur, dans l'ordre de la liste, avant le jour 1", () => {
+    let p = jouer(a13(), [etape("presentation", 0)])
+    const noms: string[] = []
+    for (p = jouer(p, [{ type: "suivant" }]); p.phase === "presentation"; p = jouer(p, [{ type: "suivant" }])) {
+      const { plan } = vueEcran(p)
+      if (plan.type === "portrait") noms.push(plan.nom)
+    }
+    expect(noms).toEqual(NOMS)
+    expect(vueEcran(p).plan).toEqual({ type: "carton", texte: "Jour 1" })
+  })
+
   it("propose une quête différente chaque jour", () => {
     const p = jouer(a13(), [etape("quete", 1), etape("quete", 2), etape("quete", 3)])
     expect(new Set(Object.values(p.quetesDuTour)).size).toBe(3)

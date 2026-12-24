@@ -6,7 +6,7 @@ import { ajouter, basculer, lancer, useReste, type Timer } from "@/components/Ch
 import { Disques } from "@/components/Disques";
 import { debloquer, Musique } from "@/components/Musique";
 import { QUETES } from "@/lib/game/quetes";
-import { ETAPES, FIN, NOM_PHASE, plans, type Plan } from "@/lib/soiree/deroule";
+import { ETAPES, FIN, NOM_PHASE, plans, portraits, type Plan } from "@/lib/soiree/deroule";
 import { morceau } from "@/lib/soiree/musique";
 
 interface Soiree {
@@ -55,7 +55,11 @@ function aller(s: Soiree, i: number): Soiree {
   return { ...suite, quetes: { ...s.quetes, [tour]: id }, grille: objets ? melanger(objets) : [], grilleCachee: false };
 }
 
-const plansDe = (s: Soiree, i: number) => plans(ETAPES[i], ETAPES[i].phase === "quete" ? queteDuTour(s, ETAPES[i].tour) : null);
+function plansDe(s: Soiree, i: number): Plan[] {
+  const etape = ETAPES[i];
+  const suite = plans(etape, etape.phase === "quete" ? queteDuTour(s, etape.tour) : null);
+  return etape.phase === "presentation" ? [...suite, ...portraits(s.noms)] : suite;
+}
 
 /** La flèche : plan suivant, sinon étape suivante. En arrière, on revient sur le dernier plan. */
 function avancer(s: Soiree, pas: 1 | -1): Soiree {

@@ -33,6 +33,13 @@ button:disabled { cursor: default; opacity: 0.45; }
 }
 .credit.haut { font-size: 6cqw; }
 
+/* Un joueur se présente : les yeux seuls, puis la lumière s'ouvre en cercle et l'ombre se redresse par poses. */
+.portrait .iris { animation: iris 0.9s steps(9) 0.7s both; }
+@keyframes iris { from { clip-path: circle(0 at 50% 45%); } to { clip-path: circle(75% at 50% 45%); } }
+.portrait .pose { animation: redresse 1.6s steps(1) both; }
+@keyframes redresse { 0% { transform: translateY(46px); } 44% { transform: translateY(30px); } 60% { transform: translateY(12px); } 76% { transform: translateY(-6px); } 90%, 100% { transform: none; } }
+.portrait ~ .credit { animation-delay: 1.5s; }
+
 /* La victime : le prénom s'écrit dans la lune. */
 .credit.lune { color: var(--encre); font-size: min(9.4cqw, 62cqw / var(--lettres)); }
 .credit.lune small { font-size: 2.6cqw; }

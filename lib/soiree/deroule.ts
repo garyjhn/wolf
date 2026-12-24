@@ -49,10 +49,15 @@ export type Plan =
   | { type: "regle"; lumiere: Lumiere; titre: string; lignes: string[]; gain?: string; chrono?: boolean }
   | { type: "grille"; titre: string }
   /** Les ombres des joueurs, avec leurs prénoms. */
-  | { type: "village"; titre: string };
+  | { type: "village"; titre: string }
+  /** Un seul joueur, pendant qu'il se présente. `rang` : sa place, donc son ombre. */
+  | { type: "portrait"; nom: string; rang: number };
 
 const scene = (nom: Scene, haut: string, bas: string, y: string, x?: string): Plan => ({ type: "scene", scene: nom, haut, bas, y, x });
 const regle = (lumiere: Lumiere, titre: string, lignes: string[]): Plan => ({ type: "regle", lumiere, titre, lignes });
+
+/** Les joueurs un par un, dans l'ordre où ils sont enregistrés. Un prénom vide est sauté. */
+export const portraits = (noms: string[]): Plan[] => noms.map((nom, rang): Plan => ({ type: "portrait", nom, rang })).filter((_, n) => noms[n]);
 
 export function plansDeQuete(tour: number, q: Omit<Quete, "id">): Plan[] {
   const suite: Plan[] = [
