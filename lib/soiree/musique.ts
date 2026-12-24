@@ -1,36 +1,43 @@
-/** Un morceau par moment : la bande originale officielle, lue par YouTube (aucun fichier audio dans le repo). */
+/**
+ * Un morceau par moment. Par défaut, une ambiance de public/musique/ (fabriquée par scripts/ambiances.py,
+ * libre de droits). Le projecteur peut la remplacer par un MP3 à lui, gardé dans son navigateur.
+ */
 import type { Phase, Plan } from "./deroule";
 
-export const MORCEAUX = {
-  generique: "QGU4jW4GYTU",
-  ambiance: "81LqDUor82Y",
-  endormi: "LBk5QPr1ins",
-  loups: "CVu0L-WEnNQ",
-  reveil: "RHz3A3xRxFs",
-  quete: "BqLI-WY-GnQ",
-  debat: "IPfxRL-H9TI",
-  vote: "zW76jChi4Oo",
-  mort: "GCOA2WiSDTg",
-  victoire: "jC15f0vl7Xw",
-};
+export type Ambiance = "feu" | "foret" | "tambours" | "tension" | "aube";
 
-const PAR_PHASE: Record<Phase, string> = {
-  accueil: MORCEAUX.generique,
-  regles: MORCEAUX.generique,
-  cartes: MORCEAUX.ambiance,
-  presentation: MORCEAUX.ambiance,
-  quete: MORCEAUX.quete,
-  nuit: MORCEAUX.endormi,
-  reveil: MORCEAUX.reveil,
-  assemblee: MORCEAUX.debat,
-  vote: MORCEAUX.vote,
+export const MORCEAUX = {
+  generique: { nom: "Arrivée et règles", ambiance: "feu" },
+  ambiance: { nom: "Cartes et présentations", ambiance: "feu" },
+  quete: { nom: "Quête", ambiance: "tambours" },
+  debat: { nom: "Assemblée", ambiance: "tension" },
+  vote: { nom: "Vote", ambiance: "tension" },
+  endormi: { nom: "La nuit tombe", ambiance: "foret" },
+  loups: { nom: "Les loups", ambiance: "foret" },
+  reveil: { nom: "Réveil", ambiance: "aube" },
+  mort: { nom: "Annonce d'une victime", ambiance: "tension" },
+  victoire: { nom: "Victoire", ambiance: "aube" },
+} satisfies Record<string, { nom: string; ambiance: Ambiance }>;
+
+export type Moment = keyof typeof MORCEAUX;
+
+const PAR_PHASE: Record<Phase, Moment> = {
+  accueil: "generique",
+  regles: "generique",
+  cartes: "ambiance",
+  presentation: "ambiance",
+  quete: "quete",
+  nuit: "endormi",
+  reveil: "reveil",
+  assemblee: "debat",
+  vote: "vote",
 };
 
 /** `""` : silence (le carton noir). */
-export function morceau(phase: Phase, plan: Plan, annonce: boolean, fin: boolean): string {
-  if (fin) return MORCEAUX.victoire;
-  if (annonce) return MORCEAUX.mort;
+export function morceau(phase: Phase, plan: Plan, annonce: boolean, fin: boolean): Moment | "" {
+  if (fin) return "victoire";
+  if (annonce) return "mort";
   if (plan.type === "carton") return "";
-  if (plan.type === "scene" && plan.scene === "conseil") return MORCEAUX.loups;
+  if (plan.type === "scene" && plan.scene === "conseil") return "loups";
   return PAR_PHASE[phase];
 }

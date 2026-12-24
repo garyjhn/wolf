@@ -29,7 +29,8 @@ npm run build
 | Besoin | Fichier |
 |---|---|
 | Étapes, plans et textes projetés | `lib/soiree/deroule.ts` |
-| Morceaux de musique | `lib/soiree/musique.ts` |
+| Quel son à quel moment | `lib/soiree/musique.ts` |
+| Les ambiances MP3 | `scripts/ambiances.py`, puis `public/musique/` |
 | Quêtes | `lib/game/quetes.ts` et `lib/game/maison/quetes.ts` (Jossua) |
 | La page et la barre du présentateur | `app/page.tsx` |
 | L'image projetée, commune à `/` et `/ecran` | `components/Bande.tsx` |
@@ -51,6 +52,7 @@ npm run build
    Aucun pouvoir de rôle n'est codé : `/mj` garde seulement des repères.
    Aucun rôle ne part vers `/ecran`.
 5. Ce qui est dans `lib/` reste sans réseau et testé.
+6. **Aucune musique sous droits dans le repo** : seules les ambiances fabriquées par `scripts/ambiances.py`.
 
 ## Pas branché
 
@@ -65,4 +67,5 @@ Les 3 rôles spéciaux et les règles bonus des fantômes. Ne pas les figer sans
 
 - `git pull` avant de commencer : on travaille à plusieurs (Gary, Jossua, des agents).
 - Jamais de push forcé.
+- Pousser sur `main` publie le site : https://wolf-delta-ten.vercel.app
 - Avant de pousser sur `main` : `npm test && npm run typecheck && npm run build`.

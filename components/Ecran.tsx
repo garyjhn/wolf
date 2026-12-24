@@ -3,7 +3,8 @@ import { useState } from "react"
 import type { VueEcran } from "@/lib/game/vues"
 import { Bande } from "./Bande"
 import { useReste } from "./Chrono"
-import { Musique } from "./Musique"
+import { Disques } from "./Disques"
+import { debloquer, Musique } from "./Musique"
 import { useSuivi } from "./useSuivi"
 import { useTimerLocal } from "./useTimerLocal"
 
@@ -13,6 +14,7 @@ const rien = () => {}
 export function Ecran({ retour }: { retour: boolean }) {
   const { donnees: vue, panne, decalage } = useSuivi<VueEcran>("/api/ecran")
   const [lancee, setLancee] = useState(false)
+  const [disques, setDisques] = useState(false)
   const timer = useTimerLocal(vue?.timer ?? null, decalage)
   const reste = useReste(timer)
   if (!vue)
@@ -36,12 +38,21 @@ export function Ecran({ retour }: { retour: boolean }) {
           className="btn plein lancer"
           onClick={() => {
             setLancee(true)
+            debloquer()
             // Safari sur iPad et certains navigateurs refusent le plein écran : le site marche sans.
             void document.documentElement.requestFullscreen?.().catch(() => {})
           }}
         >
           Lancer la soirée
         </button>
+      )}
+      {!retour && (
+        <div className="disques">
+          {disques && <Disques />}
+          <button type="button" aria-expanded={disques} onClick={() => setDisques(!disques)}>
+            {disques ? "Fermer" : "Musiques"}
+          </button>
+        </div>
       )}
     </main>
   )

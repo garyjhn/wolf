@@ -11,7 +11,7 @@ export interface VueEcran {
   grille: string[]
   grilleCachee: boolean
   timer: Timer | null
-  /** Vidéo YouTube, ou "" pour le silence. */
+  /** Moment musical (voir lib/soiree/musique.ts), ou "" pour le silence. */
   morceau: string
 }
 

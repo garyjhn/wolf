@@ -299,27 +299,23 @@ Les phases s'enchaînent sans fondu. Avant l'annonce d'une victime, tenir le noi
 
 ## Sound
 
-La bande originale officielle de Leonardo Dessi a un morceau par phase. Le son sort de la page de présentation, reliée à l'enceinte du salon. Les téléphones sont muets et ne vibrent pas : une vibration au mauvais moment dénonce un loup.
+Le son sort de la page de présentation, reliée à l'enceinte du salon. Les téléphones sont muets et ne vibrent pas : une vibration au mauvais moment dénonce un loup.
 
-| Phase | Morceau | Vidéo YouTube |
-|---|---|---|
-| Ouverture | Générique Loups Garous | `QGU4jW4GYTU` |
-| Moment libre | Une heure d'ambiance CANAL+ (feu, village, piano) | `81LqDUor82Y` |
-| Le village s'endort | Le village s'endort | `LBk5QPr1ins` |
-| Conseil des loups | Réveil des loups | `CVu0L-WEnNQ` |
-| Réveil | Le village se réveille | `RHz3A3xRxFs` |
-| Quête | Entre chien et loup | `BqLI-WY-GnQ` |
-| Débat | Temps calme | `IPfxRL-H9TI` |
-| Vote | Ils votent | `zW76jChi4Oo` |
-| Mort d'un joueur | Générique piano | `GCOA2WiSDTg` |
-| Victoire | Un jour meilleur | `jC15f0vl7Xw` |
+Par défaut, cinq ambiances MP3 fabriquées pour le site (`scripts/ambiances.py`, libres de droits) :
 
-L'attribution suit les titres des morceaux. À ajuster à l'oreille avant le début.
+| Moment | Ambiance |
+|---|---|
+| Arrivée, règles, cartes | `feu` |
+| Quête | `tambours` |
+| Assemblée, vote, mort d'un joueur | `tension` |
+| La nuit et les loups | `foret` |
+| Réveil, victoire | `aube` |
 
-- **Lecture** : lecteur YouTube embarqué (IFrame Player API), un seul lecteur, `loadVideoById` à chaque phase. Il reste visible, 200 × 200px minimum, dans un coin du projecteur ou sur l'écran de la régie.
+Le bouton « Musiques » remplace chacune par un MP3 de la maison, gardé dans le navigateur du projecteur. La bande originale de Leonardo Dessi est protégée : elle n'entre jamais dans le repo.
+
 - **Démarrage** : les navigateurs bloquent le son sans geste. Le bouton « Lancer la soirée » débloque l'audio.
-- **Transition** : baisser le volume avec `setVolume` avant de changer de morceau. Couper net avant un carton noir : le silence annonce la mort.
-- **Boucle** : les morceaux sont courts. Relancer à l'événement `ENDED` tant que la phase dure.
+- **Transition** : fondu entre deux morceaux. Couper vite avant un carton noir : le silence annonce la mort.
+- **Boucle** : chaque piste boucle tant que le moment dure.
 - **Pendant une quête** : la musique baisse à 40 % dans les dix dernières secondes du timer.
 - **Secours** : une publicité peut surgir au pire moment. L'admin a un bouton « Couper le son » pour passer la musique depuis son téléphone. Garder l'[album sur Deezer](https://www.deezer.com/fr/album/864748022) ouvert sur un autre appareil.
 - Aucun fichier audio dans le repo.

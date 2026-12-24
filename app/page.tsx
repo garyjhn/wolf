@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { Bande, type Annonce } from "@/components/Bande";
 import { ajouter, basculer, lancer, useReste, type Timer } from "@/components/Chrono";
-import { Musique } from "@/components/Musique";
+import { Disques } from "@/components/Disques";
+import { debloquer, Musique } from "@/components/Musique";
 import { QUETES } from "@/lib/game/quetes";
 import { ETAPES, FIN, NOM_PHASE, plans, type Plan } from "@/lib/soiree/deroule";
 import { morceau } from "@/lib/soiree/musique";
@@ -73,7 +74,7 @@ export default function Presentation() {
   /** Le village affiché à la demande, par-dessus le plan en cours. */
   const [village, setVillage] = useState(false);
   const [annonce, setAnnonce] = useState<Annonce | null>(null);
-  const [panneau, setPanneau] = useState<"joueurs" | "chrono" | "fin" | null>(null);
+  const [panneau, setPanneau] = useState<"joueurs" | "chrono" | "fin" | "musiques" | null>(null);
   const [regie, setRegie] = useState(true);
   const reste = useReste(s?.timer ?? null);
 
@@ -175,6 +176,7 @@ export default function Presentation() {
           className="btn plein lancer"
           onClick={() => {
             setLancee(true);
+            debloquer();
             void document.documentElement.requestFullscreen?.().catch(() => {});
           }}
         >
@@ -196,6 +198,11 @@ export default function Presentation() {
                   }}
                 />
               </label>
+            </div>
+          )}
+          {panneau === "musiques" && (
+            <div className="panneau">
+              <Disques />
             </div>
           )}
           {panneau === "fin" && (
@@ -279,6 +286,9 @@ export default function Presentation() {
             )}
             <button type="button" onClick={() => changer((s) => ({ ...s, son: !s.son }))}>
               {s.son ? "Couper le son" : "Remettre le son"}
+            </button>
+            <button type="button" aria-expanded={panneau === "musiques"} onClick={() => setPanneau(panneau === "musiques" ? null : "musiques")}>
+              Musiques
             </button>
             <button type="button" aria-expanded={panneau === "joueurs"} onClick={() => setPanneau(panneau === "joueurs" ? null : "joueurs")}>
               Joueurs

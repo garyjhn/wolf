@@ -2,7 +2,7 @@
 
 Le site à projeter pendant la soirée : scènes animées, règles, chrono des quêtes, musique et village des ombres.
 
-**En ligne : https://wolf-livid.vercel.app**
+**En ligne : https://wolf-delta-ten.vercel.app**
 
 Le déroulé et les règles sont dans [`DEROULE.md`](DEROULE.md).
 
@@ -27,7 +27,8 @@ Le déroulé et les règles sont dans [`DEROULE.md`](DEROULE.md).
 - **Fin** : annoncer le camp gagnant ou recommencer.
 - La barre du bas s'efface toute seule. Bouger la souris la ramène.
 - L'avancement est gardé par le navigateur : recharger la page ne perd rien.
-- La vidéo YouTube reste visible dans un coin (conditions de YouTube). Une publicité peut passer : tester le son avant.
+- **Musiques** : des ambiances jouent toutes seules (feu, forêt, tambours, tension, aube). Le bouton **Musiques**
+  permet de déposer un MP3 à soi pour chaque moment. Il reste dans le navigateur de cet ordinateur.
 
 ## L'espace des maîtres du jeu
 
@@ -59,15 +60,11 @@ npm run build
 
 ## Mettre en ligne
 
-Le projet Vercel `wolf` est sur le compte de Gary. Le repo n'y est pas relié : **pousser sur `main` ne publie rien**.
+**Pousser sur `main` publie le site.** Le repo est relié au projet `wolf` du compte Vercel de Gary,
+avec la base Redis (Upstash) et la variable `CODE_MJ`.
 
-```bash
-npx vercel link            # choisir le projet wolf
-npx vercel deploy --prod
-```
-
-Pour publier automatiquement à chaque push : connecter GitHub au compte Vercel
-(Account Settings > Authentication), puis relier le repo dans les réglages du projet.
+Ne jamais ajouter au repo une musique sous droits : il est public.
+Les ambiances de `public/musique/` sont fabriquées par `python3 scripts/ambiances.py`.
 
 ## La version avec téléphones
 

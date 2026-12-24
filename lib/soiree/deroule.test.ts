@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { QUETES } from "../game/quetes";
 import { ETAPES, plans } from "./deroule";
-import { MORCEAUX, morceau } from "./musique";
+import { morceau } from "./musique";
 
 const suite = (tour: number) => ETAPES.filter((e) => e.tour === tour).map((e) => e.phase);
 const tousLesPlans = () => ETAPES.flatMap((e) => (e.phase === "quete" ? QUETES.flatMap((q) => plans(e, q.id)) : plans(e, null)));
@@ -33,6 +33,6 @@ describe("déroulé", () => {
     const [carton] = plans({ phase: "quete", tour: 1 }, "amours");
     const conseil = plans({ phase: "nuit", tour: 1 }, null).at(-1)!;
     expect(morceau("quete", carton, false, false)).toBe("");
-    expect(morceau("nuit", conseil, false, false)).toBe(MORCEAUX.loups);
+    expect(morceau("nuit", conseil, false, false)).toBe("loups");
   });
 });
