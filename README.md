@@ -43,6 +43,9 @@ Une autre façon de mener la soirée, avec les mêmes images, pilotée depuis un
 | `/mj` | Le déroulé, qui est qui, les joueurs, les rôles, les quêtes, le Maire, Lisa, les pires ennemis |
 | `/players` | Le téléphone d'un joueur : il choisit son prénom, puis découvre sa carte quand l'écran l'appelle |
 
+Sur un téléphone, le bouton suivant reste en bas sous le pouce. Deux maîtres du jeu peuvent piloter en même
+temps : un même « Suivant » touché par les deux n'avance qu'une fois.
+
 `/clavier` ne suit pas `/mj` : choisir l'un ou l'autre pour la soirée.
 `/ecran` ne reçoit jamais les rôles. Sur un ordinateur, la partie est gardée dans `.partie.json`.
 
