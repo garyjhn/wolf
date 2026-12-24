@@ -89,6 +89,10 @@ export interface Partie {
   noteMorts?: string
   /** tour -> la quête a été gagnée ou perdue. */
   resultats?: Record<number, boolean>
+  /** La vidéo du quiz : `n` compte les lancements, `joue` la demande à l'écran. */
+  video?: { n: number; tour: number; joue: boolean }
+  /** Le projecteur a la vidéo sous la main. */
+  videoPrete?: boolean
   /** L'écran du Chad est affiché. */
   chad?: boolean
   /** Le tour du duel déjà annoncé au mur, pour ne le proposer qu'une fois. */
@@ -107,6 +111,8 @@ export type Action =
   | { type: "fin"; camp: Fin | null }
   | { type: "village"; visible: boolean }
   | { type: "chad"; visible: boolean }
+  | { type: "video"; lancer: boolean }
+  | { type: "video-prete"; prete: boolean }
   /** `rang: null` termine les explications. */
   | { type: "explication"; rang: number | null }
   | { type: "carton"; mots: string[] }
@@ -269,7 +275,7 @@ function garderAppel(avant: Partie, apres: Partie): Partie {
 
 export const rangEtape = (p: Partie) => ETAPES.findIndex((e) => e.phase === p.phase && e.tour === p.tour)
 
-const fermerTout = (p: Partie): Partie => ({ ...p, annonce: null, carton: null, village: false, fin: null, explication: null, chad: false })
+const fermerTout = (p: Partie): Partie => ({ ...p, annonce: null, carton: null, village: false, fin: null, explication: null, chad: false, video: p.video && { ...p.video, joue: false } })
 
 function choisirQuete(p: Partie, quete: Quete, hasard: () => number): Partie {
   return {
@@ -415,6 +421,13 @@ function changer(p: Partie, a: Action, { maintenant, hasard }: Contexte): Partie
       return { ...fermerTout(p), fin: a.camp === "loups" || a.camp === "village" || a.camp === "amoureux" ? a.camp : null }
     case "village":
       return { ...fermerTout(p), village: a.visible === true }
+    case "video": {
+      if (a.lancer !== true) return { ...p, video: p.video && { ...p.video, joue: false } }
+      if (p.phase !== "quete") throw new ActionImpossible("La vidéo se lance pendant la quête.")
+      return { ...fermerTout(p), v: plansDe(p).findIndex((plan) => plan.type === "scene"), video: { n: (p.video?.n ?? 0) + 1, tour: p.tour, joue: true } }
+    }
+    case "video-prete":
+      return { ...p, videoPrete: a.prete === true }
     case "chad": {
       if (a.visible !== true) return { ...p, chad: false }
       const gagnant = p.duel?.gagnant

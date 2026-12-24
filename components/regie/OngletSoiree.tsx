@@ -4,7 +4,7 @@ import { VILLAGEOIS } from "@/lib/game/contenu"
 import { maireMort, vainqueur } from "@/lib/game/consequences"
 import { appelsDeNuit } from "@/lib/game/nuit"
 import { appelEnCours, plansDe, position, queteDuTour, QUETE_DES_MORTS, rangEtape, rolesAGagner, sansRoles, slideEnCours, type Action, type Partie } from "@/lib/game/partie"
-import { DJAMAL, type Quete } from "@/lib/game/quetes"
+import { DJAMAL, type Quete, QUETE_VIDEO } from "@/lib/game/quetes"
 import { cupidonRejoue, dejaLoup, lesMorts, revenantAReveiller } from "@/lib/game/retour"
 import { BLOCAGES_DE_LISA, chadAAnnoncer, estEnnemi, estImmortel, etatDuel, sansVote, TOURS_DE_DUEL } from "@/lib/game/statuts"
 import { nombreDePrets } from "@/lib/game/sieges"
@@ -557,6 +557,28 @@ function Intouchable({ partie }: { partie: Partie }) {
   return <p className="dire">{chad.nom} est le Chad : ni les loups ni l’assemblée ne peuvent l’éliminer.</p>
 }
 
+/** La vidéo se joue sur le projecteur : d'ici on la lance, on la relance ou on l'arrête. */
+function VideoDuQuiz({ partie, agir }: Omit<Props, "decalage">) {
+  const lancee = partie.video?.tour === partie.tour
+  return (
+    <section className="fiche">
+      <h2>Vidéo du quiz</h2>
+      {!partie.videoPrete && <p className="dire">Aucune vidéo sur le projecteur. Là-bas : « Musiques et vidéo », puis « Choisir la vidéo ».</p>}
+      {partie.video?.joue && <p>Elle se joue à l’écran, puis la quête revient toute seule.</p>}
+      <div className="noms">
+        <button className="btn second" onClick={() => agir({ type: "video", lancer: true })}>
+          {lancee ? "Relancer la vidéo" : "Lancer la vidéo"}
+        </button>
+        {lancee && (
+          <button className="btn second" onClick={() => agir({ type: "video", lancer: false })}>
+            Arrêter la vidéo
+          </button>
+        )}
+      </div>
+    </section>
+  )
+}
+
 /** La fin d'une quête : on dit au mur si elle est gagnée, pour ne rien oublier. */
 function ResultatDeQuete({ agir, passer }: { agir: Agir; passer: () => void }) {
   return (
@@ -710,7 +732,10 @@ export function OngletSoiree({ partie, decalage, agir }: Props) {
   const attend = attendUnDepart(partie)
   const enQuete = partie.phase === "quete" && !partie.annonce && !partie.carton && !partie.fin && !partie.village && partie.explication == null
   const gagnee = partie.resultats?.[partie.tour]
-  const aAnnoncer = enQuete && gagnee === undefined && partie.v + 1 >= plansDe(partie).length
+  const quiz = enQuete && queteDuTour(partie)?.id === QUETE_VIDEO
+  const lancee = partie.video?.tour === partie.tour
+  const aLancer = quiz && !lancee && gagnee === undefined && Boolean(partie.videoPrete) && partie.v + 1 >= plansDe(partie).length
+  const aAnnoncer = !aLancer && enQuete && gagnee === undefined && partie.v + 1 >= plansDe(partie).length
   const aRecompenser = enQuete && gagnee === true && !partie.recompenses?.includes(partie.tour) && !sansRoles(partie) && rolesAGagner(partie).length > 0
   /** Ce qui attend en haut de la page passe avant l'étape suivante. */
   const aFaire = attend
@@ -770,7 +795,9 @@ export function OngletSoiree({ partie, decalage, agir }: Props) {
 
       <div className="pile">
         {attend && <QuiPart partie={partie} choisir={annoncerMort} personne={passer} />}
+        {quiz && !lancee && <VideoDuQuiz partie={partie} agir={agir} />}
         {aAnnoncer && <ResultatDeQuete agir={agir} passer={passer} />}
+        {quiz && lancee && <VideoDuQuiz partie={partie} agir={agir} />}
         {aRecompenser && <RecompenseDeQuete partie={partie} agir={agir} passer={passer} />}
         {partie.phase === "assemblee" && partie.lisa && partie.v <= 1 && <Veto partie={partie} agir={agir} />}
         {slideEnCours(partie) !== null && <Explications partie={partie} agir={agir} />}
@@ -842,7 +869,11 @@ export function OngletSoiree({ partie, decalage, agir }: Props) {
           >
             ←
           </button>
-          {aFaire ? (
+          {aLancer ? (
+            <button className="btn suite" disabled={occupe} onClick={() => void avancer({ type: "video", lancer: true })}>
+              Lancer la vidéo
+            </button>
+          ) : aFaire ? (
             <button className="btn suite" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>
               {aFaire}
             </button>

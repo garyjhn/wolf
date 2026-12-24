@@ -173,6 +173,17 @@ it("annonce le Chad une fois, après la mort de son ennemi à l'assemblée", () 
   expect(chadAAnnoncer(p)).toBeNull()
 })
 
+it("lance la vidéo du quiz, la relance, et l'arrête en changeant d'image", () => {
+  let p = jouer(a13(), [{ type: "distribuer" }, etape("quete", 2), { type: "quete-choisir", id: "quiz-video" }, { type: "video-prete", prete: true }])
+  expect(vueEcran(p)).toMatchObject({ video: null, videoPrete: true })
+  p = jouer(p, [{ type: "video", lancer: true }])
+  expect(vueEcran(p).video).toBe(1)
+  p = jouer(p, [{ type: "video", lancer: true }])
+  expect(vueEcran(p).video).toBe(2)
+  expect(vueEcran(jouer(p, [{ type: "video", lancer: false }])).video).toBeNull()
+  expect(vueEcran(jouer(p, [{ type: "quete-resultat", gagnee: true }])).video).toBeNull()
+})
+
 it("met le chrono en pause et ajoute du temps sans en perdre", () => {
   let p = jouer(a13(), [etape("quete", 1), { type: "timer-lancer", secondes: 60 }], 1000)
   expect(vueEcran(p).plan).toMatchObject({ type: "scene", haut: "Quête du jour" })

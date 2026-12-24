@@ -4,6 +4,9 @@
  */
 import { QUETES_MAISON } from "./maison/quetes";
 
+/** La quête qui se regarde : la vidéo est choisie sur l'ordinateur du projecteur, jamais envoyée au site. */
+export const QUETE_VIDEO = "quiz-video";
+
 /** Les Djamal ont gardé leur ancien identifiant, pour les parties enregistrées. */
 export const DJAMAL = "amours";
 

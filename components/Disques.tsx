@@ -1,14 +1,17 @@
 "use client"
 import { useCallback, useEffect, useState } from "react"
 import { MORCEAUX, type Moment } from "@/lib/soiree/musique"
+import { garderFilm, lireFilm, oterFilm } from "./film"
 import { garderPiste, lirePistes, oterPiste } from "./pistes"
 
 /** « Musiques » : un MP3 par moment, choisi sur l'ordinateur relié à l'enceinte. */
 export function Disques() {
   const [noms, setNoms] = useState<Partial<Record<Moment, string>>>({})
   const [refus, setRefus] = useState("")
+  const [film, setFilm] = useState<string | null>(null)
 
   const relire = useCallback(async () => {
+    setFilm((await lireFilm())?.nom ?? null)
     const pistes = await lirePistes()
     setNoms(Object.fromEntries(pistes.map((p) => [p.moment, p.nom])))
   }, [])
@@ -26,6 +29,28 @@ export function Disques() {
   return (
     <div className="bac">
       <ul>
+        <li>
+          <b>Vidéo du quiz</b>
+          <span>{film ?? "Aucune"}</span>
+          <label>
+            Choisir la vidéo
+            <input
+              type="file"
+              accept="video/*,.mp4"
+              aria-label="Vidéo du quiz"
+              onChange={(e) => {
+                const fichier = e.target.files?.[0]
+                e.target.value = ""
+                if (fichier) void agir(garderFilm(fichier))
+              }}
+            />
+          </label>
+          {film && (
+            <button type="button" onClick={() => void agir(oterFilm())}>
+              Retirer
+            </button>
+          )}
+        </li>
         {(Object.keys(MORCEAUX) as Moment[]).map((moment) => (
           <li key={moment}>
             <b>{MORCEAUX[moment].nom}</b>

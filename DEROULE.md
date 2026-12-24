@@ -52,6 +52,8 @@ Il faut donc prévoir **6 quêtes au maximum**.
 ## Les quêtes
 
 Une quête réussie fait gagner un rôle au village, puis une personne est choisie pour l'avoir.
+
+**La vidéo du quiz** se choisit une fois sur l'ordinateur du projecteur (`/ecran`, « Musiques et vidéo »). Elle reste dans ce navigateur : ne la mettez ni dans le repo ni en ligne. À la quête, `/mj` propose « Lancer la vidéo ».
 Le présentateur choisit chaque jour parmi 8 quêtes : les Djamal (jour 1 ou 2), les pyramides de Kellogg's (classement par taille),
 le mot mystère (en troisième), Mime ton bail, Guette guette, Ton gros crâne là, les tableaux et les paniers.
 

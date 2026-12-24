@@ -16,6 +16,9 @@ export interface VueEcran {
   annonce: { nom: string; quand: string; camp: Camp | null; carte?: { id: string; nom: string }; couple?: { noms: string[]; rangs: number[] } } | null
   grille: string[]
   grilleCachee: boolean
+  /** Le numéro du lancement à jouer, ou null. La vidéo elle-même reste dans le navigateur du projecteur. */
+  video: number | null
+  videoPrete: boolean
   timer: Timer | null
   /** Moment musical (voir lib/soiree/musique.ts), ou "" pour le silence. */
   morceau: string
@@ -67,6 +70,8 @@ export function vueEcran(p: Partie): VueEcran {
     // Cachés à l'écran, les objets ne partent pas non plus sur le réseau.
     grille: plan.type === "grille" ? p.grille.map((objet) => (p.grilleCachee ? "" : objet)) : [],
     grilleCachee: p.grilleCachee,
+    video: p.video?.joue ? p.video.n : null,
+    videoPrete: Boolean(p.videoPrete),
     timer: !explique && (p.phase === "quete" || p.phase === "morts") ? p.timer : null,
     morceau: p.musique ? morceau(explique ? "regles" : p.phase, plan, Boolean(mort), !explique && Boolean(p.fin)) : "",
   }

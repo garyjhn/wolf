@@ -58,6 +58,8 @@ function enregistre(a: Action, p: Partie): string | null {
       return "Quête choisie"
     case "quete-resultat":
       return "Résultat affiché à l’écran"
+    case "video":
+      return a.lancer ? "Vidéo lancée à l’écran" : "Vidéo arrêtée"
     case "role-enregistrer":
       return `Rôle « ${a.role.nom} » enregistré`
     case "role-supprimer":
