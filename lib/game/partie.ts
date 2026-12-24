@@ -6,7 +6,7 @@ import { appelsDeNuit, type Appel } from "./nuit"
 import { QUETES, type Quete } from "./quetes"
 import { revelationCommencee, siegeDe, type Siege } from "./sieges"
 import { annulerRetour, cartesDesMorts, cartesDonnees, cupidonRejoue, dejaLoup, faireRevenir, prochainRang, type Retour, type Vie } from "./retour"
-import { BLOCAGES_DE_LISA, duelApresMort, prochaineAssemblee, type Duel, type Lisa, type Paire } from "./statuts"
+import { BLOCAGES_DE_LISA, duelApresMort, prochaineAssemblee, sansVote, type Duel, type Lisa, type Paire } from "./statuts"
 
 export interface Joueur {
   id: string
@@ -87,6 +87,10 @@ export interface Partie {
   retour?: Retour | null
   /** Les notes des maîtres du jeu pour la quête des morts. */
   noteMorts?: string
+  /** tour -> la quête a été gagnée ou perdue. */
+  resultats?: Record<number, boolean>
+  /** Les tours où le rôle gagné a déjà été donné. */
+  recompenses?: number[]
   /** joueur -> le téléphone qui le tient (lib/game/sieges.ts). */
   sieges?: Record<string, Siege>
 }
@@ -126,6 +130,7 @@ export type Action =
   | { type: "quete-noter"; id: string; texte: string }
   | { type: "quete-supprimer"; id: string }
   | { type: "quete-choisir"; id: string }
+  | { type: "quete-resultat"; gagnee: boolean }
   | { type: "grille"; cachee: boolean }
   | { type: "timer-lancer"; secondes: number }
   | { type: "timer-reprendre" }
@@ -209,7 +214,18 @@ const REGLE_DE_L_APPEL: Plan = {
 export function plansDe(p: Partie): Plan[] {
   if (p.phase === "quete") {
     const quete = queteDuTour(p)
-    return plansDeQuete(p.tour, quete ?? { nom: "Quête", regles: [] })
+    const gagnee = p.resultats?.[p.tour]
+    return [...plansDeQuete(p.tour, quete ?? { nom: "Quête", regles: [] }), ...(gagnee === undefined ? [] : [{ type: "resultat", gagnee } satisfies Plan])]
+  }
+  // Une fois quelqu'un sorti, l'écran ne redemande pas de voter.
+  if (p.phase === "vote" && p.joueurs.some((j) => !j.vivant && j.mort?.endsWith(`vote du jour ${p.tour}`))) return [{ type: "village", titre: "Le village a voté" }]
+  if (p.phase === "assemblee") {
+    const [ouverture, debat] = plans(p, null) as [Plan, Plan]
+    const muets = sansVote(p).filter((m) => p.joueurs.some((j) => j.id === m.joueur && j.vivant))
+    if (!p.lisa && muets.length === 0) return [ouverture, debat]
+    const rangs = muets.map((m) => p.joueurs.findIndex((j) => j.id === m.joueur))
+    const motif = muets[0]?.raison === "bloqué par Lisa" ? "Lisa a parlé" : "À Marbella"
+    return [ouverture, { type: "veto", noms: rangs.map((rang) => p.joueurs[rang]!.nom), rangs, motif }, debat]
   }
   if (p.phase === "morts") {
     const rang = p.retour?.tour === p.tour ? p.joueurs.findIndex((j) => j.id === p.retour!.joueur) : -1
@@ -328,7 +344,8 @@ function gagnerRole(p: Partie, role: string, joueur: string | null, hasard: () =
   if (choisi.role === null) throw new ActionImpossible(`${choisi.nom} n'a pas de rôle dans le site : donne-lui sa carte dans l'onglet Rôles.`)
   if (!choisi.vivant) throw new ActionImpossible(`${choisi.nom} est mort.`)
   if (!possibles.includes(choisi)) throw new ActionImpossible(`${choisi.nom} a déjà un rôle : choisis un simple villageois.`)
-  return majJoueur(p, choisi.id, { role })
+  const apres = majJoueur(p, choisi.id, { role })
+  return p.phase === "quete" ? { ...apres, recompenses: [...(p.recompenses ?? []).filter((t) => t !== p.tour), p.tour] } : apres
 }
 
 function revenir(p: Partie, a: Extract<Action, { type: "revenir" }>, hasard: () => number): Partie {
@@ -517,6 +534,11 @@ function changer(p: Partie, a: Action, { maintenant, hasard }: Contexte): Partie
         roles: p.roles.filter((r) => r.id !== a.id),
         joueurs: p.joueurs.map((j) => (j.role === a.id ? { ...j, role: null } : j)),
       }
+    case "quete-resultat": {
+      if (p.phase !== "quete") throw new ActionImpossible("Passe d'abord à la quête.")
+      const apres: Partie = { ...fermerTout(p), timer: null, resultats: { ...p.resultats, [p.tour]: a.gagnee === true } }
+      return { ...apres, v: plansDe(apres).length - 1 }
+    }
     case "quete-enregistrer": {
       const id = texte(a.quete?.id, 60)
       const nom = texte(a.quete?.nom, 60)
@@ -538,7 +560,10 @@ function changer(p: Partie, a: Action, { maintenant, hasard }: Contexte): Partie
       const quete = p.quetes.find((q) => q.id === a.id)
       if (!quete) throw new ActionImpossible("Cette quête n'existe plus.")
       if (p.phase !== "quete") throw new ActionImpossible("Passe d'abord à la quête.")
-      return { ...choisirQuete(fermerTout(p), quete, hasard), v: Math.min(p.v, 1) }
+      // Une autre quête : son résultat reste à dire.
+      const resultats = { ...p.resultats }
+      delete resultats[p.tour]
+      return { ...choisirQuete(fermerTout(p), quete, hasard), resultats, v: Math.min(p.v, 1) }
     }
     case "grille":
       return { ...p, grilleCachee: a.cachee === true }

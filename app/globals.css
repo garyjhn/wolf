@@ -214,3 +214,15 @@ button:disabled { cursor: default; opacity: 0.45; }
 @keyframes allume { 0% { visibility: visible; transform: scaleY(0.1); } 6% { transform: none; } 70% { transform: scaleY(0.1); } 74% { transform: none; } 92%, 100% { visibility: hidden; } }
 .revelation .griffes { z-index: 4; fill: var(--papier); stroke: var(--encre); stroke-width: 6; animation: griffe 0.45s steps(5) 1.45s both, efface 0.1s steps(1) 2.5s forwards; }
 @keyframes griffe { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+
+/* La quête, gagnée ou perdue : le même tampon, sans feuille à déchirer. */
+.revelation.resultat { animation-delay: 0.45s; }
+.revelation.resultat .role-nom { top: 70%; font-size: 12cqw; animation-delay: 0.25s; }
+.revelation.resultat[data-gagnee="false"] .role-nom { top: 60%; }
+.revelation.resultat .griffes { animation: griffe 0.45s steps(5) 0.1s both, efface 0.1s steps(1) 1.3s forwards; }
+.revelation .pluie[data-effet="confettis"] svg { top: -8%; animation: chute var(--t) steps(18) var(--d) infinite both; }
+.revelation .pluie[data-effet="confettis"] svg:nth-child(3n) { fill: var(--jaune); }
+.revelation .pluie[data-effet="confettis"] svg:nth-child(3n + 1) { fill: #c3202a; }
+
+/* Qui ne vote pas : une croix de papier tombe sur son ombre. */
+.croix { position: absolute; z-index: 3; left: 50%; top: 42%; width: 22cqw; translate: -50% -50%; fill: var(--rouge); stroke: var(--papier); stroke-width: 3; animation: tampon 0.6s steps(1) 2.2s both; }

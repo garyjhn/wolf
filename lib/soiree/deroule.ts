@@ -75,6 +75,10 @@ export type Plan =
   | { type: "village"; titre: string }
   /** Le QR code de /players, et les joueurs qui ouvrent les yeux quand ils sont prêts. */
   | { type: "salle"; titre: string }
+  /** Qui ne vote pas, avant le débat. Jamais le nom de qui l'a décidé par un rôle secret. */
+  | { type: "veto"; noms: string[]; rangs: number[]; motif: string }
+  /** La quête du jour, gagnée ou perdue. À ne pas confondre avec la fin de partie. */
+  | { type: "resultat"; gagnee: boolean }
   /** Un seul joueur, quand il se présente ou revient d'entre les morts. `rang` : sa place, donc son ombre. */
   | { type: "portrait"; nom: string; rang: number; retour?: boolean; haut?: string };
 
@@ -123,11 +127,11 @@ export function plans({ phase, tour }: Etape, queteId: string | null): Plan[] {
       return [scene("election", `Jour ${tour}`, "L'élection du Maire", "20%")];
     case "assemblee":
       return [
-        regle("bleu", "L'assemblée", ["Débattez, accusez, défendez-vous.", "Puis chacun écrit un nom.", "Le plus de voix sort."]),
         scene("assemblee", `Jour ${tour}`, "L'assemblée", "78%"),
+        regle("bleu", "Le débat", ["Débattez, accusez, défendez-vous.", "Puis chacun écrit un nom sur son papier.", "Le plus de voix sort."]),
       ];
     case "vote":
-      return [{ type: "village", titre: "Écrivez un nom" }];
+      return [{ type: "village", titre: "Votez sur papier" }];
     case "nuit":
       return [
         regle("bleu", "La nuit tombe", ["Tout le monde ferme les yeux.", tour === 1 ? "Les loups se reconnaissent." : "Les loups se réveillent.", "Ils choisissent une victime."]),

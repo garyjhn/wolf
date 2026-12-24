@@ -56,6 +56,8 @@ function enregistre(a: Action, p: Partie): string | null {
       return "Quête supprimée"
     case "quete-choisir":
       return "Quête choisie"
+    case "quete-resultat":
+      return "Résultat affiché à l’écran"
     case "role-enregistrer":
       return `Rôle « ${a.role.nom} » enregistré`
     case "role-supprimer":

@@ -11,7 +11,7 @@ export interface CarteRevelee {
   nom: string;
 }
 
-type Effet = "griffes" | "plumes" | "etoiles" | "bulles" | "coeurs" | "regards" | "eclats";
+type Effet = "griffes" | "plumes" | "etoiles" | "bulles" | "coeurs" | "regards" | "eclats" | "confettis";
 interface Mise {
   scene?: Scene;
   lumiere: Lumiere;
@@ -38,6 +38,7 @@ const FORMES: Partial<Record<Effet, string>> = {
   eclats: "M12 0l3 9 9 3-9 3-3 9-3-9-9-3 9-3z",
   bulles: "M12 2a10 10 0 1 0 .1 0zM12 6a6 6 0 1 1-.1 0z",
   coeurs: "M12 22C-7 10 4-4 12 6c8-10 19 4 0 16z",
+  confettis: "M3 7l17-3 2 10-18 4z",
 };
 
 /** Des places fixes, pour que l'image ne saute pas quand l'écran se relit. */
@@ -111,6 +112,21 @@ export function Revelation({ nom, carte, loup }: { nom: string; carte: CarteReve
       <svg className="fissure" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
         <polyline pathLength="1" points="49,0 52,9 47.5,18 51,27 48,38 53,47 49,58 51.5,67 47,78 52,89 49.5,100" />
       </svg>
+    </div>
+  );
+}
+
+/** La quête du jour, au mur : le village fête ou les loups ricanent. */
+export function Resultat({ gagnee }: { gagnee: boolean }) {
+  return (
+    <div className="revelation resultat" data-gagnee={gagnee} data-lumiere={gagnee ? "olive" : "rouge"}>
+      <div className="lumiere" />
+      <Decor scene={gagnee ? "libre" : "conseil"} />
+      <Pluie effet={gagnee ? "confettis" : "griffes"} />
+      <h1 className="role-nom" style={{ "--lettres": 13 } as CSSProperties}>
+        <small>{gagnee ? "Le village a réussi" : "Le village a échoué"}</small>
+        {gagnee ? "Quête gagnée" : "Quête perdue"}
+      </h1>
     </div>
   );
 }

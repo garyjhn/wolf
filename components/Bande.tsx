@@ -1,7 +1,7 @@
 import { Fragment, type CSSProperties } from "react";
 import { Chrono, type Timer } from "@/components/Chrono";
 import { Decor } from "@/components/Decor";
-import { Revelation, type CarteRevelee } from "@/components/Revelation";
+import { Resultat, Revelation, type CarteRevelee } from "@/components/Revelation";
 import { Salle } from "@/components/Salle";
 import { Couple, Portrait, Village, type Habitant } from "@/components/Village";
 import type { Lumiere, Plan } from "@/lib/soiree/deroule";
@@ -34,7 +34,7 @@ interface Props {
 export function Bande({ plan, annonce, reveler, joueurs, toucher, grille, grilleCachee, timer }: Props) {
   const couple = annonce?.couple;
   const carte = annonce?.camp ? (annonce.carte ?? (annonce.camp === "loups" ? { id: "loup", nom: "Loup-garou" } : { id: "village", nom: "Du village" })) : null;
-  const lumiere: Lumiere = couple ? "rouge" : plan.type === "regle" ? plan.lumiere : plan.type === "salle" ? "rouge" : plan.type === "portrait" && plan.retour ? "olive" : "bleu";
+  const lumiere: Lumiere = couple || plan.type === "veto" ? "rouge" : plan.type === "resultat" ? (plan.gagnee ? "olive" : "rouge") : plan.type === "regle" ? plan.lumiere : plan.type === "salle" ? "rouge" : plan.type === "portrait" && plan.retour ? "olive" : "bleu";
   return (
     <div className="bande" data-plan={couple ? "couple" : annonce ? "victime" : plan.type} data-scene={!annonce && plan.type === "scene" ? plan.scene : undefined} data-lumiere={lumiere} data-retour={(!annonce && plan.type === "portrait" && plan.retour) || undefined}>
       {annonce && carte ? (
@@ -87,6 +87,28 @@ export function Bande({ plan, annonce, reveler, joueurs, toucher, grille, grille
             ) : null}
           </div>
         </>
+      ) : plan.type === "resultat" ? (
+        <Resultat key={String(plan.gagnee)} gagnee={plan.gagnee} />
+      ) : plan.type === "veto" ? (
+        plan.rangs.length === 1 ? (
+          <Fragment key={`veto-${plan.rangs[0]}`}>
+            <Portrait rang={plan.rangs[0]!} />
+            <svg className="croix" viewBox="0 0 100 100" aria-hidden="true">
+              <path d="M14 4L50 38 84 6 96 16 64 50 95 86 82 96 50 63 17 95 5 83 37 50 4 17z" />
+            </svg>
+            <h1 className="credit" style={{ "--y": "84%" } as CSSProperties}>
+              <small>{plan.motif}</small>
+              {plan.noms[0]} ne vote pas
+            </h1>
+          </Fragment>
+        ) : (
+          <>
+            <Village joueurs={joueurs} toucher={toucher} />
+            <h1 className="credit haut" style={{ "--y": "12%" } as CSSProperties}>
+              {plan.noms.length ? `${plan.noms.join(" et ")} ne votent pas` : "Tout le monde vote"}
+            </h1>
+          </>
+        )
       ) : plan.type === "carton" ? (
         <p className="carton">
           {plan.texte}

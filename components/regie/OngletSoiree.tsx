@@ -44,6 +44,10 @@ function afficherPlan(plan: Plan): string {
       return "Afficher la grille des objets"
     case "salle":
       return "Afficher le QR code"
+    case "veto":
+      return "Afficher qui ne vote pas"
+    case "resultat":
+      return "Afficher le résultat de la quête"
     case "portrait":
       return `Afficher ${plan.nom}`
   }
@@ -307,7 +311,7 @@ function QueteDesMorts({ partie, decalage, agir }: Props) {
   )
 }
 
-function RecompenseDeQuete({ partie, agir }: Omit<Props, "decalage">) {
+function RecompenseDeQuete({ partie, agir, passer }: Omit<Props, "decalage"> & { passer?: () => void }) {
   const roles = rolesAGagner(partie)
   // Rien n'est choisi d'avance, et tout se vide après un don : on ne donne pas deux fois par erreur.
   const [role, setRole] = useState("")
@@ -378,6 +382,11 @@ function RecompenseDeQuete({ partie, agir }: Omit<Props, "decalage">) {
         </form>
       )}
       <p>Rien ne s’affiche à l’écran : la nouvelle carte est sur son téléphone. Une fenêtre vous dit qui l’a reçue.</p>
+      {passer && (
+        <button className="discret" onClick={passer}>
+          Continuer sans donner de rôle
+        </button>
+      )}
     </section>
   )
 }
@@ -433,13 +442,9 @@ function Election({ partie, agir }: Omit<Props, "decalage">) {
   )
 }
 
-function AvantLeVote({ partie, agir }: Omit<Props, "decalage">) {
+function AvantLeVote({ partie }: { partie: Partie }) {
   const nom = (id: string) => partie.joueurs.find((j) => j.id === id)?.nom ?? ""
   const muets = sansVote(partie)
-  const { lisa } = partie
-  const bloque = lisa?.bloques.find((b) => b.tour === partie.tour)
-  const reste = lisa ? BLOCAGES_DE_LISA - lisa.bloques.length : 0
-  const lisaVivante = partie.joueurs.some((j) => j.id === lisa?.joueur && j.vivant)
   return (
     <section>
       <h2>Avant le vote</h2>
@@ -447,21 +452,6 @@ function AvantLeVote({ partie, agir }: Omit<Props, "decalage">) {
         <p className="dire">Ne votent pas : {muets.map((m) => `${nom(m.joueur)} (${m.raison})`).join(", ")}</p>
       )}
       {partie.maire && !maireMort(partie) && <p>En cas d’égalité, {nom(partie.maire)} tranche.</p>}
-      {lisa && lisaVivante && (bloque || reste > 0) && (
-        <label className="etroite">
-          Après le débat, Lisa bloque le vote de
-          <select value={bloque?.joueur ?? ""} onChange={(e) => agir({ type: "lisa-bloquer", joueur: e.target.value || null })}>
-            <option value="">Personne</option>
-            {partie.joueurs
-              .filter((j) => j.vivant)
-              .map((j) => (
-                <option key={j.id} value={j.id}>
-                  {j.nom}
-                </option>
-              ))}
-          </select>
-        </label>
-      )}
       {!partie.maire && <p>Pas encore de Maire : note-le dans l’onglet Pouvoirs, avec Lisa.</p>}
     </section>
   )
@@ -539,6 +529,61 @@ function QuiPart({ partie, choisir, personne }: { partie: Partie; choisir: (id: 
       <button className="btn second" onClick={personne}>
         Personne : continuer
       </button>
+    </section>
+  )
+}
+
+/** La fin d'une quête : on dit au mur si elle est gagnée, pour ne rien oublier. */
+function ResultatDeQuete({ agir, passer }: { agir: Agir; passer: () => void }) {
+  return (
+    <section className="fiche">
+      <h2>Résultat de la quête</h2>
+      <div className="noms">
+        <button className="btn" onClick={() => agir({ type: "quete-resultat", gagnee: true })}>
+          Gagnée
+        </button>
+        <button className="btn second" onClick={() => agir({ type: "quete-resultat", gagnee: false })}>
+          Perdue
+        </button>
+      </div>
+      <button className="discret" onClick={passer}>
+        Passer sans annoncer
+      </button>
+    </section>
+  )
+}
+
+/** Au début de l'assemblée : qui est privé de vote. Lisa reste secrète, l'écran ne montre que le résultat. */
+function Veto({ partie, agir }: Omit<Props, "decalage">) {
+  const lisa = partie.lisa!
+  const bloque = lisa.bloques.find((b) => b.tour === partie.tour)
+  const vivante = partie.joueurs.some((j) => j.id === lisa.joueur && j.vivant)
+  const peut = vivante && (bloque !== undefined || lisa.bloques.length < BLOCAGES_DE_LISA)
+  const muets = sansVote(partie).flatMap((m) => partie.joueurs.filter((j) => j.id === m.joueur && j.vivant).map((j) => j.nom))
+  return (
+    <section className="fiche">
+      <h2>Lisa : qui ne vote pas ?</h2>
+      {!peut ? (
+        <p>{vivante ? "Lisa n’a plus de blocage." : "Lisa est morte."}</p>
+      ) : (
+        <>
+          <div className="noms">
+            {partie.joueurs
+              .filter((j) => j.vivant)
+              .map((j) => (
+                <button key={j.id} className="btn second" aria-pressed={bloque?.joueur === j.id} onClick={() => agir({ type: "lisa-bloquer", joueur: j.id })}>
+                  {j.nom}
+                </button>
+              ))}
+          </div>
+          <button className="btn second" onClick={() => agir({ type: "lisa-bloquer", joueur: null })}>
+            Personne
+          </button>
+        </>
+      )}
+      <p className="dire">
+        L’écran dira : {muets.length === 0 ? "tout le monde vote." : `${muets.join(" et ")} ${muets.length > 1 ? "ne votent pas" : "ne vote pas"}.`}
+      </p>
     </section>
   )
 }
@@ -632,6 +677,21 @@ export function OngletSoiree({ partie, decalage, agir }: Props) {
     agir(action.type === "suivant" || action.type === "precedent" || action.type === "carton-avancer" || action.type === "annonce-fermer" ? { ...action, de: position(partie) } : action)
 
   const attend = attendUnDepart(partie)
+  const enQuete = partie.phase === "quete" && !partie.annonce && !partie.carton && !partie.fin && !partie.village && partie.explication == null
+  const gagnee = partie.resultats?.[partie.tour]
+  const aAnnoncer = enQuete && gagnee === undefined && partie.v + 1 >= plansDe(partie).length
+  const aRecompenser = enQuete && gagnee === true && !partie.recompenses?.includes(partie.tour) && !sansRoles(partie) && rolesAGagner(partie).length > 0
+  /** Ce qui attend en haut de la page passe avant l'étape suivante. */
+  const aFaire = attend
+    ? partie.phase === "reveil"
+      ? "Choisir la victime ↑"
+      : "Choisir l’éliminé ↑"
+    : aAnnoncer
+      ? "Annoncer le résultat ↑"
+      : aRecompenser
+        ? "Donner le rôle gagné ↑"
+        : null
+  const passer = () => void (suite && avancer(suite.action))
   const [occupe, setOccupe] = useState(false)
   async function suivre(action: Action) {
     setOccupe(true)
@@ -678,7 +738,10 @@ export function OngletSoiree({ partie, decalage, agir }: Props) {
       </section>
 
       <div className="pile">
-        {attend && <QuiPart partie={partie} choisir={annoncerMort} personne={() => suite && void avancer(suite.action)} />}
+        {attend && <QuiPart partie={partie} choisir={annoncerMort} personne={passer} />}
+        {aAnnoncer && <ResultatDeQuete agir={agir} passer={passer} />}
+        {aRecompenser && <RecompenseDeQuete partie={partie} agir={agir} passer={passer} />}
+        {partie.phase === "assemblee" && partie.lisa && partie.v <= 1 && <Veto partie={partie} agir={agir} />}
         {slideEnCours(partie) !== null && <Explications partie={partie} agir={agir} />}
         <Consequences partie={partie} agir={agir} />
         {partie.phase === "nuit" ? (
@@ -694,8 +757,8 @@ export function OngletSoiree({ partie, decalage, agir }: Props) {
         {partie.phase === "election" && <Election partie={partie} agir={agir} />}
         {partie.phase === "morts" && <QueteDesMorts partie={partie} decalage={decalage} agir={agir} />}
         {partie.phase === "quete" && <PanneauQuete partie={partie} decalage={decalage} agir={agir} />}
-        {partie.phase === "quete" && <RecompenseDeQuete partie={partie} agir={agir} />}
-        {(partie.phase === "assemblee" || partie.phase === "vote") && <AvantLeVote partie={partie} agir={agir} />}
+        {partie.phase === "quete" && gagnee === true && !aRecompenser && <RecompenseDeQuete partie={partie} agir={agir} />}
+        {(partie.phase === "assemblee" || partie.phase === "vote") && <AvantLeVote partie={partie} />}
         {slideEnCours(partie) === null && <Explications partie={partie} agir={agir} />}
         <section>
           <h2>
@@ -748,9 +811,9 @@ export function OngletSoiree({ partie, decalage, agir }: Props) {
           >
             ←
           </button>
-          {attend ? (
+          {aFaire ? (
             <button className="btn suite" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>
-              {partie.phase === "reveil" ? "Choisir la victime ↑" : "Choisir l’éliminé ↑"}
+              {aFaire}
             </button>
           ) : (
             suite && (

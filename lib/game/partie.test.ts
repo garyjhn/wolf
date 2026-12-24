@@ -135,6 +135,33 @@ describe("écran projeté", () => {
   })
 })
 
+it("annonce la quête gagnée ou perdue, puis passe à la suite", () => {
+  let p = jouer(a13(), [{ type: "distribuer" }, etape("quete", 2)])
+  p = jouer(p, [{ type: "quete-resultat", gagnee: true }])
+  expect(vueEcran(p).plan).toEqual({ type: "resultat", gagnee: true })
+  p = jouer(p, [{ type: "suivant" }])
+  expect(p.phase).toBe("assemblee")
+})
+
+it("enchaîne assemblée, qui ne vote pas, débat, puis vote, sans montrer qui est Lisa", () => {
+  let p = jouer(a13(), [{ type: "lisa", joueur: "j2" }, etape("assemblee", 2), { type: "lisa-bloquer", joueur: "j5" }])
+  expect(vueEcran(p).plan).toMatchObject({ type: "scene", bas: "L'assemblée" })
+  p = jouer(p, [{ type: "suivant" }])
+  expect(vueEcran(p).plan).toEqual({ type: "veto", noms: ["Joueur 5"], rangs: [4], motif: "Lisa a parlé" })
+  expect(JSON.stringify(vueEcran(p).plan)).not.toContain("Joueur 2")
+  p = jouer(p, [{ type: "suivant" }])
+  expect(vueEcran(p).plan).toMatchObject({ type: "regle", titre: "Le débat" })
+  expect(jouer(p, [{ type: "suivant" }]).phase).toBe("vote")
+})
+
+it("ne redemande pas de voter une fois le mort annoncé, amoureux compris", () => {
+  let p = jouer(a13(), [{ type: "amoureux", paire: ["j4", "j5"] }, etape("vote", 2)])
+  expect(vueEcran(p).plan).toMatchObject({ titre: "Votez sur papier" })
+  p = jouer(p, [{ type: "annoncer", joueur: "j4" }, { type: "annonce-fermer" }, { type: "annonce-fermer" }])
+  expect(vueEcran(p).annonce).toBeNull()
+  expect(vueEcran(p).plan).toMatchObject({ titre: "Le village a voté" })
+})
+
 it("met le chrono en pause et ajoute du temps sans en perdre", () => {
   let p = jouer(a13(), [etape("quete", 1), { type: "timer-lancer", secondes: 60 }], 1000)
   expect(vueEcran(p).plan).toMatchObject({ type: "scene", haut: "Quête du jour" })
