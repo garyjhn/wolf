@@ -6,6 +6,7 @@ import "@fontsource/jost/600.css";
 import "../design/tokens.css";
 import "./globals.css";
 import type { Metadata, Viewport } from "next";
+import { Veille } from "@/components/Veille";
 
 export const metadata: Metadata = {
   title: "Loup-Garou",
@@ -18,7 +19,10 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, them
 export default function Racine({ children }: { children: React.ReactNode }) {
   return (
     <html lang="fr">
-      <body>{children}</body>
+      <body>
+        <Veille />
+        {children}
+      </body>
     </html>
   );
 }
