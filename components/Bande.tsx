@@ -30,7 +30,7 @@ interface Props {
 /** L'image projetée, commune à la présentation au clavier (/clavier) et à l'écran relié à la régie (/ecran). */
 export function Bande({ plan, annonce, reveler, joueurs, toucher, grille, grilleCachee, timer }: Props) {
   const couple = annonce?.couple;
-  const lumiere: Lumiere = couple ? "rouge" : plan.type === "regle" ? plan.lumiere : plan.type === "djamal" ? "olive" : "bleu";
+  const lumiere: Lumiere = couple ? "rouge" : plan.type === "regle" ? plan.lumiere : plan.type === "djamal" || plan.type === "schema" ? "olive" : "bleu";
   return (
     <div className="bande" data-plan={couple ? "couple" : annonce ? "victime" : plan.type} data-scene={!annonce && plan.type === "scene" ? plan.scene : undefined} data-lumiere={lumiere}>
       {annonce ? (
@@ -80,15 +80,23 @@ export function Bande({ plan, annonce, reveler, joueurs, toucher, grille, grille
       ) : plan.type === "scene" ? (
         <>
           <Decor key={plan.scene} scene={plan.scene} />
-          <h1 className="credit" key={plan.bas} style={{ "--y": plan.y, "--x": plan.x } as CSSProperties}>
-            <small>{plan.haut}</small>
-            {plan.bas}
-          </h1>
+          {timer && plan.scene.startsWith("quete") ? (
+            // Le chrono prend la place du titre : les images laissent déjà cet endroit libre.
+            <div className="credit minuteur" key="chrono" style={{ "--y": plan.y, "--x": plan.x } as CSSProperties}>
+              <small>{plan.bas}</small>
+              <Chrono timer={timer} />
+            </div>
+          ) : (
+            <h1 className="credit" key={plan.bas} style={{ "--y": plan.y, "--x": plan.x } as CSSProperties}>
+              <small>{plan.haut}</small>
+              {plan.bas}
+            </h1>
+          )}
         </>
       ) : plan.type === "regle" ? (
         <>
-          {plan.chrono ? <Decor key={plan.fond ?? "chrono"} scene={plan.fond ?? "chrono"} /> : <div className="lumiere" />}
-          <section className={plan.schema ? "regle schema" : "regle"} key={plan.titre}>
+          <div className="lumiere" />
+          <section className="regle" key={plan.titre}>
             <div>
               <h2>{plan.titre}</h2>
               <ol>
@@ -96,9 +104,20 @@ export function Bande({ plan, annonce, reveler, joueurs, toucher, grille, grille
                   <li key={ligne}>{ligne}</li>
                 ))}
               </ol>
-              {plan.gain && <p className="gain">{plan.gain}</p>}
             </div>
-            {plan.chrono && <Chrono timer={timer} />}
+          </section>
+        </>
+      ) : plan.type === "schema" ? (
+        <>
+          <Decor key={plan.scene} scene={plan.scene} />
+          <section className="schema">
+            <h2>{plan.titre}</h2>
+            <div className="temps" aria-hidden="true">
+              {Array.from({ length: plan.temps }, (_, n) => (
+                <span key={n}>{n + 1}</span>
+              ))}
+            </div>
+            <Chrono timer={timer} />
           </section>
         </>
       ) : plan.type === "grille" ? (

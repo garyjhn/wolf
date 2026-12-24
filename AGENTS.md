@@ -50,7 +50,7 @@ npm run build
 1. **Le repo est public** : ni nom ni photo des participants, ni solution d'énigme, ni clé.
 2. **Ne pas renommer, déplacer ni supprimer les fichiers de `design/scenes/`** : la page de préparation
    de la soirée les affiche directement depuis `main`.
-3. **Peu de texte à l'écran** : trois lignes par règle, aucune durée proposée comme obligatoire.
+3. **Peu de texte à l'écran** : aucune phrase pendant une quête, trois lignes pour les règles de la soirée, aucune durée proposée comme obligatoire.
 4. **Le présentateur a le dernier mot** : il élimine, fait revenir et saute une étape à la main.
    Aucun pouvoir de rôle n'est codé : `/mj` garde des repères, et applique ce qu'une mort entraîne.
    Aucun rôle ne part vers `/ecran`.

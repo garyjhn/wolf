@@ -50,12 +50,15 @@ describe("déroulé", () => {
     expect(renommer([{ ...tailles, nom: "À moi" }])[0]!.nom).toBe("À moi")
   })
 
-  it("montre les images de la quête du jour, ou les images communes pour une quête ajoutée", () => {
-    const images = (p: Partie) => [1, 2].map((v) => vueEcran({ ...p, v }).plan).map((plan) => (plan.type === "scene" ? plan.scene : plan.type === "regle" ? plan.fond : null))
+  it("montre l'image de la quête du jour, ou l'image commune pour une quête ajoutée", () => {
+    const image = (p: Partie) => {
+      const { plan } = vueEcran({ ...p, v: 1 })
+      return plan.type === "scene" ? plan.scene : null
+    }
     const p = jouer(a13(), [etape("quete", 1), { type: "quete-choisir", id: "tailles" }])
-    expect(images(p)).toEqual(["quete-tailles", "regle-tailles"])
+    expect(image(p)).toBe("quete-tailles")
     const ajoutee = jouer(p, [{ type: "quete-enregistrer", quete: { id: "neuve", nom: "Neuve", regles: ["Jouez."] } }, { type: "quete-choisir", id: "neuve" }])
-    expect(images(ajoutee)).toEqual(["quete", undefined])
+    expect(image(ajoutee)).toBe("quete")
   })
 
   it("propose une quête différente chaque jour", () => {
@@ -68,7 +71,7 @@ it("garde pour /mj l'aide-mémoire de la quête, même après une modification",
   const p = jouer(a13(), [etape("quete", 1), { type: "suivant" }, { type: "suivant" }])
   const quete = p.quetes[0]!
   expect(quete.note).toBeTruthy()
-  expect(JSON.stringify(vueEcran(p))).toContain(quete.gain)
+  expect(JSON.stringify(vueEcran(p))).not.toContain(quete.regles[0])
   expect(JSON.stringify(vueEcran(p))).not.toContain(quete.note)
   const { note: _, ...saisie } = quete
   expect(jouer(p, [{ type: "quete-enregistrer", quete: saisie }]).quetes[0]?.note).toBe(quete.note)
@@ -124,7 +127,7 @@ describe("écran projeté", () => {
 
 it("met le chrono en pause et ajoute du temps sans en perdre", () => {
   let p = jouer(a13(), [etape("quete", 1), { type: "timer-lancer", secondes: 60 }], 1000)
-  expect(vueEcran(p).plan).toMatchObject({ type: "regle", chrono: true })
+  expect(vueEcran(p).plan).toMatchObject({ type: "scene", haut: "Quête du jour" })
   expect(resteDuTimer(p.timer!, 21_000)).toBe(40_000)
   p = jouer(p, [{ type: "timer-pause" }], 21_000)
   expect(resteDuTimer(p.timer!, 99_000)).toBe(40_000)

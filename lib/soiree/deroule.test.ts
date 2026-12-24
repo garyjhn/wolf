@@ -17,11 +17,16 @@ describe("déroulé", () => {
     expect(Math.max(...ETAPES.map((e) => e.tour))).toBe(6);
   });
 
-  it("ouvre chaque jour par un carton, l'annonce de la quête puis sa règle avec le chrono", () => {
-    const [carton, annonce, regle] = plans({ phase: "quete", tour: 2 }, "tableaux");
+  it("ouvre chaque jour par un carton puis l'annonce de la quête, sans règle à lire", () => {
+    const [carton, annonce, ...reste] = plans({ phase: "quete", tour: 2 }, "tableaux");
     expect(carton).toMatchObject({ type: "carton", texte: "Jour 2" });
     expect(annonce).toMatchObject({ type: "scene", scene: "quete-tableaux", bas: "Les tableaux" });
-    expect(regle).toMatchObject({ type: "regle", chrono: true, fond: "regle-tableaux" });
+    expect(reste).toEqual([]);
+    for (const q of QUETES) {
+      const suite = plans({ phase: "quete", tour: 1 }, q.id);
+      expect(suite.map((p) => p.type)).not.toContain("regle");
+      for (const regle of q.regles) expect(JSON.stringify(suite)).not.toContain(regle);
+    }
   });
 
   it("tient en trois lignes par règle, et propose les 8 quêtes choisies", () => {

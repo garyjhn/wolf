@@ -194,11 +194,6 @@ def mot_mystere():
     s += feuille(664, 392, 92, 70, -9, 1) + feuille(1214, 380, 92, 70, 8, 1)
     s += forme(unary_union([membre((600, 640, 40), (650, 500, 26), (664, 440, 18)), membre((640, 436, 9), (644, 404, 6)), membre((1290, 640, 40), (1232, 500, 26), (1214, 430, 18)), membre((1234, 424, 9), (1232, 392, 6))]))
     scene('quete-mot-mystere', 'olive', s, (900, 230), (760, 430))
-    s = terre(520, 38, (150, 560, 1010), 30)
-    for i in range(8):
-        x = 90 + i*160; k = .38 + (i % 3)*.01
-        s += f'<g class="lent" style="animation-delay:-{i*.8:.1f}s">{forme(bonhomme(x, 518, k, ((-36, -100), (-24, -142)), ((36, -100), (24, -142))), amp=.6)}{feuille(x, 518 - 268*k, 46, 30, (-6, 4, 7, -3)[i % 4], 1)}</g>'
-    scene('regle-mot-mystere', 'olive', s, (650, 210), (700, 370))
 
 # ---------- Les paniers ----------
 BALLON = '''<style>.tir{animation:tir 3.2s infinite steps(1)}
@@ -219,5 +214,35 @@ def paniers():
         s += anime(bonhomme(x, 518, .48, ((26, -118), (48, -162)), ((44, -104), (72, -146)), 10), d=i*.8) + f'<g class="lent" style="animation-delay:-{i*.8:.1f}s">{ballon(x + 34, 380 + 5*(i % 2), 10)}</g>'
     scene('regle-paniers', 'olive', s, (700, 240), (820, 420))
 
+# ---------- Le schéma du mot mystère : il se lit sans une phrase ----------
+SOL = 440
+
+def schema(nom, *dessins):
+    """Chaque dessin reçoit son bord gauche et sa largeur."""
+    l = L/len(dessins)
+    s = ''.join(f'<g transform="translate({i*l:.0f} 0)">{d(l)}</g>' for i, d in enumerate(dessins))
+    scene(f'regle-{nom}', 'olive', s + forme(sol(SOL - 6, random.Random(len(nom)), 4)), (650, 270), (820, 330))
+
+def debout(x, k, bras=REPOS, **o):
+    return bonhomme(x, SOL, k, *bras, **o)
+
+def croix(x, y, k, e=6, fill=ENCRE):
+    return forme(pose(unary_union([LineString([(-17, -17), (17, 17)]).buffer(e), LineString([(17, -17), (-17, 17)]).buffer(e)]), x, y, k), fill, .5)
+
+def carte(x, y, l, h, rot, dedans='', d=0.0):
+    return f'<g class="lent" style="animation-delay:-{d:.1f}s">{feuille(x, y, l, h, rot)}{dedans}</g>'
+
+def schema_mot():
+    def devin(l):
+        return ombre(0, 216, 290, 1.0, d=1, rot=0) + question(216, 232, 88, 68, -5, .6)
+    def indices(l):
+        return ''.join(anime(debout(66 + i*100, .62, LEVES), d=i*.8) + carte(66 + i*100, 222 + 8*(i % 2), 76, 54, (-6, 4, -3, 7)[i], forme(pose(box(-24, -3, 24, 3), 66 + i*100, 222 + 8*(i % 2), 1, (-6, 4, -3, 7)[i]), amp=.6), d=i*.8) for i in range(4))
+    def elimine(l):
+        trait = lambda x, y, rot, w: forme(pose(box(-w, -4, w, 4), x, y, 1, rot), amp=.6)
+        s = carte(100, 210, 116, 84, -5, trait(100, 210, -5, 36)) + carte(238, 210, 116, 84, 4, trait(238, 210, 4, 36), d=1)
+        s += croix(100, 210, 2.3, 4.4, '#5a1a14') + croix(238, 210, 2.3, 4.4, '#5a1a14')
+        return s + carte(330, 338, 116, 84, -3, forme(pose(unary_union([LineString([(-20, 2), (-6, 16), (22, -16)]).buffer(6)]), 330, 338, 1, -3), amp=.5), d=2)
+    schema('mot-mystere', devin, indices, elimine)
+
 if __name__ == '__main__':
-    for f in (djamal, tailles, mime, quiz_video, enigme, tableaux, mot_mystere, paniers): f()
+    for f in (djamal, tailles, mime, quiz_video, enigme, tableaux, mot_mystere, paniers, schema_mot): f()

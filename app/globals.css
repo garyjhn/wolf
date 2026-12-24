@@ -63,24 +63,21 @@ button:disabled { cursor: default; opacity: 0.45; }
 .carton { position: absolute; inset: 0; display: grid; place-content: center; font: 400 3cqw/1 var(--gravure); letter-spacing: 0.1em; text-transform: uppercase; }
 .carton svg { width: 7.6em; margin: 0.35em auto 0; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
 
-/* La règle à gauche, le chrono à droite, au-dessus des coureurs. */
+/* Une règle de la soirée : un titre et trois lignes au plus. */
 .regle { position: absolute; z-index: 3; inset: 4% 6% 16%; display: flex; align-items: center; justify-content: center; gap: 4cqw; }
 .regle > div:first-child { min-width: 0; max-width: 60cqw; }
 .regle h2 { font-size: 6.4cqw; }
 .regle ol { margin-top: 1.6cqw; font: 500 2.3cqw/1.25 var(--texte); }
 .regle li + li { margin-top: 0.6cqw; }
-.regle .gain { margin-top: 2cqw; font: 400 1.7cqw/1.3 var(--gravure); letter-spacing: 0.06em; text-wrap: balance; }
-.regle:has(.chrono) > div:first-child { flex: 1; }
-.regle > .chrono { flex: none; font-size: 17cqw; }
-/* Un schéma en deux temps : le titre en haut, une légende sous chaque dessin. */
-.regle.schema { inset: 0; display: block; }
-.regle.schema > div:first-child { max-width: none; text-align: center; }
-.regle.schema h2 { position: absolute; inset: 1.6cqw 0 auto; font-size: 5cqw; }
-.regle.schema .gain { display: none; }
-.regle.schema ol { position: absolute; inset: auto 0 1cqw; height: 7.4cqw; margin: 0; display: grid; grid-template-columns: 1fr 1fr; align-items: center; counter-reset: temps; font: 500 2.15cqw/1.2 var(--texte); }
-.regle.schema li { counter-increment: temps; margin: 0; display: flex; align-items: center; gap: 1.2cqw; padding: 0 2.4cqw; text-align: left; text-wrap: balance; }
-.regle.schema li::before { content: counter(temps); flex: none; font: 400 6cqw/0.9 var(--titre); }
-.regle.schema > .chrono { position: absolute; top: 1.4cqw; right: 3cqw; font-size: 7.4cqw; }
+/* Une quête en dessins numérotés, sans une phrase. */
+.schema { position: absolute; inset: 0; z-index: 3; text-align: center; }
+.schema h2 { position: absolute; inset: 1.6cqw 0 auto; font-size: 5cqw; }
+.schema .temps { position: absolute; inset: auto 0 0.9cqw; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; font: 400 7.4cqw/1 var(--titre); }
+.schema .chrono { position: absolute; top: 1.4cqw; right: 3cqw; font-size: 7.4cqw; }
+/* Le chrono sur l'image d'annonce, sous le nom de la quête. */
+.credit.minuteur { display: grid; justify-items: center; font-family: var(--titre); text-align: center; text-transform: uppercase; animation: none; }
+.credit.minuteur .chrono { font-size: 11.5cqw; }
+.credit.minuteur .chrono.fini { font-size: 8cqw; }
 
 /* La grille des objets. */
 .quete-jeu { position: absolute; z-index: 3; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2cqw; }
@@ -112,9 +109,8 @@ button:disabled { cursor: default; opacity: 0.45; }
 .djamal .case .marque { fill: none !important; stroke: var(--encre); stroke-width: 7; }
 .djamal-textes { position: absolute; inset: 0; z-index: 3; }
 .djamal-textes h2 { position: absolute; inset: 1.4cqw 0 auto; text-align: center; font-size: 5.6cqw; }
-.djamal-textes p { position: absolute; bottom: 0.9cqw; width: 50%; text-align: center; font: 500 2.4cqw/1 var(--texte); }
+.djamal-textes p { position: absolute; bottom: 0.6cqw; width: 50%; text-align: center; font: 400 8cqw/1 var(--titre); }
 .djamal-textes p:last-child { right: 0; }
-.djamal-textes b { font: 400 6.4cqw/1 var(--titre); vertical-align: -0.09em; margin-right: 0.1em; }
 .djamal-textes + .chrono { position: absolute; z-index: 3; top: 1.4cqw; right: 3cqw; font-size: 7.4cqw; }
 
 /* Les ombres des joueurs : toutes ont les mêmes yeux (DESIGN.md, « The Same Eyes Rule »). */

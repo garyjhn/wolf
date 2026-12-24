@@ -39,7 +39,7 @@ export const NOM_PHASE: Record<Phase, string> = {
 };
 
 /** Les images de design/scenes/. */
-export type Scene = "ouverture" | "libre" | "quete" | "chrono" | "assemblee" | "nuit" | "conseil" | "victime" | `${"quete" | "regle"}-${QueteDessinee}`;
+export type Scene = "ouverture" | "libre" | "quete" | "chrono" | "assemblee" | "nuit" | "conseil" | "victime" | `quete-${QueteDessinee}` | "regle-amours" | "regle-mot-mystere";
 
 /** Les quêtes qui ont leurs propres images (design/scenes/quetes.py), et la place du titre sur l'annonce. */
 export const QUETES_DESSINEES = {
@@ -61,7 +61,9 @@ export type Plan =
   | { type: "carton"; texte: string }
   /** Une scène et deux lignes par-dessus ; `x` et `y` évitent les visages (table PH de design/planche.html). */
   | { type: "scene"; scene: Scene; haut: string; bas: string; y: string; x?: string }
-  | { type: "regle"; lumiere: Lumiere; titre: string; lignes: string[]; gain?: string; chrono?: boolean; fond?: Scene; schema?: boolean }
+  | { type: "regle"; lumiere: Lumiere; titre: string; lignes: string[] }
+  /** La règle d'une quête en dessins numérotés, sans une phrase. */
+  | { type: "schema"; scene: Scene; titre: string; temps: number }
   | { type: "grille"; titre: string }
   /** Les Djamal, question par question. Seulement avec /mj, qui tient le compte. */
   | { type: "djamal"; suivi: Djamal }
@@ -76,6 +78,10 @@ const regle = (lumiere: Lumiere, titre: string, lignes: string[]): Plan => ({ ty
 /** Les joueurs un par un, dans l'ordre où ils sont enregistrés. Un prénom vide est sauté. */
 export const portraits = (noms: string[]): Plan[] => noms.map((nom, rang): Plan => ({ type: "portrait", nom, rang })).filter((_, n) => noms[n]);
 
+/**
+ * Un support, rien à lire : l'annonce porte le chrono, et un schéma suit si l'image ne suffit pas.
+ * Les règles écrites restent dans /mj, ce sont les maîtres du jeu qui expliquent.
+ */
 export function plansDeQuete(tour: number, q: Omit<Quete, "id"> & { id?: string }): Plan[] {
   const id = dessinee(q.id) ? q.id : null;
   const suite: Plan[] = [
@@ -83,12 +89,11 @@ export function plansDeQuete(tour: number, q: Omit<Quete, "id"> & { id?: string 
     id
       ? scene(`quete-${id}`, "Quête du jour", q.nom, QUETES_DESSINEES[id].y, QUETES_DESSINEES[id].x)
       : scene("quete", "Quête du jour", q.nom, "24%", "-22%"),
-    { type: "regle", lumiere: "olive", titre: q.nom, lignes: q.regles, gain: q.gain, chrono: true, ...(id && { fond: `regle-${id}` as const }) },
   ];
-  const regle = suite[2];
-  // Le schéma a une légende sous chacun de ses deux dessins. Réécrite autrement, la règle reprend la mise en page commune.
-  if (id === "amours" && regle.type === "regle") Object.assign(regle, q.regles.length === 2 ? { schema: true } : { fond: "chrono" });
-  return q.objets ? [...suite, { type: "grille", titre: q.nom }] : suite;
+  if (id === "amours") suite.push({ type: "schema", scene: "regle-amours", titre: q.nom, temps: 2 });
+  if (id === "mot-mystere") suite.push({ type: "schema", scene: "regle-mot-mystere", titre: q.nom, temps: 3 });
+  if (q.objets) suite.push({ type: "grille", titre: q.nom });
+  return suite;
 }
 
 export const FIN = {

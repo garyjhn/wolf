@@ -149,6 +149,11 @@ function PanneauQuete({ partie, decalage, agir }: Props) {
       </div>
       {quete && (
         <>
+          {quete.regles.length > 0 && (
+            <p>
+              <b>À expliquer :</b> {quete.regles.join(" ")} {quete.gain && `À gagner : ${quete.gain}`}
+            </p>
+          )}
           {quete.note && <p>{quete.note}</p>}
           {quete.id === DJAMAL && <SuiviDjamal partie={partie} agir={agir} />}
           {quete.objets && (

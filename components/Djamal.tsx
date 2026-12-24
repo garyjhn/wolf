@@ -52,12 +52,8 @@ export function Djamal({ suivi }: { suivi: Suivi }) {
       </svg>
       <section className="djamal-textes">
         <h2 key={issue ?? question}>{issue ? `Quête ${issue === "gagnee" ? "gagnée" : "perdue"}` : `Question ${question} sur ${suivi.questions}`}</h2>
-        <p>
-          <b>{isoles}</b> derrière le mur
-        </p>
-        <p>
-          <b>{restants}</b> encore au village
-        </p>
+        <p aria-label={`${isoles} derrière le mur`}>{isoles}</p>
+        <p aria-label={`${restants} encore au village`}>{restants}</p>
       </section>
     </>
   );

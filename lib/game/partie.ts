@@ -174,10 +174,7 @@ export function plansDe(p: Partie): Plan[] {
   if (p.phase === "quete") {
     const quete = queteDuTour(p)
     if (quete?.id !== DJAMAL) return plansDeQuete(p.tour, quete ?? { nom: "Quête", regles: [] })
-    const suivi = djamalDuTour(p)
-    // La règle suit le chiffre réglé dans /mj.
-    const regles = quete.regles.map((l) => l.replace("3 villageois passent", suivi.passent === 1 ? "1 villageois passe" : `${suivi.passent} villageois passent`))
-    return [...plansDeQuete(p.tour, { ...quete, regles }), { type: "djamal", suivi }]
+    return [...plansDeQuete(p.tour, quete), { type: "djamal", suivi: djamalDuTour(p) }]
   }
   if (p.phase === "presentation") return [...plans(p, null), ...portraits(p.joueurs.map((j) => j.nom))]
   if (p.phase === "nuit") {
@@ -474,8 +471,8 @@ function changer(p: Partie, a: Action, { maintenant, hasard }: Contexte): Partie
       const resteMs = entier(a.secondes, 0, 3600) * 1000
       if (resteMs === 0) throw new ActionImpossible("Choisis une durée.")
       if (p.phase !== "quete") throw new ActionImpossible("Le chrono ne sert que pendant une quête.")
-      // Le chrono n'existe que sur la règle et sur la grille : on y va si on n'y est pas encore.
-      return { ...fermerTout(p), v: Math.max(p.v, 2), timer: { finA: maintenant + resteMs, resteMs } }
+      // Le carton « Jour 1 » n'a pas de chrono : on passe à l'image de la quête.
+      return { ...fermerTout(p), v: Math.max(p.v, 1), timer: { finA: maintenant + resteMs, resteMs } }
     }
     case "timer-reprendre":
       return p.timer?.finA === null ? { ...p, timer: { ...p.timer, finA: maintenant + p.timer.resteMs } } : p

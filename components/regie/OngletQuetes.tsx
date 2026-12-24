@@ -57,7 +57,7 @@ export function OngletQuetes({ partie, agir }: { partie: Partie; agir: Agir }) {
     <div className="etroit">
       <section>
         <h2>Nouvelle quête</h2>
-        <p>Les lignes de la règle s’affichent en grand : quelques mots chacune.</p>
+        <p>La règle ne s’affiche qu’ici et dans l’onglet Soirée : à l’écran, il n’y a que le nom, l’image et le chrono.</p>
         <FormulaireQuete quete={null} agir={agir} />
       </section>
       <section>
