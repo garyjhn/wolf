@@ -289,7 +289,7 @@ Tout avance par saccades, comme un pantin filmé image par image. En CSS : `step
 |---|---|---|
 | Arrivée d'une scène | Coupe franche, puis la caméra recule de 7 % | 6 s, `steps(48)` |
 | Ouverture | Les yeux seuls dans le noir, puis la lumière s'ouvre en cercle | 1,3 s d'attente, 1,5 s, `steps(15)` |
-| Crédit | Le texte apparaît en fines lames horizontales | 0,55 s, `steps(6)`, 0,25 s après la coupe |
+| Crédit | Le texte apparaît en fines lames horizontales. Garder une marge haute de 0,25em, sinon le masque rogne les accents | 0,55 s, `steps(6)`, 0,25 s après la coupe |
 | Clignement | Trois images | toutes les 6 s, décalé pour chaque ombre |
 | Danseurs, clé, coureurs | Quatre poses tenues | 3,2 s, `steps(1)` |
 | Grain | Quatre positions | 0,5 s, `steps(1)` |

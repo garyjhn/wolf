@@ -26,7 +26,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webki
 @keyframes recule{from{transform:scale(1.07)}to{transform:none}}
 .bande:after,.tel:after,.fiche:after{content:"";position:absolute;inset:0;background:url(scenes/grain.png) 0 0/512px;pointer-events:none;animation:grain .5s steps(1) infinite}
 @keyframes grain{0%{background-position:0 0}25%{background-position:190px 74px}50%{background-position:-88px 210px}75%{background-position:311px -130px}}
-.credit{position:absolute;left:0;right:0;top:var(--y,50%);transform:translate(var(--x,0),-50%);text-align:center;font:400 7.6cqw/.88 var(--titre);text-transform:uppercase;color:var(--papier);animation:lames .55s steps(6) .25s both}
+.credit{padding-top:.25em;position:absolute;left:0;right:0;top:var(--y,50%);transform:translate(var(--x,0),-50%);text-align:center;font:400 7.6cqw/.88 var(--titre);text-transform:uppercase;color:var(--papier);animation:lames .55s steps(6) .25s both}
 .credit small{display:block;font-size:.42em;line-height:1.1}
 @keyframes lames{from{-webkit-mask:repeating-linear-gradient(#000 0 0,#0000 0 .16em);mask:repeating-linear-gradient(#000 0 0,#0000 0 .16em)}20%{-webkit-mask:repeating-linear-gradient(#000 0 .03em,#0000 .03em .16em);mask:repeating-linear-gradient(#000 0 .03em,#0000 .03em .16em)}60%{-webkit-mask:repeating-linear-gradient(#000 0 .1em,#0000 .1em .16em);mask:repeating-linear-gradient(#000 0 .1em,#0000 .1em .16em)}to{-webkit-mask:repeating-linear-gradient(#000 0 .16em,#0000 .16em .16em);mask:repeating-linear-gradient(#000 0 .16em,#0000 .16em .16em)}}
 [data-phase=victime] .credit{color:var(--encre);font-size:9.4cqw}
