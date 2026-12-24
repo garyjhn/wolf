@@ -8,11 +8,13 @@ import { QUETES_MAISON } from "./maison/quetes";
 export interface Quete {
   id: string;
   nom: string;
-  /** Lignes affichées sur la présentation : trois au plus. */
+  /** Ce que les maîtres du jeu expliquent, affiché dans /mj : trois lignes au plus. */
   regles: string[];
   gain?: string;
   /** Aide-mémoire affiché dans /mj, jamais sur l'écran projeté. */
   note?: string;
+  /** Ce que les maîtres du jeu écrivent dans /mj : questions, réponses... Gardé dans la base, jamais dans le code, qui est public. */
+  privee?: string;
   /**
    * Objets à mémoriser, affichés puis cachés. Leur place est tirée au sort à chaque partie :
    * le repo est public, lire le code ne doit pas donner la réponse.

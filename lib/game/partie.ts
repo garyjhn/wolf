@@ -104,6 +104,7 @@ export type Action =
   | { type: "role-enregistrer"; role: Role }
   | { type: "role-supprimer"; id: string }
   | { type: "quete-enregistrer"; quete: Quete }
+  | { type: "quete-noter"; id: string; texte: string }
   | { type: "quete-supprimer"; id: string }
   | { type: "quete-choisir"; id: string }
   | { type: "grille"; cachee: boolean }
@@ -449,8 +450,13 @@ function changer(p: Partie, a: Action, { maintenant, hasard }: Contexte): Partie
       if (!id || !nom) throw new ActionImpossible("Donne un nom à la quête.")
       const regles = Array.isArray(a.quete.regles) ? a.quete.regles.map((l) => texte(l, 160)).filter(Boolean).slice(0, 3) : []
       const gain = texte(a.quete.gain, 120)
-      const { objets, note } = p.quetes.find((q) => q.id === id) ?? {}
-      return { ...p, quetes: poser(p.quetes, { id, nom, regles, ...(gain && { gain }), ...(objets && { objets }), ...(note && { note }) }) }
+      const { objets, note, privee } = p.quetes.find((q) => q.id === id) ?? {}
+      return { ...p, quetes: poser(p.quetes, { id, nom, regles, ...(gain && { gain }), ...(objets && { objets }), ...(note && { note }), ...(privee && { privee }) }) }
+    }
+    case "quete-noter": {
+      if (!p.quetes.some((q) => q.id === a.id)) throw new ActionImpossible("Cette quête n'existe plus.")
+      const privee = texte(a.texte, 3000)
+      return { ...p, quetes: p.quetes.map((q) => (q.id === a.id ? { ...q, privee: privee || undefined } : q)) }
     }
     case "quete-supprimer":
       return { ...p, quetes: p.quetes.filter((q) => q.id !== a.id) }

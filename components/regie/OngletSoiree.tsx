@@ -5,6 +5,7 @@ import { maireMort, vainqueur } from "@/lib/game/consequences"
 import { bilan, DJAMAL, djamalDuTour } from "@/lib/game/djamal"
 import { appelsDeNuit } from "@/lib/game/nuit"
 import { appelEnCours, plansDe, queteDuTour, rangEtape, rolesAGagner, sansRoles, type Action, type Partie } from "@/lib/game/partie"
+import type { Quete } from "@/lib/game/quetes"
 import { BLOCAGES_DE_LISA, estImmortel, etatDuel, sansVote, TOURS_DE_DUEL } from "@/lib/game/statuts"
 import { CONDUITE } from "@/lib/soiree/conduite"
 import { ETAPES, NOM_PHASE } from "@/lib/soiree/deroule"
@@ -128,6 +129,42 @@ function SuiviDjamal({ partie, agir }: Omit<Props, "decalage">) {
   )
 }
 
+/** Les notes des maîtres du jeu, une par ligne. Elles restent dans /mj. */
+function NotesPrivees({ quete, actuelle, agir }: { quete: Quete; actuelle: number; agir: Agir }) {
+  const lignes = (quete.privee ?? "").split("\n").filter(Boolean)
+  return (
+    <>
+      {lignes.length > 0 && (
+        <>
+          <p>
+            <b>Juste pour vous</b>, jamais à l’écran :
+          </p>
+          <ol className="rappel notes">
+            {lignes.map((ligne, i) => (
+              <li key={i} aria-current={i === actuelle || undefined}>
+                {ligne}
+              </li>
+            ))}
+          </ol>
+        </>
+      )}
+      <details key={quete.id}>
+        <summary>{lignes.length ? "Modifier vos notes" : "Ajouter vos notes ou vos questions"}</summary>
+        <form
+          key={quete.privee}
+          onSubmit={(e) => {
+            e.preventDefault()
+            void agir({ type: "quete-noter", id: quete.id, texte: String(new FormData(e.currentTarget).get("notes")) })
+          }}
+        >
+          <textarea name="notes" aria-label="Vos notes, une par ligne" placeholder="Une question par ligne" rows={7} maxLength={3000} defaultValue={quete.privee} />
+          <button className="btn second">Enregistrer</button>
+        </form>
+      </details>
+    </>
+  )
+}
+
 function PanneauQuete({ partie, decalage, agir }: Props) {
   const [minutes, setMinutes] = useState("")
   const reste = useReste(useTimerLocal(partie.timer, decalage))
@@ -156,6 +193,7 @@ function PanneauQuete({ partie, decalage, agir }: Props) {
           )}
           {quete.note && <p>{quete.note}</p>}
           {quete.id === DJAMAL && <SuiviDjamal partie={partie} agir={agir} />}
+          <NotesPrivees quete={quete} actuelle={quete.id === DJAMAL ? djamalDuTour(partie).reponses.length : -1} agir={agir} />
           {quete.objets && (
             <button className="btn second" onClick={() => agir({ type: "grille", cachee: !partie.grilleCachee })}>
               {partie.grilleCachee ? "Montrer les objets" : "Cacher les objets"}

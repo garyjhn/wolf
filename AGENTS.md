@@ -47,7 +47,7 @@ npm run build
 
 ## Règles d'or
 
-1. **Le repo est public** : ni nom ni photo des participants, ni solution d'énigme, ni clé.
+1. **Le repo est public** : ni nom ni photo des participants, ni solution d'énigme, ni question des quêtes, ni clé. Elles s'écrivent dans `/mj`, sous la quête du jour.
 2. **Ne pas renommer, déplacer ni supprimer les fichiers de `design/scenes/`** : la page de préparation
    de la soirée les affiche directement depuis `main`.
 3. **Peu de texte à l'écran** : aucune phrase pendant une quête, trois lignes pour les règles de la soirée, aucune durée proposée comme obligatoire.

@@ -357,3 +357,15 @@ describe("les Djamal", () => {
     expect(djamalDuTour(jouer(p, [etape("quete", 2)])).reponses).toEqual([])
   })
 })
+
+it("garde les notes privées d'une quête, sans jamais les envoyer à l'écran", () => {
+  let p = jouer(a13(), [etape("quete", 1), { type: "quete-choisir", id: "amours" }, { type: "quete-noter", id: "amours", texte: " Un secret ?\nUn autre ? " }])
+  const quete = () => p.quetes.find((q) => q.id === "amours")!
+  expect(quete().privee).toBe("Un secret ?\nUn autre ?")
+  const { privee: _, ...saisie } = quete()
+  p = jouer(p, [{ type: "quete-enregistrer", quete: saisie }])
+  expect(quete().privee).toContain("Un secret")
+  for (const v of [0, 1, 2, 3, 4]) expect(JSON.stringify(vueEcran({ ...p, v }))).not.toContain("secret")
+  expect(renommer(p.quetes).find((q) => q.id === "amours")!.privee).toContain("Un secret")
+  expect(() => jouer(p, [{ type: "quete-noter", id: "absente", texte: "x" }])).toThrow()
+})
