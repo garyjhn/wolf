@@ -50,3 +50,18 @@ export async function oterFilm() {
   window.dispatchEvent(new Event("film"))
   await signalerFilm(false)
 }
+
+/** La copie en ligne, servie pendant la quête du quiz seulement. `null` tant qu'il n'y en a pas. */
+export async function rapatrierFilm(annoncer: () => void): Promise<File | null> {
+  const lireEn = async (adresse: string) => {
+    const reponse = await fetch(adresse, { cache: "no-store" })
+    if (!reponse.ok) throw new Error("La vidéo en ligne ne répond pas")
+    return reponse
+  }
+  const { donnees } = (await (await lireEn("/api/video")).json()) as { donnees: { morceaux: number; taille: number } | null }
+  if (!donnees) return null
+  annoncer()
+  const morceaux = await Promise.all(Array.from({ length: donnees.morceaux }, async (_, i) => (await lireEn(`/api/video?morceau=${i}`)).blob()))
+  const fichier = new File(morceaux, "quiz.mp4", { type: "video/mp4" })
+  return fichier.size === donnees.taille ? fichier : null
+}

@@ -4,7 +4,7 @@ import type { VueEcran } from "@/lib/game/vues"
 import { Bande } from "./Bande"
 import { useReste } from "./Chrono"
 import { Disques } from "./Disques"
-import { garderFilm, lireFilm, signalerFilm } from "./film"
+import { garderFilm, lireFilm, rapatrierFilm, signalerFilm } from "./film"
 import { debloquer, Musique } from "./Musique"
 import { Projection } from "./Projection"
 import { useSuivi } from "./useSuivi"
@@ -34,11 +34,14 @@ function useFilm(ignorer: boolean) {
     }
   }, [ignorer])
   /** Choisie au moment de la jouer : elle part même si le navigateur ne sait pas la garder. */
-  const choisir = (fichier: File) =>
-    void garderFilm(fichier).catch(() => {
-      setSource(URL.createObjectURL(fichier))
-      setVide(false)
-    })
+  const choisir = useCallback(
+    (fichier: File) =>
+      void garderFilm(fichier).catch(() => {
+        setSource(URL.createObjectURL(fichier))
+        setVide(false)
+      }),
+    [],
+  )
   return { source, vide, choisir }
 }
 
@@ -51,6 +54,28 @@ export function Ecran({ retour }: { retour: boolean }) {
   const reste = useReste(timer)
   // L'aperçu dans /mj ne joue jamais la vidéo.
   const { source: film, vide, choisir } = useFilm(retour)
+  // À la quête du quiz, un ordinateur sans la vidéo va la chercher en ligne tout seul.
+  const auQuiz = vue?.plan.type === "scene" && vue.plan.scene === "quete-quiz-video"
+  const [enRoute, setEnRoute] = useState(false)
+  useEffect(() => {
+    if (retour || !vide || !auQuiz) return
+    let occupe = false
+    let quitte = false
+    const essayer = async () => {
+      if (occupe) return
+      occupe = true
+      const fichier = await rapatrierFilm(() => setEnRoute(true)).catch(() => null)
+      if (fichier && !quitte) choisir(fichier)
+      setEnRoute(false)
+      occupe = false
+    }
+    void essayer()
+    const encore = setInterval(essayer, 5000)
+    return () => {
+      quitte = true
+      clearInterval(encore)
+    }
+  }, [retour, vide, auQuiz, choisir])
   const souci = useCallback((quoi: "son" | "fichier" | null) => void signalerFilm(true, quoi), [])
   const [vu, setVu] = useState<number | null>(null)
   useEffect(() => setVu(Number(sessionStorage.getItem("film-vu")) || null), [])
@@ -91,8 +116,8 @@ export function Ecran({ retour }: { retour: boolean }) {
       {/* La vidéo est demandée et cet ordinateur ne l'a pas : on la choisit ici, sur place. */}
       {!retour && vide && vue.video != null && vue.video !== vu && (
         <div className="projection manque">
-          <p>La vidéo n’est pas encore sur cet ordinateur.</p>
-          <label className="btn plein">
+          <p>{enRoute ? "La vidéo arrive…" : "La vidéo n’est pas encore sur cet ordinateur."}</p>
+          <label className="btn plein" hidden={enRoute}>
             Choisir la vidéo du quiz
             <input
               type="file"

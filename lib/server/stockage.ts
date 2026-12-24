@@ -18,7 +18,7 @@ export class StockageAbsent extends Error {
 const redisUrl = process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL
 const redisToken = process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN
 
-async function redis<T>(...commande: string[]): Promise<T> {
+export async function redis<T>(...commande: string[]): Promise<T> {
   if (!redisUrl || !redisToken) throw new StockageAbsent()
   const reponse = await fetch(redisUrl, {
     method: "POST",

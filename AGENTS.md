@@ -46,7 +46,7 @@ npm run build
 | Qui appeler la nuit, dans quel ordre | `lib/game/nuit.ts` |
 | La carte d'un mort et le résultat d'une quête au mur | `components/Revelation.tsx` |
 | Le sacre du Maire, le retour d'un mort, le Chad et la fin de partie au mur | `components/Annonces.tsx` |
-| La vidéo du quiz, choisie sur le projecteur et jouée depuis `/mj` | `components/film.ts`, `components/Projection.tsx` |
+| La vidéo du quiz, rapatriée sur le projecteur et jouée depuis `/mj` | `components/film.ts`, `components/Projection.tsx`, copie en ligne : `lib/server/film.ts`, `app/api/video/` |
 | Ombres des joueurs | `components/Village.tsx`, `design/ombres.json` |
 | Scènes animées | `design/scenes/` (redessinées par `generer.py`, celles des quêtes par `quetes.py`) |
 | Styles | `app/globals.css`, couleurs et polices dans `design/tokens.css` |

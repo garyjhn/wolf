@@ -564,7 +564,7 @@ function VideoDuQuiz({ partie, agir }: Omit<Props, "decalage">) {
     <section className="fiche">
       <h2>Vidéo du quiz</h2>
       {!partie.videoPrete ? (
-        <p className="alerte">Le projecteur n’a pas la vidéo. Sur l’ordi projeté : « Choisir la vidéo ».</p>
+        <p className="alerte">Le projecteur n’a pas encore la vidéo. Elle arrive seule ; sinon, rechargez sa page.</p>
       ) : partie.videoSouci === "son" ? (
         <p className="alerte">La vidéo joue sans le son : touchez l’écran projeté pour l’entendre.</p>
       ) : partie.videoSouci === "fichier" ? (
