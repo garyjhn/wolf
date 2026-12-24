@@ -21,10 +21,10 @@ export interface Habitant {
   id: string;
   nom: string;
   vivant: boolean;
-  aVote: boolean;
 }
 
-export function Village({ joueurs }: { joueurs: Habitant[] }) {
+/** Toucher une cabane l'éteint (ou la rallume). */
+export function Village({ joueurs, toucher }: { joueurs: Habitant[]; toucher: (id: string) => void }) {
   const milieu = (joueurs.length - 1) / 2;
   const places = joueurs
     .map((j, i) => {
@@ -69,8 +69,8 @@ export function Village({ joueurs }: { joueurs: Habitant[] }) {
         const l = 100 * h.k;
         const t = 130 * h.k;
         return (
-          <g key={h.id} className={h.vivant ? "" : "mort"}>
-            <g transform={`translate(${h.x - l / 2} ${h.y - t}) scale(${h.k})`} className={h.aVote ? "a-vote" : ""}>
+          <g key={h.id} className={h.vivant ? "cabane" : "cabane mort"} role="button" aria-label={`${h.nom || "Cabane"} : ${h.vivant ? "éteindre" : "rallumer"}`} onClick={() => toucher(h.id)}>
+            <g transform={`translate(${h.x - l / 2} ${h.y - t}) scale(${h.k})`}>
               <path fill="#1a0f0b" d="M0 130C0 72 24 28 50 0c26 28 50 72 50 130z" />
               <path style={{ fill: h.vivant ? "var(--facade)" : "#1a2a3b" }} d="M9 130C10 78 29 38 50 14c21 24 40 64 41 116z" />
               <path stroke="#1a0f0b" strokeOpacity=".45" strokeWidth="1.6" d="M22 130V66M33 130V44M67 130V44M78 130V66" />
