@@ -101,6 +101,10 @@ components:
 
 Planche vivante : ouvrir [`design/planche.html`](design/planche.html) dans un navigateur. Les boutons en haut changent la lumière du village. Les variables CSS sont dans [`design/tokens.css`](design/tokens.css).
 
+Les images de référence sont dans [`design/inspiration.md`](design/inspiration.md).
+
+![Le village pendant l'assemblée](design/images/assemblee.jpg)
+
 ## Overview
 
 **Creative North Star: « Le feu au milieu, la forêt derrière »**
