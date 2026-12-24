@@ -6,16 +6,23 @@ import type { Agir } from "../Regie"
 /** Qui a pris son prénom sur /players, et de quoi le libérer s'il y a eu erreur. */
 export function Telephones({ partie, agir }: { partie: Partie; agir: Agir }) {
   const commencee = revelationCommencee(partie)
+  const manquent = partie.joueurs.filter((j) => !partie.sieges?.[j.id]?.pret)
   return (
     <section>
       <h2>Téléphones</h2>
-      <p>
-        {nombreDePrets(partie)} prêts sur {partie.joueurs.length}. Les joueurs vont sur{" "}
-        <a href="/players" target="_blank" rel="noreferrer">
-          /players
-        </a>
-        .
+      <p className="dire">
+        {nombreDePrets(partie)} prêts sur {partie.joueurs.length}
       </p>
+      <p>{manquent.length ? `Manquent : ${manquent.map((j) => j.nom).join(", ")}.` : "Tout le monde est là."}</p>
+      <details>
+        <summary>Corriger un prénom</summary>
+        <p>
+          Les joueurs vont sur{" "}
+          <a href="/players" target="_blank" rel="noreferrer">
+            /players
+          </a>
+          .
+        </p>
       <table>
         <tbody>
           {partie.joueurs.map((j) => {
@@ -42,6 +49,7 @@ export function Telephones({ partie, agir }: { partie: Partie; agir: Agir }) {
           })}
         </tbody>
       </table>
+      </details>
     </section>
   )
 }

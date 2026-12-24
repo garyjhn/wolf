@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import type { Phase } from "../soiree/deroule"
-import { appliquer, nouvellePartie, type Action, type Partie } from "./partie"
+import { appliquer, nouvellePartie, position, type Action, type Partie } from "./partie"
 import { vueEcran, vueTelephone } from "./vues"
 
 const NOMS = ["Ana", "Bo", "Cy", "Dee"]
@@ -67,5 +67,15 @@ describe("téléphones", () => {
   it("oublie les téléphones à la nouvelle partie et pour un prénom retiré", () => {
     expect(jouer(assis(), { type: "nouvelle-partie" }).sieges).toBeUndefined()
     expect(Object.keys(jouer(assis(), { type: "joueurs", noms: ["Bo", "Cy"] }).sieges!)).toEqual([bo])
+  })
+})
+
+describe("deux maîtres du jeu", () => {
+  it("n'avance qu'une fois quand les deux touchent « Suivant » sur la même image", () => {
+    const p = jouer(assis(), { type: "suivant" }, { type: "suivant" })
+    const de = position(p)
+    const apres = jouer(p, { type: "suivant", de }, { type: "suivant", de })
+    expect(apres.v).toBe(p.v + 1)
+    expect(jouer(apres, { type: "precedent", de })).toBe(apres)
   })
 })

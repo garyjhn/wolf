@@ -92,18 +92,19 @@ export interface Partie {
 }
 
 export type Action =
-  | { type: "suivant" }
-  | { type: "precedent" }
+  /** `de` : la position vue au moment de toucher le bouton (voir `position`). */
+  | { type: "suivant"; de?: string }
+  | { type: "precedent"; de?: string }
   | { type: "etape"; phase: Phase; tour: number }
   | { type: "fin"; camp: Fin | null }
   | { type: "village"; visible: boolean }
   /** `rang: null` termine les explications. */
   | { type: "explication"; rang: number | null }
   | { type: "carton"; mots: string[] }
-  | { type: "carton-avancer" }
+  | { type: "carton-avancer"; de?: string }
   | { type: "annoncer"; joueur: string }
   | { type: "reveler"; camp: Camp }
-  | { type: "annonce-fermer" }
+  | { type: "annonce-fermer"; de?: string }
   | { type: "vivant"; joueur: string; vivant: boolean }
   | { type: "joueurs"; noms: string[] }
   | { type: "distribuer" }
@@ -370,7 +371,12 @@ function causeDeLaMort({ phase, tour }: Partie): string {
 const poser = <T extends { id: string }>(liste: T[], element: T): T[] =>
   liste.some((e) => e.id === element.id) ? liste.map((e) => (e.id === element.id ? element : e)) : [...liste, element]
 
-export const appliquer = (p: Partie, a: Action, contexte: Contexte): Partie => garderAppel(p, changer(p, a, contexte))
+/** Où en est l'image projetée. Deux téléphones qui touchent « Suivant » en même temps n'avancent qu'une fois. */
+export const position = (p: Partie) =>
+  [p.tour, p.phase, p.v, p.fin, p.explication ?? "", p.carton?.index, p.annonce?.joueur, p.annonce?.camp, p.village].join("|")
+
+export const appliquer = (p: Partie, a: Action, contexte: Contexte): Partie =>
+  "de" in a && a.de !== undefined && a.de !== position(p) ? p : garderAppel(p, changer(p, a, contexte))
 
 function changer(p: Partie, a: Action, { maintenant, hasard }: Contexte): Partie {
   switch (a.type) {

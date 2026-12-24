@@ -98,6 +98,37 @@
   .gestes button + button { margin: 0; }
 }
 
+.barre { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.barre .suite, .camps-mj { grid-column: 1 / -1; }
+.barre .suite { order: -1; }
+.action .barre .btn { width: 100%; }
+.plus { display: grid; gap: 12px; }
+.action .deplier { display: none; }
+
+/* Sur téléphone : le bouton suivant reste en bas, le reste se range. */
+@media (max-width: 760px) {
+  .mj { padding: 0 14px calc(120px + env(safe-area-inset-bottom)); }
+  .mj nav { gap: 1px; padding: 8px 0; }
+  .mj nav button { flex: 1 0 auto; min-height: 44px; padding: 0 4px; font-size: 14px; }
+  .mj h2 { font-size: 28px; margin-bottom: 8px; }
+  .colonnes, .pile { gap: 26px; }
+  .colonnes > .pile ~ .action, .colonnes .fiche, .action { order: 0; }
+  .colonnes > section:first-child > h2, .colonnes .phases { display: none; }
+  .colonnes > section:first-child .etroite { max-width: none; margin: 0; font-size: 0; }
+  .colonnes > section:first-child select { font-size: 18px; font-weight: 600; }
+  .mj .dire { font-size: 20px; }
+  .mj th { font-size: 21px; }
+  .mj th, .mj td { padding: 4px 0; }
+  .action > h2, .action .retour, .action .plus { display: none; }
+  .action .deplier { display: flex; }
+  .action.ouvert .retour { display: block; }
+  .action.ouvert .plus { display: grid; }
+  .barre { position: fixed; z-index: 5; inset: auto 0 0; grid-template-columns: 56px minmax(0, 1fr) 84px; gap: 8px; padding: 10px 10px max(10px, env(safe-area-inset-bottom)); background: #060a13f2; border-top: 1px solid var(--trait); }
+  .barre .suite { order: 0; grid-column: 2; min-height: 64px; padding: 6px 10px; font-size: 17px; line-height: 1.2; }
+  .barre .revenir { grid-column: 1; grid-row: -2; min-height: 64px; padding: 0; font-size: 24px; }
+  .barre .village-mj { grid-column: 3; grid-row: -2; min-height: 64px; padding: 0; font-size: 16px; }
+}
+
 /* Les notes privées, une par ligne. */
 .mj .rappel { list-style: decimal; padding-left: 1.3em; margin: 8px 0 14px; }
 .mj .rappel li + li { margin-top: 4px; }

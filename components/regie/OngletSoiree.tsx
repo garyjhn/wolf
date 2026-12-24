@@ -3,7 +3,7 @@ import { useState } from "react"
 import { VILLAGEOIS } from "@/lib/game/contenu"
 import { maireMort, vainqueur } from "@/lib/game/consequences"
 import { appelsDeNuit } from "@/lib/game/nuit"
-import { appelEnCours, plansDe, queteDuTour, QUETE_DES_MORTS, rangEtape, rolesAGagner, sansRoles, slideEnCours, type Action, type Partie } from "@/lib/game/partie"
+import { appelEnCours, plansDe, position, queteDuTour, QUETE_DES_MORTS, rangEtape, rolesAGagner, sansRoles, slideEnCours, type Action, type Partie } from "@/lib/game/partie"
 import { DJAMAL, type Quete } from "@/lib/game/quetes"
 import { cupidonRejoue, dejaLoup, lesMorts, revenantAReveiller } from "@/lib/game/retour"
 import { BLOCAGES_DE_LISA, estEnnemi, estImmortel, etatDuel, sansVote, TOURS_DE_DUEL } from "@/lib/game/statuts"
@@ -525,6 +525,8 @@ function Nuit({ partie, agir }: Omit<Props, "decalage">) {
 export function OngletSoiree({ partie, decalage, agir }: Props) {
   const [visible, setVisible] = useState(false)
   const [annonce, setAnnonce] = useState("")
+  /** Sur téléphone, l'aperçu et les réglages restent repliés. */
+  const [plus, setPlus] = useState(false)
   const conduite = CONDUITE[partie.phase]
   const suite = prochaine(partie)
   const vivants = partie.joueurs.filter((j) => j.vivant)
@@ -546,9 +548,14 @@ export function OngletSoiree({ partie, decalage, agir }: Props) {
       .join(", ")
 
   function annoncerMort(id: string, nom: string) {
-    if (estImmortel(partie, id) && !confirm(`${nom} est immortel ce tour-ci. Annoncer sa mort quand même ?`)) return
-    void agir({ type: "annoncer", joueur: id })
+    // La mort s'affiche aussitôt au mur : on confirme, un pouce part vite.
+    const question = estImmortel(partie, id) ? `${nom} est immortel ce tour-ci. Annoncer sa mort quand même ?` : `Annoncer la mort de ${nom} ?`
+    if (confirm(question)) void agir({ type: "annoncer", joueur: id })
   }
+
+  /** Avec la position vue : l'autre maître du jeu a peut-être déjà avancé. */
+  const avancer = (action: Action) =>
+    agir(action.type === "suivant" || action.type === "precedent" || action.type === "carton-avancer" || action.type === "annonce-fermer" ? { ...action, de: position(partie) } : action)
 
   return (
     <div className="colonnes">
@@ -608,7 +615,7 @@ export function OngletSoiree({ partie, decalage, agir }: Props) {
                   <td>{visible ? secrets(j.id) : !j.vivant ? "Fantôme" : partie.maire === j.id ? "Maire" : ""}</td>
                   <td className="gestes">
                     {j.vivant ? (
-                      <button onClick={() => annoncerMort(j.id, j.nom)}>Annoncer sa mort</button>
+                      <button onClick={() => annoncerMort(j.id, j.nom)}>Éliminer</button>
                     ) : (
                       <button onClick={() => agir({ type: "vivant", joueur: j.id, vivant: true })}>Ranimer</button>
                     )}
@@ -621,34 +628,44 @@ export function OngletSoiree({ partie, decalage, agir }: Props) {
         </section>
       </div>
 
-      <section className="action">
+      <section className={plus ? "action ouvert" : "action"}>
         <h2>À l’écran</h2>
         <div className="retour">
-          <iframe src="/ecran?retour" title="Ce que montre l'écran projeté" tabIndex={-1} />
+          <iframe src="/ecran?retour" title="Ce que montre l'écran projeté" tabIndex={-1} loading="lazy" />
         </div>
-        {suite && (
-          <button className="btn" onClick={() => agir(suite.action)}>
-            {suite.texte}
+        {/* Sur téléphone, cette barre reste sous le pouce. */}
+        <div className="barre">
+          {partie.annonce && !partie.annonce.camp && !partie.joueurs.find((j) => j.id === partie.annonce!.joueur)?.role && (
+            <div className="duo camps-mj">
+              <button className="btn second" onClick={() => agir({ type: "reveler", camp: "village" })}>
+                Du village
+              </button>
+              <button className="btn second" onClick={() => agir({ type: "reveler", camp: "loups" })}>
+                Loup-garou
+              </button>
+            </div>
+          )}
+          <button
+            className="btn second revenir"
+            aria-label="Revenir"
+            disabled={partie.explication == null && rangEtape(partie) === 0 && partie.v === 0}
+            onClick={() => avancer({ type: "precedent" })}
+          >
+            ←
           </button>
-        )}
-        {partie.annonce && !partie.annonce.camp && !partie.joueurs.find((j) => j.id === partie.annonce!.joueur)?.role && (
-          <div className="duo">
-            <button className="btn second" onClick={() => agir({ type: "reveler", camp: "village" })}>
-              Du village
+          {suite && (
+            <button className="btn suite" onClick={() => avancer(suite.action)}>
+              {suite.texte}
             </button>
-            <button className="btn second" onClick={() => agir({ type: "reveler", camp: "loups" })}>
-              Loup-garou
-            </button>
-          </div>
-        )}
-        <div className="duo">
-          <button className="btn second" disabled={partie.explication == null && rangEtape(partie) === 0 && partie.v === 0} onClick={() => agir({ type: "precedent" })}>
-            Revenir
-          </button>
-          <button className="btn second" aria-pressed={partie.village} onClick={() => agir({ type: "village", visible: !partie.village })}>
-            Le village
+          )}
+          <button className="btn second village-mj" aria-pressed={partie.village} onClick={() => agir({ type: "village", visible: !partie.village })}>
+            Village
           </button>
         </div>
+        <button className="btn second deplier" aria-expanded={plus} onClick={() => setPlus(!plus)}>
+          {plus ? "Replier" : "Écran, son, annonce"}
+        </button>
+        <div className="plus">
         <button className="btn second" onClick={() => agir({ type: "musique", active: !partie.musique })}>
           {partie.musique ? "Couper le son" : "Remettre le son"}
         </button>
@@ -681,6 +698,7 @@ export function OngletSoiree({ partie, decalage, agir }: Props) {
         <a href="/ecran" target="_blank" rel="noreferrer">
           Ouvrir l’écran à projeter
         </a>
+        </div>
       </section>
     </div>
   )
