@@ -39,7 +39,6 @@ npm run build
 | Actions de la partie, et ce que l'écran a le droit de voir | `lib/game/partie.ts`, `lib/game/vues.ts` |
 | Textes à dire à chaque étape | `lib/soiree/conduite.ts` |
 | Ce qu'une mort entraîne (amoureux, victoire, Maire) | `lib/game/consequences.ts` |
-| Les Djamal : chiffres de départ, questions, qui passe le mur | `lib/game/djamal.ts`, `components/Djamal.tsx` |
 | Qui appeler la nuit, dans quel ordre | `lib/game/nuit.ts` |
 | Ombres des joueurs | `components/Village.tsx`, `design/ombres.json` |
 | Scènes animées | `design/scenes/` (redessinées par `generer.py`, celles des quêtes par `quetes.py`) |

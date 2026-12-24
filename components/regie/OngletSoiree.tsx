@@ -2,10 +2,9 @@
 import { useState } from "react"
 import { VILLAGEOIS } from "@/lib/game/contenu"
 import { maireMort, vainqueur } from "@/lib/game/consequences"
-import { bilan, DJAMAL, djamalDuTour } from "@/lib/game/djamal"
 import { appelsDeNuit } from "@/lib/game/nuit"
 import { appelEnCours, plansDe, queteDuTour, rangEtape, rolesAGagner, sansRoles, type Action, type Partie } from "@/lib/game/partie"
-import type { Quete } from "@/lib/game/quetes"
+import { DJAMAL, type Quete } from "@/lib/game/quetes"
 import { BLOCAGES_DE_LISA, estImmortel, etatDuel, sansVote, TOURS_DE_DUEL } from "@/lib/game/statuts"
 import { CONDUITE } from "@/lib/soiree/conduite"
 import { ETAPES, NOM_PHASE } from "@/lib/soiree/deroule"
@@ -60,77 +59,8 @@ function prochaine(p: Partie): { texte: string; action: Action } | null {
 
 const afficher = (secondes: number) => `${Math.floor(secondes / 60)} min ${String(secondes % 60).padStart(2, "0")}`
 
-const REGLAGES_DJAMAL = { isoles: "Isolés au départ", village: "Au village au départ", questions: "Questions", passent: "Passent le mur à chaque erreur" }
-
-function SuiviDjamal({ partie, agir }: Omit<Props, "decalage">) {
-  const d = djamalDuTour(partie)
-  const { isoles, restants, question, issue } = bilan(d)
-  return (
-    <>
-      <p role="status">
-        <b>{issue === "gagnee" ? "Quête gagnée : donne un rôle ci-dessous." : issue === "perdue" ? "Quête perdue : il ne reste personne au village." : `Question ${question} sur ${d.questions}`}</b>
-        <br />
-        {isoles} derrière le mur, {restants} encore au village.
-      </p>
-      {!issue && (
-        <ol className="rappel">
-          <li>Pose la question. La réponse est toujours le prénom d’un joueur.</li>
-          <li>Les isolés écrivent leur réponse et te la donnent.</li>
-          <li>Le village répond.</li>
-          <li>En cas d’erreur, le village a 30 secondes pour choisir qui passe le mur ({d.passent}).</li>
-        </ol>
-      )}
-      {!issue && (
-        <div className="duo">
-          <button className="btn second" onClick={() => agir({ type: "djamal-repondre", juste: true })}>
-            Bonne réponse
-          </button>
-          <button className="btn second" onClick={() => agir({ type: "djamal-repondre", juste: false })}>
-            Erreur
-          </button>
-        </div>
-      )}
-      {!issue && d.reponses.at(-1) === false && !partie.timer && (
-        <button className="btn second" onClick={() => agir({ type: "timer-lancer", secondes: 30 })}>
-          Lancer les 30 secondes
-        </button>
-      )}
-      {d.reponses.length > 0 && (
-        <button className="discret" onClick={() => agir({ type: "djamal-annuler" })}>
-          Annuler la dernière réponse
-        </button>
-      )}
-      <details>
-        <summary>Régler les chiffres</summary>
-        <form
-          key={JSON.stringify(d)}
-          onSubmit={(e) => {
-            e.preventDefault()
-            const lu = new FormData(e.currentTarget)
-            const n = (nom: string) => Number(lu.get(nom))
-            void agir({ type: "djamal-regler", isoles: n("isoles"), village: n("village"), questions: n("questions"), passent: n("passent") })
-          }}
-        >
-          {(Object.keys(REGLAGES_DJAMAL) as (keyof typeof REGLAGES_DJAMAL)[]).map((nom) => (
-            <label key={nom}>
-              {REGLAGES_DJAMAL[nom]}
-              <input name={nom} type="number" min={1} max={nom === "questions" ? 10 : 15} defaultValue={d[nom]} required />
-            </label>
-          ))}
-          <button className="btn second">Enregistrer</button>
-        </form>
-        {d.reponses.length > 0 && (
-          <button className="discret" onClick={() => confirm("Effacer toutes les réponses ?") && agir({ type: "djamal-recommencer" })}>
-            Reprendre à la question 1
-          </button>
-        )}
-      </details>
-    </>
-  )
-}
-
 /** Les notes des maîtres du jeu, une par ligne. Elles restent dans /mj. */
-function NotesPrivees({ quete, actuelle, agir }: { quete: Quete; actuelle: number; agir: Agir }) {
+function NotesPrivees({ quete, agir }: { quete: Quete; agir: Agir }) {
   const lignes = (quete.privee ?? "").split("\n").filter(Boolean)
   return (
     <>
@@ -141,9 +71,7 @@ function NotesPrivees({ quete, actuelle, agir }: { quete: Quete; actuelle: numbe
           </p>
           <ol className="rappel notes">
             {lignes.map((ligne, i) => (
-              <li key={i} aria-current={i === actuelle || undefined}>
-                {ligne}
-              </li>
+              <li key={i}>{ligne}</li>
             ))}
           </ol>
         </>
@@ -186,14 +114,14 @@ function PanneauQuete({ partie, decalage, agir }: Props) {
       </div>
       {quete && (
         <>
-          {quete.regles.length > 0 && (
+          {/* Les Djamal : pas d'explication, seulement les questions (demande de Jossua). */}
+          {quete.id !== DJAMAL && quete.regles.length > 0 && (
             <p>
               <b>À expliquer :</b> {quete.regles.join(" ")} {quete.gain && `À gagner : ${quete.gain}`}
             </p>
           )}
-          {quete.note && <p>{quete.note}</p>}
-          {quete.id === DJAMAL && <SuiviDjamal partie={partie} agir={agir} />}
-          <NotesPrivees quete={quete} actuelle={quete.id === DJAMAL ? djamalDuTour(partie).reponses.length : -1} agir={agir} />
+          {quete.id !== DJAMAL && quete.note && <p>{quete.note}</p>}
+          <NotesPrivees quete={quete} agir={agir} />
           {quete.objets && (
             <button className="btn second" onClick={() => agir({ type: "grille", cachee: !partie.grilleCachee })}>
               {partie.grilleCachee ? "Montrer les objets" : "Cacher les objets"}

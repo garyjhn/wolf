@@ -2,7 +2,6 @@ import { ETAPES, plans, plansDeQuete, portraits, type Phase, type Plan } from ".
 import { mortDeChagrin } from "./consequences"
 import { ROLES_DE_DEPART, VILLAGEOIS } from "./contenu"
 import { appelsDeNuit, type Appel } from "./nuit"
-import { bilan, DJAMAL, djamalDuTour, type Djamal } from "./djamal"
 import { QUETES, type Quete } from "./quetes"
 import { BLOCAGES_DE_LISA, duelApresMort, prochaineAssemblee, type Duel, type Lisa, type Paire } from "./statuts"
 
@@ -63,8 +62,6 @@ export interface Partie {
   /** Objets de la quête, dans l'ordre tiré au sort. */
   grille: string[]
   grilleCachee: boolean
-  /** Les Djamal en cours. Absent tant que rien n'est répondu ni réglé ce jour-là. */
-  djamal?: Djamal
   timer: Timer | null
   /** Annonce libre, un mot après l'autre sur fond noir. */
   carton: { mots: string[]; index: number } | null
@@ -108,10 +105,6 @@ export type Action =
   | { type: "quete-supprimer"; id: string }
   | { type: "quete-choisir"; id: string }
   | { type: "grille"; cachee: boolean }
-  | { type: "djamal-repondre"; juste: boolean }
-  | { type: "djamal-annuler" }
-  | { type: "djamal-recommencer" }
-  | ({ type: "djamal-regler" } & Omit<Djamal, "tour" | "reponses">)
   | { type: "timer-lancer"; secondes: number }
   | { type: "timer-reprendre" }
   | { type: "timer-pause" }
@@ -174,8 +167,7 @@ export const queteDuTour = (p: Partie): Quete | undefined => p.quetes.find((q) =
 export function plansDe(p: Partie): Plan[] {
   if (p.phase === "quete") {
     const quete = queteDuTour(p)
-    if (quete?.id !== DJAMAL) return plansDeQuete(p.tour, quete ?? { nom: "Quête", regles: [] })
-    return [...plansDeQuete(p.tour, quete), { type: "djamal", suivi: djamalDuTour(p) }]
+    return plansDeQuete(p.tour, quete ?? { nom: "Quête", regles: [] })
   }
   if (p.phase === "presentation") return [...plans(p, null), ...portraits(p.joueurs.map((j) => j.nom))]
   if (p.phase === "nuit") {
@@ -295,18 +287,6 @@ function tirerPaire(p: Partie, hasard: () => number): Paire {
   const paires = vivants.flatMap((a, i) => vivants.slice(i + 1).map((b): Paire => [a, b])).filter(([a, b]) => !amants(a, b))
   if (paires.length === 0) throw new ActionImpossible("Il ne reste que les deux amoureux.")
   return paires[Math.floor(hasard() * paires.length)]!
-}
-
-/** Répondre amène aussi l'écran sur le suivi, pour que tout le monde voie le mur. */
-function jouerDjamal(p: Partie, a: Extract<Action, { type: `djamal-${string}` }>): Partial<Partie> {
-  if (p.phase !== "quete" || queteDuTour(p)?.id !== DJAMAL) throw new ActionImpossible("Choisis d'abord la quête des Djamal.")
-  const d = djamalDuTour(p)
-  if (a.type === "djamal-regler")
-    return { djamal: { ...d, isoles: entier(a.isoles, 1, 15), village: entier(a.village, 1, 15), questions: entier(a.questions, 1, 10), passent: entier(a.passent, 1, 15) } }
-  if (a.type === "djamal-recommencer") return { djamal: { ...d, reponses: [] } }
-  if (a.type === "djamal-annuler") return { djamal: { ...d, reponses: d.reponses.slice(0, -1) } }
-  if (bilan(d).issue) throw new ActionImpossible("La quête est finie. Annule la dernière réponse pour la corriger.")
-  return { ...fermerTout(p), djamal: { ...d, reponses: [...d.reponses, a.juste === true] }, v: plansDe(p).length - 1 }
 }
 
 function causeDeLaMort({ phase, tour }: Partie): string {
@@ -468,11 +448,6 @@ function changer(p: Partie, a: Action, { maintenant, hasard }: Contexte): Partie
     }
     case "grille":
       return { ...p, grilleCachee: a.cachee === true }
-    case "djamal-repondre":
-    case "djamal-annuler":
-    case "djamal-recommencer":
-    case "djamal-regler":
-      return { ...p, ...jouerDjamal(p, a) }
     case "timer-lancer": {
       const resteMs = entier(a.secondes, 0, 3600) * 1000
       if (resteMs === 0) throw new ActionImpossible("Choisis une durée.")

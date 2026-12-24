@@ -1,7 +1,6 @@
 import { Fragment, type CSSProperties } from "react";
 import { Chrono, type Timer } from "@/components/Chrono";
 import { Decor } from "@/components/Decor";
-import { Djamal } from "@/components/Djamal";
 import { Couple, Portrait, Village, type Habitant } from "@/components/Village";
 import type { Lumiere, Plan } from "@/lib/soiree/deroule";
 
@@ -30,7 +29,7 @@ interface Props {
 /** L'image projetée, commune à la présentation au clavier (/clavier) et à l'écran relié à la régie (/ecran). */
 export function Bande({ plan, annonce, reveler, joueurs, toucher, grille, grilleCachee, timer }: Props) {
   const couple = annonce?.couple;
-  const lumiere: Lumiere = couple ? "rouge" : plan.type === "regle" ? plan.lumiere : plan.type === "djamal" || plan.type === "schema" ? "olive" : "bleu";
+  const lumiere: Lumiere = couple ? "rouge" : plan.type === "regle" ? plan.lumiere : plan.type === "schema" ? "olive" : "bleu";
   return (
     <div className="bande" data-plan={couple ? "couple" : annonce ? "victime" : plan.type} data-scene={!annonce && plan.type === "scene" ? plan.scene : undefined} data-lumiere={lumiere}>
       {annonce ? (
@@ -134,11 +133,6 @@ export function Bande({ plan, annonce, reveler, joueurs, toucher, grille, grille
               <Chrono timer={timer} />
             </div>
           </section>
-        </>
-      ) : plan.type === "djamal" ? (
-        <>
-          <Djamal suivi={plan.suivi} />
-          <Chrono timer={timer} />
         </>
       ) : plan.type === "portrait" ? (
         <Fragment key={plan.rang}>

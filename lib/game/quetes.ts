@@ -2,8 +2,10 @@
  * Le catalogue des quêtes proposées à l'admin. Aucune n'est imposée : il choisit à chaque tour.
  * Ce sont les 8 quêtes choisies par Jossua (`maison/quetes.ts`, à modifier là-bas).
  */
-import { DJAMAL } from "./djamal";
 import { QUETES_MAISON } from "./maison/quetes";
+
+/** Les Djamal ont gardé leur ancien identifiant, pour les parties enregistrées. */
+export const DJAMAL = "amours";
 
 export interface Quete {
   id: string;

@@ -3,7 +3,6 @@
  * la flèche passe au plan suivant, puis à l'étape suivante. Trois lignes de règle au plus,
  * le présentateur explique à l'oral.
  */
-import type { Djamal } from "../game/djamal";
 import { QUETES, type Quete } from "../game/quetes";
 
 export type Phase = "accueil" | "regles" | "cartes" | "presentation" | "quete" | "nuit" | "reveil" | "assemblee" | "vote";
@@ -39,7 +38,7 @@ export const NOM_PHASE: Record<Phase, string> = {
 };
 
 /** Les images de design/scenes/. */
-export type Scene = "ouverture" | "libre" | "quete" | "chrono" | "assemblee" | "nuit" | "conseil" | "victime" | `quete-${QueteDessinee}` | "regle-amours" | "regle-mot-mystere";
+export type Scene = "ouverture" | "libre" | "quete" | "chrono" | "assemblee" | "nuit" | "conseil" | "victime" | `quete-${QueteDessinee}` | "regle-mot-mystere";
 
 /** Les quêtes qui ont leurs propres images (design/scenes/quetes.py), et la place du titre sur l'annonce. */
 export const QUETES_DESSINEES = {
@@ -65,8 +64,6 @@ export type Plan =
   /** La règle d'une quête en dessins numérotés, sans une phrase. */
   | { type: "schema"; scene: Scene; titre: string; temps: number }
   | { type: "grille"; titre: string }
-  /** Les Djamal, question par question. Seulement avec /mj, qui tient le compte. */
-  | { type: "djamal"; suivi: Djamal }
   /** Les ombres des joueurs, avec leurs prénoms. */
   | { type: "village"; titre: string }
   /** Un seul joueur, pendant qu'il se présente. `rang` : sa place, donc son ombre. */
@@ -90,7 +87,6 @@ export function plansDeQuete(tour: number, q: Omit<Quete, "id"> & { id?: string 
       ? scene(`quete-${id}`, "Quête du jour", q.nom, QUETES_DESSINEES[id].y, QUETES_DESSINEES[id].x)
       : scene("quete", "Quête du jour", q.nom, "24%", "-22%"),
   ];
-  if (id === "amours") suite.push({ type: "schema", scene: "regle-amours", titre: q.nom, temps: 2 });
   if (id === "mot-mystere") suite.push({ type: "schema", scene: "regle-mot-mystere", titre: q.nom, temps: 3 });
   if (q.objets) suite.push({ type: "grille", titre: q.nom });
   return suite;

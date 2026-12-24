@@ -161,7 +161,7 @@ Trois lumières. Chacune a un cœur, un milieu et un bord presque noir, en dégr
 | Moment libre | `libre.svg` | Olive | Jour 2 / Moment libre |
 | Quête, annonce | `quete-<id>.svg`, sinon `quete.svg` | Olive | Quête du jour / son nom |
 | Quête, timer | la même image | Olive | Le nom en petit, le timer à la place du titre |
-| Quête, schéma | `regle-amours.svg`, `regle-mot-mystere.svg` | Olive | Des dessins numérotés, aucune phrase |
+| Quête, schéma | `regle-mot-mystere.svg` | Olive | Des dessins numérotés, aucune phrase |
 | Assemblée | `assemblee.svg` | Bleu | Jour 2 / L'assemblée |
 | Le village s'endort | `nuit.svg` | Bleu | Nuit 2 / Le village s'endort |
 | Conseil des loups | `conseil.svg` | Rouge | Les loups / ouvrent les yeux |

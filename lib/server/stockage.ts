@@ -2,7 +2,7 @@ import "server-only"
 import { readFileSync, renameSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { renommer } from "@/lib/game/quetes"
-import { appliquer, nouvellePartie, type Action, type Partie } from "@/lib/game/partie"
+import { appliquer, nouvellePartie, plansDe, type Action, type Partie } from "@/lib/game/partie"
 
 const CLE = "loup-garou:partie"
 const FICHIER = join(process.cwd(), ".partie.json")
@@ -32,7 +32,11 @@ async function redis<T>(...commande: string[]): Promise<T> {
 /** Sur un ordinateur, la partie tient dans un fichier. Vercel n'a pas de disque partagé : il faut Redis. */
 const surDisque = !redisUrl && !process.env.VERCEL
 
-const reprendre = (partie: Partie): Partie => ({ ...partie, quetes: renommer(partie.quetes) })
+/** Une partie commencée suit le site : les textes changés, et la dernière image si celle en cours n'existe plus. */
+function reprendre(enregistree: Partie): Partie {
+  const partie = { ...enregistree, quetes: renommer(enregistree.quetes) }
+  return partie.phase === "quete" ? { ...partie, v: Math.min(partie.v, plansDe(partie).length - 1) } : partie
+}
 
 function lireFichier(): Partie {
   try {
