@@ -288,27 +288,42 @@ function QueteDesMorts({ partie, decalage, agir }: Props) {
 
 function RecompenseDeQuete({ partie, agir }: Omit<Props, "decalage">) {
   const roles = rolesAGagner(partie)
+  // Rien n'est choisi d'avance, et tout se vide après un don : on ne donne pas deux fois par erreur.
   const [role, setRole] = useState("")
-  const [joueur, setJoueur] = useState("")
-  const choisi = roles.find((r) => r.id === role) ?? roles[0]
+  const [pour, setPour] = useState("")
+  const [etat, setEtat] = useState<"libre" | "envoi" | "fait">("libre")
+  const choisi = roles.find((r) => r.id === role)
   return (
     <section>
       <h2>Le village a réussi</h2>
       {sansRoles(partie) ? (
         <p className="dire">Distribue d’abord les rôles, en haut de la page.</p>
-      ) : !choisi ? (
+      ) : roles.length === 0 ? (
         <p>Tous les rôles de quête ont été gagnés.</p>
       ) : (
         <form
           className="ligne"
           onSubmit={async (e) => {
             e.preventDefault()
-            if (await agir({ type: "gagner-role", role: choisi.id, joueur: joueur || null })) setJoueur("")
+            if (!choisi || !pour || etat === "envoi") return
+            setEtat("envoi")
+            if (await agir({ type: "gagner-role", role: choisi.id, joueur: pour === "hasard" ? null : pour })) {
+              setRole("")
+              setPour("")
+              setEtat("fait")
+            } else setEtat("libre")
           }}
         >
           <label>
             Rôle gagné
-            <select value={choisi.id} onChange={(e) => setRole(e.target.value)}>
+            <select
+              value={choisi?.id ?? ""}
+              onChange={(e) => {
+                setRole(e.target.value)
+                setEtat("libre")
+              }}
+            >
+              <option value="">Choisir</option>
               {roles.map((r) => (
                 <option key={r.id} value={r.id}>
                   {r.nom}
@@ -318,8 +333,15 @@ function RecompenseDeQuete({ partie, agir }: Omit<Props, "decalage">) {
           </label>
           <label>
             Pour qui
-            <select value={joueur} onChange={(e) => setJoueur(e.target.value)}>
-              <option value="">Tirage secret, simple villageois</option>
+            <select
+              value={pour}
+              onChange={(e) => {
+                setPour(e.target.value)
+                setEtat("libre")
+              }}
+            >
+              <option value="">Choisir</option>
+              <option value="hasard">Tirage secret, un simple villageois</option>
               {partie.joueurs
                 .filter((j) => j.vivant)
                 .map((j) => (
@@ -329,10 +351,12 @@ function RecompenseDeQuete({ partie, agir }: Omit<Props, "decalage">) {
                 ))}
             </select>
           </label>
-          <button className="btn second">Donner le rôle</button>
+          <button className="btn second" disabled={!choisi || !pour || etat === "envoi"}>
+            {etat === "fait" ? "Rôle donné ✓" : "Donner le rôle"}
+          </button>
         </form>
       )}
-      <p>Rien ne s’affiche à l’écran : la nouvelle carte est sur son téléphone. Maintiens le bouton sous la liste pour voir qui l’a reçue.</p>
+      <p>Rien ne s’affiche à l’écran : la nouvelle carte est sur son téléphone. Une fenêtre vous dit qui l’a reçue.</p>
     </section>
   )
 }
@@ -587,6 +611,12 @@ export function OngletSoiree({ partie, decalage, agir }: Props) {
     agir(action.type === "suivant" || action.type === "precedent" || action.type === "carton-avancer" || action.type === "annonce-fermer" ? { ...action, de: position(partie) } : action)
 
   const attend = attendUnDepart(partie)
+  const [occupe, setOccupe] = useState(false)
+  async function suivre(action: Action) {
+    setOccupe(true)
+    await avancer(action)
+    setTimeout(() => setOccupe(false), 500)
+  }
   const enCoursDeJeu = partie.fin !== null || rangEtape(partie) > ETAPES.findIndex((e) => e.phase === "presentation")
 
   async function nouvellesCartes() {
@@ -703,7 +733,7 @@ export function OngletSoiree({ partie, decalage, agir }: Props) {
             </button>
           ) : (
             suite && (
-              <button className="btn suite" onClick={() => avancer(suite.action)}>
+              <button className="btn suite" disabled={occupe} onClick={() => void suivre(suite.action)}>
                 {suite.texte}
               </button>
             )
