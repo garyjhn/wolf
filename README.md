@@ -35,6 +35,7 @@ Aucun code ni token dans le repo.
 |---|---|
 | Rôles et quêtes proposés au départ | `lib/game/contenu.ts` |
 | Phases, textes à lire, musiques | `lib/game/phases.ts` |
+| Maire, Lisa, pires ennemis | `lib/game/statuts.ts` |
 | Actions possibles pendant la partie | `lib/game/partie.ts` |
 | Ce que l'écran a le droit de voir | `lib/game/vues.ts` |
 | Animations et styles | `app/globals.css`, `components/Village.tsx` |

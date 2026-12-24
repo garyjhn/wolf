@@ -1,4 +1,5 @@
 import { QUETES_DE_DEPART, ROLES_DE_DEPART, VILLAGEOIS } from "./contenu"
+import { BLOCAGES_DE_LISA, duelApresMort, type Duel, type Lisa, type Paire } from "./statuts"
 import { estPhase, TOUR, type Phase } from "./phases"
 
 export interface Joueur {
@@ -14,8 +15,10 @@ export interface Role {
   nom: string
   nombre: number
   texte: string
-  /** Appelé par le maître du jeu pendant la nuit, dans l'ordre de la liste. */
-  nuit: boolean
+  /** Quand le maître du jeu l'appelle, dans l'ordre de la liste. */
+  nuit: "chaque" | "premiere" | "jamais"
+  /** Distribué au départ, ou gagné par le village en réussissant une quête. */
+  origine: "depart" | "quete"
 }
 
 export interface Quete {
@@ -53,6 +56,10 @@ export interface Partie {
   carton: Carton | null
   designe: string | null
   musique: boolean
+  maire: string | null
+  lisa: Lisa | null
+  duel: Duel | null
+  amoureux: Paire | null
 }
 
 export type Action =
@@ -66,6 +73,14 @@ export type Action =
   | { type: "joueurs"; noms: string[] }
   | { type: "distribuer" }
   | { type: "role-joueur"; joueur: string; role: string | null }
+  /** `joueur: null` tire au sort parmi les simples villageois en vie. */
+  | { type: "gagner-role"; role: string; joueur: string | null }
+  | { type: "maire"; joueur: string | null }
+  | { type: "lisa"; joueur: string | null }
+  | { type: "lisa-bloquer"; joueur: string | null }
+  /** `paire: null` efface les ennemis, « hasard » les tire au sort parmi les vivants. */
+  | { type: "ennemis"; paire: Paire | "hasard" | null }
+  | { type: "amoureux"; paire: Paire | null }
   | { type: "role-enregistrer"; role: Role }
   | { type: "role-supprimer"; id: string }
   | { type: "quete-enregistrer"; quete: Quete }
@@ -96,6 +111,10 @@ export function nouvellePartie(): Partie {
     carton: null,
     designe: null,
     musique: true,
+    maire: null,
+    lisa: null,
+    duel: null,
+    amoureux: null,
   }
 }
 
@@ -117,7 +136,13 @@ const cartonJour = (tour: number): Carton => ({ genre: "jour", mots: [`Jour ${to
 function fermerCarton(p: Partie): Partie {
   const mort = p.carton?.mort
   if (!mort) return { ...p, carton: null }
-  return { ...p, carton: null, designe: null, joueurs: p.joueurs.map((j) => (j.id === mort ? { ...j, vivant: false } : j)) }
+  return {
+    ...p,
+    carton: null,
+    designe: null,
+    duel: duelApresMort(p, mort),
+    joueurs: p.joueurs.map((j) => (j.id === mort ? { ...j, vivant: false } : j)),
+  }
 }
 
 function allerA(p: Partie, phase: Phase): Partie {
@@ -145,7 +170,7 @@ const majJoueur = (p: Partie, id: string, champs: Partial<Joueur>): Partie => {
 }
 
 function distribuer(p: Partie, hasard: () => number): Partie {
-  const cartes = p.roles.flatMap((r) => Array<string>(r.nombre).fill(r.id))
+  const cartes = p.roles.filter((r) => r.origine === "depart").flatMap((r) => Array<string>(r.nombre).fill(r.id))
   if (p.joueurs.length === 0) throw new ActionImpossible("Ajoute d'abord les joueurs.")
   if (cartes.length > p.joueurs.length)
     throw new ActionImpossible(`Il y a ${cartes.length} cartes pour ${p.joueurs.length} joueurs.`)
@@ -155,6 +180,32 @@ function distribuer(p: Partie, hasard: () => number): Partie {
     ;[cartes[i], cartes[j]] = [cartes[j]!, cartes[i]!]
   }
   return { ...p, joueurs: p.joueurs.map((j, i) => ({ ...j, role: cartes[i]! })) }
+}
+
+/** Les rôles de quête qui restent à gagner : une carte par exemplaire, moins celles déjà données. */
+export const rolesAGagner = (p: Partie): Role[] =>
+  p.roles.filter((r) => r.origine === "quete" && p.joueurs.filter((j) => j.role === r.id).length < r.nombre)
+
+function gagnerRole(p: Partie, role: string, joueur: string | null, hasard: () => number): Partie {
+  if (!rolesAGagner(p).some((r) => r.id === role)) throw new ActionImpossible("Ce rôle n'est plus à gagner.")
+  const possibles = p.joueurs.filter((j) => j.vivant && j.role === VILLAGEOIS)
+  const choisi = joueur === null ? possibles[Math.floor(hasard() * possibles.length)] : trouver(p, joueur)
+  if (!choisi) throw new ActionImpossible("Il n'y a plus de simple villageois en vie.")
+  if (!possibles.includes(choisi)) throw new ActionImpossible(`${choisi.nom} n'est pas un simple villageois en vie.`)
+  return majJoueur(p, choisi.id, { role })
+}
+
+function verifierPaire(p: Partie, paire: Paire): Paire {
+  if (!Array.isArray(paire) || paire.length !== 2 || paire[0] === paire[1])
+    throw new ActionImpossible("Choisis deux joueurs différents.")
+  return [trouver(p, paire[0]).id, trouver(p, paire[1]).id]
+}
+
+function tirerPaire(p: Partie, hasard: () => number): Paire {
+  const vivants = p.joueurs.filter((j) => j.vivant).map((j) => j.id)
+  if (vivants.length < 2) throw new ActionImpossible("Il faut au moins deux joueurs en vie.")
+  const [a] = vivants.splice(Math.floor(hasard() * vivants.length), 1)
+  return [a!, vivants[Math.floor(hasard() * vivants.length)]!]
 }
 
 /** Remplace l'élément de même id, ou l'ajoute à la fin. */
@@ -185,8 +236,13 @@ export function appliquer(p: Partie, a: Action, { maintenant, hasard }: Contexte
     }
     case "designer":
       return { ...p, designe: a.joueur === null ? null : trouver(p, a.joueur).id }
-    case "vivant":
-      return majJoueur(p, a.joueur, { vivant: a.vivant === true })
+    case "vivant": {
+      const vivant = a.vivant === true
+      const apres = majJoueur(p, a.joueur, { vivant })
+      // Ranimer l'ennemi éliminé annule la victoire de l'autre : c'est ainsi qu'on corrige une erreur.
+      const annule = vivant && p.duel?.gagnant && p.duel.gagnant.joueur !== a.joueur && p.duel.ennemis.includes(a.joueur)
+      return annule ? { ...apres, duel: { ...p.duel!, gagnant: null } } : apres
+    }
     case "joueurs": {
       const noms = Array.isArray(a.noms) ? a.noms.map((n) => texte(n, 24)).filter(Boolean).slice(0, 30) : []
       if (new Set(noms).size < noms.length)
@@ -195,8 +251,16 @@ export function appliquer(p: Partie, a: Action, { maintenant, hasard }: Contexte
       const joueurs = noms.map(
         (nom) => p.joueurs.find((j) => j.nom === nom) ?? { id: `j${++numero}`, nom, vivant: true, role: null },
       )
-      const designe = joueurs.some((j) => j.id === p.designe) ? p.designe : null
-      return { ...p, joueurs, designe }
+      const reste = (id: string | null | undefined) => joueurs.some((j) => j.id === id)
+      return {
+        ...p,
+        joueurs,
+        designe: reste(p.designe) ? p.designe : null,
+        maire: reste(p.maire) ? p.maire : null,
+        lisa: reste(p.lisa?.joueur) ? p.lisa : null,
+        duel: p.duel?.ennemis.every(reste) ? p.duel : null,
+        amoureux: p.amoureux?.every(reste) ? p.amoureux : null,
+      }
     }
     case "distribuer":
       return distribuer(p, hasard)
@@ -204,6 +268,28 @@ export function appliquer(p: Partie, a: Action, { maintenant, hasard }: Contexte
       if (a.role !== null && a.role !== VILLAGEOIS && !p.roles.some((r) => r.id === a.role))
         throw new ActionImpossible("Ce rôle n'existe plus.")
       return majJoueur(p, a.joueur, { role: a.role })
+    case "gagner-role":
+      return gagnerRole(p, a.role, a.joueur, hasard)
+    case "maire":
+      return { ...p, maire: a.joueur === null ? null : trouver(p, a.joueur).id }
+    case "lisa":
+      return { ...p, lisa: a.joueur === null ? null : { joueur: trouver(p, a.joueur).id, bloques: [] } }
+    case "lisa-bloquer": {
+      if (!p.lisa) throw new ActionImpossible("Choisis d'abord qui est Lisa.")
+      const bloques = p.lisa.bloques.filter((b) => b.tour !== p.tour)
+      if (a.joueur !== null) {
+        if (bloques.length >= BLOCAGES_DE_LISA) throw new ActionImpossible("Lisa n'a plus de pouvoir.")
+        bloques.push({ joueur: trouver(p, a.joueur).id, tour: p.tour })
+      }
+      return { ...p, lisa: { ...p.lisa, bloques } }
+    }
+    case "ennemis": {
+      if (a.paire === null) return { ...p, duel: null }
+      const ennemis = a.paire === "hasard" ? tirerPaire(p, hasard) : verifierPaire(p, a.paire)
+      return { ...p, duel: { ennemis, debut: p.tour, gagnant: null } }
+    }
+    case "amoureux":
+      return { ...p, amoureux: a.paire === null ? null : verifierPaire(p, a.paire) }
     case "role-enregistrer": {
       const id = texte(a.role?.id, 60)
       const nom = texte(a.role?.nom, 40)
@@ -213,7 +299,8 @@ export function appliquer(p: Partie, a: Action, { maintenant, hasard }: Contexte
         nom,
         nombre: entier(a.role.nombre, 0, 30),
         texte: texte(a.role.texte, 300),
-        nuit: a.role.nuit === true,
+        nuit: a.role.nuit === "chaque" || a.role.nuit === "premiere" ? a.role.nuit : "jamais",
+        origine: a.role.origine === "quete" ? "quete" : "depart",
       }
       return { ...p, roles: poser(p.roles, role) }
     }

@@ -1,8 +1,9 @@
 "use client"
 import { useState } from "react"
 import { VILLAGEOIS } from "@/lib/game/contenu"
-import type { Partie } from "@/lib/game/partie"
+import { rolesAGagner, type Partie } from "@/lib/game/partie"
 import { PHASES, TOUR, type Phase } from "@/lib/game/phases"
+import { BLOCAGES_DE_LISA, estImmortel, etatDuel, sansVote } from "@/lib/game/statuts"
 import type { Agir } from "../Regie"
 import { chiffres, useReste } from "../useReste"
 import { Maintenir } from "./Maintenir"
@@ -86,6 +87,89 @@ function PanneauQuete({ partie, decalage, agir }: Props) {
   )
 }
 
+function RecompenseDeQuete({ partie, agir }: Omit<Props, "decalage">) {
+  const roles = rolesAGagner(partie)
+  const [role, setRole] = useState("")
+  const [joueur, setJoueur] = useState("")
+  const choisi = roles.find((r) => r.id === role) ?? roles[0]
+  return (
+    <section>
+      <h2>Le village a réussi</h2>
+      {!choisi ? (
+        <p>Tous les rôles de quête ont été gagnés.</p>
+      ) : (
+        <form
+          className="ligne"
+          onSubmit={async (e) => {
+            e.preventDefault()
+            if (await agir({ type: "gagner-role", role: choisi.id, joueur: joueur || null })) setJoueur("")
+          }}
+        >
+          <label>
+            Rôle gagné
+            <select value={choisi.id} onChange={(e) => setRole(e.target.value)}>
+              {roles.map((r) => (
+                <option key={r.id} value={r.id}>
+                  {r.nom}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Pour qui
+            <select value={joueur} onChange={(e) => setJoueur(e.target.value)}>
+              <option value="">Tirage secret, simple villageois</option>
+              {partie.joueurs
+                .filter((j) => j.vivant)
+                .map((j) => (
+                  <option key={j.id} value={j.id}>
+                    {j.nom}
+                  </option>
+                ))}
+            </select>
+          </label>
+          <button className="btn second">Donner le rôle</button>
+        </form>
+      )}
+      <p>Rien ne s’affiche à l’écran. Maintiens le bouton sous la liste pour voir qui l’a reçu.</p>
+    </section>
+  )
+}
+
+function AvantLeVote({ partie, agir }: Omit<Props, "decalage">) {
+  const nom = (id: string) => partie.joueurs.find((j) => j.id === id)?.nom ?? ""
+  const muets = sansVote(partie)
+  const { lisa } = partie
+  const bloque = lisa?.bloques.find((b) => b.tour === partie.tour)
+  const reste = lisa ? BLOCAGES_DE_LISA - lisa.bloques.length : 0
+  const lisaVivante = partie.joueurs.some((j) => j.id === lisa?.joueur && j.vivant)
+  return (
+    <section>
+      <h2>Avant le vote</h2>
+      {muets.length > 0 && (
+        <p className="dire">Ne votent pas : {muets.map((m) => `${nom(m.joueur)} (${m.raison})`).join(", ")}</p>
+      )}
+      {partie.maire && <p>En cas d’égalité, {nom(partie.maire)} tranche.</p>}
+      {lisa && lisaVivante && (bloque || reste > 0) && (
+        <label className="etroite">
+          Après le débat, Lisa bloque le vote de
+          <select value={bloque?.joueur ?? ""} onChange={(e) => agir({ type: "lisa-bloquer", joueur: e.target.value || null })}>
+            <option value="">Personne</option>
+            {partie.joueurs
+              .filter((j) => j.vivant)
+              .map((j) => (
+                <option key={j.id} value={j.id}>
+                  {j.nom}
+                </option>
+              ))}
+          </select>
+        </label>
+      )}
+      {!partie.maire && <p>Pas encore de Maire : note-le dans l’onglet Pouvoirs, avec Lisa.</p>}
+    </section>
+  )
+}
+
 export function OngletSoiree({ partie, decalage, agir }: Props) {
   const [visible, setVisible] = useState(false)
   const [annonce, setAnnonce] = useState("")
@@ -94,6 +178,27 @@ export function OngletSoiree({ partie, decalage, agir }: Props) {
   const vivants = partie.joueurs.filter((j) => j.vivant)
   const nomDuRole = (id: string | null) =>
     id === null ? "Pas de rôle" : id === VILLAGEOIS ? "Villageois" : (partie.roles.find((r) => r.id === id)?.nom ?? "Pas de rôle")
+
+  const duel = etatDuel(partie)
+  /** Ce qui s'ajoute à la carte. Le Maire est public, le reste ne se voit qu'en maintenant. */
+  const secrets = (id: string) =>
+    [
+      nomDuRole(partie.joueurs.find((j) => j.id === id)?.role ?? null),
+      partie.lisa?.joueur === id && "Lisa",
+      partie.duel?.ennemis.includes(id) && duel?.type === "en-cours" && `Pire ennemi, tour ${duel.numero} sur 3`,
+      estImmortel(partie, id) && "Immortel",
+      partie.amoureux?.includes(id) && "Amoureux",
+    ]
+      .filter(Boolean)
+      .join(", ")
+
+  const amants = partie.joueurs.filter((j) => partie.amoureux?.includes(j.id))
+  const survivant = amants.some((j) => !j.vivant) ? amants.find((j) => j.vivant) : undefined
+
+  function annoncerMort(id: string, nom: string) {
+    if (estImmortel(partie, id) && !confirm(`${nom} est immortel ce tour-ci. Annoncer sa mort quand même ?`)) return
+    void agir({ type: "annoncer", joueur: id })
+  }
 
   return (
     <div className="colonnes">
@@ -118,7 +223,8 @@ export function OngletSoiree({ partie, decalage, agir }: Props) {
           {partie.phase === "nuit" && (
             <ol className="appel">
               {partie.roles
-                .filter((r) => r.nuit && r.nombre > 0)
+                .filter((r) => r.nuit === "chaque" || (r.nuit === "premiere" && partie.tour === 1))
+                .filter((r) => vivants.some((j) => j.role === r.id))
                 .map((r) => (
                   <li key={r.id}>
                     <b>{r.nom}</b> {r.texte}
@@ -128,17 +234,20 @@ export function OngletSoiree({ partie, decalage, agir }: Props) {
           )}
         </section>
         {partie.phase === "quete" && <PanneauQuete partie={partie} decalage={decalage} agir={agir} />}
+        {partie.phase === "quete" && <RecompenseDeQuete partie={partie} agir={agir} />}
+        {partie.phase === "assemblee" && <AvantLeVote partie={partie} agir={agir} />}
         <section>
           <h2>
             {vivants.length} {vivants.length > 1 ? "vivants" : "vivant"}
           </h2>
+          {survivant && <p className="dire">{survivant.nom} a perdu son amour et doit mourir aussi.</p>}
           {partie.joueurs.length === 0 && <p>Ajoute les prénoms dans l’onglet Joueurs.</p>}
           <table>
             <tbody>
               {partie.joueurs.map((j) => (
                 <tr key={j.id} className={j.vivant ? "" : "mort"}>
                   <th scope="row">{j.nom}</th>
-                  <td>{visible ? nomDuRole(j.role) : j.vivant ? "" : "Fantôme"}</td>
+                  <td>{visible ? secrets(j.id) : !j.vivant ? "Fantôme" : partie.maire === j.id ? "Maire" : ""}</td>
                   <td className="gestes">
                     {j.vivant ? (
                       <>
@@ -150,7 +259,7 @@ export function OngletSoiree({ partie, decalage, agir }: Props) {
                             Désigner
                           </button>
                         )}
-                        <button onClick={() => agir({ type: "annoncer", joueur: j.id })}>Annoncer sa mort</button>
+                        <button onClick={() => annoncerMort(j.id, j.nom)}>Annoncer sa mort</button>
                       </>
                     ) : (
                       <button onClick={() => agir({ type: "vivant", joueur: j.id, vivant: true })}>Ranimer</button>
@@ -160,7 +269,7 @@ export function OngletSoiree({ partie, decalage, agir }: Props) {
               ))}
             </tbody>
           </table>
-          {partie.joueurs.some((j) => j.role) && <Maintenir voir={setVisible}>Maintenir pour voir les rôles</Maintenir>}
+          {partie.joueurs.length > 0 && <Maintenir voir={setVisible}>Maintenir pour voir les rôles</Maintenir>}
         </section>
       </div>
 

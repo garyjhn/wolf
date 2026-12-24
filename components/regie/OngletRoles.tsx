@@ -16,7 +16,8 @@ function FormulaireRole({ role, agir }: { role: Role | null; agir: Agir }) {
         nom: String(f.get("nom")),
         nombre: Number(f.get("nombre")),
         texte: String(f.get("texte")),
-        nuit: f.get("nuit") === "on",
+        nuit: f.get("nuit") as Role["nuit"],
+        origine: f.get("origine") as Role["origine"],
       },
     })
     if (ok && !role) formulaire.reset()
@@ -35,9 +36,23 @@ function FormulaireRole({ role, agir }: { role: Role | null; agir: Agir }) {
         Pouvoir
         <textarea name="texte" rows={2} defaultValue={role?.texte} maxLength={300} />
       </label>
-      <label className="case">
-        <input name="nuit" type="checkbox" defaultChecked={role?.nuit} /> Appelé la nuit
-      </label>
+      <div className="large duo">
+        <label>
+          Arrive dans la partie
+          <select name="origine" defaultValue={role?.origine ?? "depart"}>
+            <option value="depart">Au départ</option>
+            <option value="quete">En gagnant une quête</option>
+          </select>
+        </label>
+        <label>
+          Appelé la nuit
+          <select name="nuit" defaultValue={role?.nuit ?? "jamais"}>
+            <option value="jamais">Jamais</option>
+            <option value="chaque">Chaque nuit</option>
+            <option value="premiere">La première nuit</option>
+          </select>
+        </label>
+      </div>
       <div className="ligne">
         <button className="btn second">{role ? "Enregistrer" : "Ajouter le rôle"}</button>
         {role && (
@@ -55,7 +70,8 @@ function FormulaireRole({ role, agir }: { role: Role | null; agir: Agir }) {
 }
 
 export function OngletRoles({ partie, agir }: { partie: Partie; agir: Agir }) {
-  const cartes = partie.roles.reduce((total, r) => total + r.nombre, 0)
+  const auDepart = partie.roles.filter((r) => r.origine === "depart")
+  const cartes = auDepart.reduce((total, r) => total + r.nombre, 0)
   const villageois = partie.joueurs.length - cartes
   const distribue = partie.joueurs.some((j) => j.role)
   return (
@@ -63,8 +79,8 @@ export function OngletRoles({ partie, agir }: { partie: Partie; agir: Agir }) {
       <section>
         <h2>Distribuer</h2>
         <p>
-          {partie.joueurs.length} joueurs, {cartes} cartes spéciales
-          {villageois >= 0 ? `, ${villageois} villageois.` : " : il y a trop de cartes."}
+          {partie.joueurs.length} joueurs, {cartes} cartes spéciales au départ
+          {villageois >= 0 ? `, ${villageois} villageois.` : " : il y a trop de cartes."} Les rôles de quête restent de côté.
         </p>
         <button
           className="btn"
