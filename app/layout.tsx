@@ -1,8 +1,8 @@
-import "@fontsource/jost/300.css";
+import "@fontsource/abril-fatface/400.css";
+import "@fontsource/bahiana/400.css";
 import "@fontsource/jost/400.css";
+import "@fontsource/jost/500.css";
 import "@fontsource/jost/600.css";
-import "@fontsource/old-standard-tt/700.css";
-import "@fontsource/stint-ultra-condensed/400.css";
 import "../design/tokens.css";
 import "./globals.css";
 import type { Metadata, Viewport } from "next";
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#060a13" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#000000" };
 
 export default function Racine({ children }: { children: React.ReactNode }) {
   return (

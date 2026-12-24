@@ -59,7 +59,11 @@ export function Musique({ morceau, actif, doux }: { morceau: string; actif: bool
 
   useEffect(() => {
     if (!lecteur) return;
-    if (!actif) return lecteur.pauseVideo();
+    // Ne rien renvoyer ici : React prendrait la réponse du lecteur pour une fonction de nettoyage.
+    if (!actif) {
+      lecteur.pauseVideo();
+      return;
+    }
     if (charge.current !== morceau) {
       charge.current = morceau;
       lecteur.loadVideoById(morceau);

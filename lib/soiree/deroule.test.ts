@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { QUETES } from "../game/quetes";
-import { ETAPES, ecran } from "./deroule";
+import { ETAPES, plans } from "./deroule";
+import { MORCEAUX, morceau } from "./musique";
 
 const suite = (tour: number) => ETAPES.filter((e) => e.tour === tour).map((e) => e.phase);
+const tousLesPlans = () => ETAPES.flatMap((e) => (e.phase === "quete" ? QUETES.flatMap((q) => plans(e, q.id)) : plans(e, null)));
 
 describe("déroulé", () => {
   it("ouvre par l'arrivée, les règles, les cartes et les présentations", () => {
@@ -15,9 +17,22 @@ describe("déroulé", () => {
     expect(Math.max(...ETAPES.map((e) => e.tour))).toBe(6);
   });
 
-  it("tient en trois lignes par écran, quêtes comprises", () => {
-    for (const q of QUETES) expect(ecran({ phase: "quete", tour: 1 }, q.id).lignes.length).toBeLessThanOrEqual(3);
-    for (const e of ETAPES) expect(ecran(e, null).lignes.length).toBeLessThanOrEqual(3);
+  it("ouvre chaque jour par un carton, l'annonce de la quête puis sa règle avec le chrono", () => {
+    const [carton, annonce, regle] = plans({ phase: "quete", tour: 2 }, "scelles");
+    expect(carton).toMatchObject({ type: "carton", texte: "Jour 2" });
+    expect(annonce).toMatchObject({ type: "scene", scene: "quete", bas: "Les trois scellés" });
+    expect(regle).toMatchObject({ type: "regle", chrono: true });
+  });
+
+  it("tient en trois lignes par règle, et propose au moins 6 quêtes", () => {
+    for (const p of tousLesPlans()) if (p.type === "regle") expect(p.lignes.length).toBeLessThanOrEqual(3);
     expect(QUETES.length).toBeGreaterThanOrEqual(6);
+  });
+
+  it("se tait sur le carton noir et fait entendre les loups à leur conseil", () => {
+    const [carton] = plans({ phase: "quete", tour: 1 }, "objets");
+    const conseil = plans({ phase: "nuit", tour: 1 }, null).at(-1)!;
+    expect(morceau("quete", carton, false, false)).toBe("");
+    expect(morceau("nuit", conseil, false, false)).toBe(MORCEAUX.loups);
   });
 });

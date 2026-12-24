@@ -1,125 +1,94 @@
-/* Suit DESIGN.md. Les variables (couleurs, polices, lumière par phase) sont dans design/tokens.css. */
+/* Suit DESIGN.md. Les couleurs, les polices et les trois lumières sont dans design/tokens.css. */
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html { background: var(--nuit); color-scheme: dark; }
-body { color: var(--creme); font: 400 1.0625rem/1.4 var(--texte); -webkit-font-smoothing: antialiased; }
+html { background: #000; color-scheme: dark; }
+body { color: var(--papier); font: 400 1.0625rem/1.4 var(--texte); -webkit-font-smoothing: antialiased; }
 ::selection { background: var(--feu); color: var(--encre); }
 :focus-visible { outline: 2px solid var(--feu); outline-offset: 3px; }
-h1, h2 { font: 400 3.25rem/0.95 var(--titre); text-transform: uppercase; letter-spacing: 0.01em; text-wrap: balance; }
-h2 { font-size: 2.125rem; }
+h1, h2 { font: 400 3.25rem/0.9 var(--titre); text-transform: uppercase; text-wrap: balance; }
 ul, ol { list-style: none; }
-button, input { font: inherit; color: inherit; }
+button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; border: 0; background: none; -webkit-tap-highlight-color: transparent; }
 button:disabled { cursor: default; opacity: 0.45; }
-.gravure { font: 700 1.1rem/1.2 var(--gravure); text-transform: uppercase; letter-spacing: 0.14em; }
 
-/* Boutons : angles de planche coupée, un seul bouton plein par écran. */
-.btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  min-height: 56px;
-  padding: 8px 26px;
-  border-radius: 4px;
-  font-weight: 600;
-  font-size: 1.125rem;
-  text-align: center;
-  text-decoration: none;
-  color: var(--creme);
-  box-shadow: inset 0 0 0 1px var(--brume);
-  transition: transform var(--t-doigt) var(--sort), background-color var(--t-doigt);
+/* La présentation : une bande de cinéma 2,35:1 dans du noir, comme le générique. */
+.presentation { position: fixed; inset: 0; overflow: hidden; background: #000; text-align: center; }
+.bande { position: absolute; inset: 0; margin: auto; width: min(100vw, 100vh * 1300 / 552); height: fit-content; aspect-ratio: 1300 / 552; overflow: hidden; background: var(--encre); container-type: inline-size; }
+.bande::after { content: ""; position: absolute; inset: 0; z-index: 2; background: url("../design/scenes/grain.png") 0 0 / 512px; pointer-events: none; animation: grain 0.5s steps(1) infinite; }
+@keyframes grain { 0% { background-position: 0 0; } 25% { background-position: 190px 74px; } 50% { background-position: -88px 210px; } 75% { background-position: 311px -130px; } }
+.bande[data-plan="carton"]::after { display: none; }
+.bande[data-plan="carton"] { background: #000; }
+.decor, .bande > .village { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.decor { animation: recule 6s steps(48) both; }
+@keyframes recule { from { transform: scale(1.07); } to { transform: none; } }
+.lumiere { position: absolute; inset: 0; background: radial-gradient(75% 90% at 50% 45%, var(--coeur), var(--milieu) 52%, var(--bord)); }
+
+/* Le texte, posé par-dessus l'action comme les crédits du générique. */
+.credit { position: absolute; z-index: 3; left: 0; right: 0; top: var(--y, 50%); transform: translate(var(--x, 0), -50%); font-size: 7.6cqw; line-height: 0.9; padding: 0.2em 0; pointer-events: none; animation: lames 0.55s steps(6) 0.25s both; }
+.credit small { display: block; font-size: 0.42em; line-height: 1.15; }
+@keyframes lames {
+  from { -webkit-mask: repeating-linear-gradient(#000 0 0, #0000 0 0.16em); mask: repeating-linear-gradient(#000 0 0, #0000 0 0.16em); }
+  30% { -webkit-mask: repeating-linear-gradient(#000 0 0.04em, #0000 0.04em 0.16em); mask: repeating-linear-gradient(#000 0 0.04em, #0000 0.04em 0.16em); }
+  65% { -webkit-mask: repeating-linear-gradient(#000 0 0.1em, #0000 0.1em 0.16em); mask: repeating-linear-gradient(#000 0 0.1em, #0000 0.1em 0.16em); }
+  to { -webkit-mask: repeating-linear-gradient(#000 0 0.16em, #0000 0.16em 0.16em); mask: repeating-linear-gradient(#000 0 0.16em, #0000 0.16em 0.16em); }
 }
-.btn:not(:disabled):active { transform: translateY(1px) scale(0.985); }
-.btn.plein { background: var(--feu); color: var(--encre); box-shadow: none; }
-@media (hover: hover) { .btn.plein:not(:disabled):hover { background: #f7b36e; } .btn:not(.plein):not(:disabled):hover { background: var(--lune); } }
+.credit.haut { font-size: 6cqw; }
 
-/* Chrono */
-.chrono { display: grid; justify-items: center; gap: 0.08em; font: 400 1em/0.9 var(--titre); text-align: center; border-radius: 10px; padding: 0.04em 0.16em; }
+/* La victime : le prénom s'écrit dans la lune. */
+.credit.lune { color: var(--encre); font-size: min(9.4cqw, 62cqw / var(--lettres)); }
+.credit.lune small { font-size: 2.6cqw; }
+.camps { position: absolute; z-index: 3; right: 3cqw; bottom: 3cqw; display: flex; gap: 1cqw; }
+.camp { font: 400 1.9cqw/1 var(--gravure); letter-spacing: 0.1em; text-transform: uppercase; padding: 1cqw 2cqw; background: var(--papier); color: var(--encre); }
+.camp[data-camp="loups"] { background: var(--rouge); color: var(--papier); }
+
+/* Le carton noir : « Jour 2 ». */
+.carton { position: absolute; inset: 0; display: grid; place-content: center; font: 400 3cqw/1 var(--gravure); letter-spacing: 0.1em; text-transform: uppercase; }
+.carton svg { width: 7.6em; margin: 0.35em auto 0; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+
+/* La règle à gauche, le chrono à droite, au-dessus des coureurs. */
+.regle { position: absolute; z-index: 3; inset: 4% 6% 16%; display: flex; align-items: center; justify-content: center; gap: 4cqw; }
+.regle > div:first-child { min-width: 0; max-width: 60cqw; }
+.regle h2 { font-size: 6.4cqw; }
+.regle ol { margin-top: 1.6cqw; font: 500 2.3cqw/1.25 var(--texte); }
+.regle li + li { margin-top: 0.6cqw; }
+.regle .gain { margin-top: 2cqw; font: 400 1.7cqw/1.3 var(--gravure); letter-spacing: 0.06em; text-wrap: balance; }
+.regle:has(.chrono) > div:first-child { flex: 1; }
+.regle > .chrono { flex: none; font-size: 17cqw; }
+
+/* La grille des objets. */
+.quete-jeu { position: absolute; z-index: 3; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2cqw; }
+.quete-jeu h2 { font-size: 4.6cqw; }
+.quete-jeu .contenu { display: flex; align-items: center; justify-content: center; gap: 4cqw; }
+.quete-jeu .chrono { font-size: 12cqw; }
+.grille { display: grid; grid-template-columns: repeat(4, 13.5cqw); gap: 0.8cqw; }
+.grille li { height: 8.4cqw; display: grid; place-items: center; background: var(--papier); color: var(--encre); font: 400 3.4cqw/1 var(--titre); text-transform: uppercase; }
+.grille li:empty { background: #0b070966; }
+
+/* Chrono : quatre chiffres sans deux-points, chacun dans sa case. */
+.chrono { display: grid; justify-items: center; font-family: var(--titre); line-height: 0.86; padding: 0 0.06em; }
 .chrono .chiffres { display: flex; }
 .chrono .chiffres span { width: 0.42em; }
-.chrono .chiffres span:nth-child(3) { margin-left: 0.22em; }
-.chrono .filet { width: 1.5em; height: auto; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
-.chrono small { font: 700 max(14px, 0.09em)/1.4 var(--gravure); text-transform: uppercase; letter-spacing: 0.14em; }
+.chrono .chiffres span:nth-child(3) { margin-left: 0.16em; }
+.chrono small { font: 400 max(14px, 0.09em)/1.6 var(--gravure); letter-spacing: 0.1em; text-transform: uppercase; }
 .chrono.pause .chiffres { opacity: 0.5; }
-.chrono.fini { font-size: 0.55em; text-transform: uppercase; }
-.chrono.inverse { background: var(--encre); color: var(--parchemin); }
+.chrono.fini { font-size: 8cqw; text-transform: uppercase; }
+.chrono.inverse { background: var(--papier); color: var(--encre); }
 
-/* Présentation : tout se mesure à la largeur et à la hauteur de la salle. */
-.presentation { position: fixed; inset: 0; overflow: hidden; container-type: size; background: var(--nuit); text-align: center; }
-.village { position: absolute; inset: 0; width: 100%; height: 100%; }
-.village :is(stop, path, rect, circle, ellipse, text) { transition: fill var(--t-nuit) var(--aller), stop-color var(--t-nuit) var(--aller), opacity var(--t-nuit) var(--aller); }
-.village .prenom { font: 400 27px var(--titre); fill: var(--creme); text-anchor: middle; letter-spacing: 0.02em; }
-.village .prenom.mort { fill: var(--brume); opacity: 0.75; }
-.village .bois, .village .bois use { fill: var(--arbres-loin); }
-.village .socle { fill: #030203; }
-.village .place { cursor: pointer; }
-[data-phase="ouverture"] .bois, [data-phase="conseil"] .bois { opacity: 0; }
-
-/* Les ombres : toutes les vivantes ont les mêmes yeux (DESIGN.md, « The Same Eyes Rule »). */
-.ombre { --corps: #030203; --blanc: #f6efe6; --iris: #c4574f; }
+/* Les ombres des joueurs : toutes ont les mêmes yeux (DESIGN.md, « The Same Eyes Rule »). */
+.ombre { --corps: var(--encre); --blanc: var(--papier); }
 .ombre .corps { fill: var(--corps); }
-.ombre .ferme { fill: none; stroke: var(--blanc); stroke-width: 3; stroke-linecap: round; opacity: 0; transition: opacity 0.3s; }
-.ombre .ouvert { transform-box: fill-box; transform-origin: center; animation: cligne 5s var(--d) infinite; }
-.ombre .iris { transform: translateX(var(--rx, 0px)); transition: transform 0.5s var(--sort); }
-@keyframes cligne { 0%, 95%, 100% { transform: scaleY(1); } 97.5% { transform: scaleY(0.06); } }
-/* La nuit, les yeux se ferment un par un, puis trois paires rouges s'allument. */
-[data-phase="conseil"] .ombre .ouvert { animation: fermer 0.35s var(--f) forwards; }
-[data-phase="conseil"] .ombre .ferme { opacity: 0.45; transition-delay: var(--f); }
-@keyframes fermer { to { transform: scaleY(0); } }
-.ombre.fantome { --corps: #9db4cf; --blanc: #060a13; opacity: 0.62; mask: url(#fondu); }
-.ombre.fantome .iris { display: none; }
-.yeux-loups { fill: #ff3b30; opacity: 0; transition: opacity 0.6s; }
-[data-phase="conseil"] .yeux-loups { opacity: 1; transition-delay: 3s; }
-.titre-scene { position: absolute; inset: 4cqh max(4cqw, 228px) auto; display: grid; justify-items: center; gap: 1cqh; }
-.titre-scene h1 { font-size: min(8.4cqw, 15cqh); }
-.titre-scene p { font-size: min(2.2cqw, 3.6cqh); }
-.presentation[data-phase="reveil"] .titre-scene, .presentation[data-phase="reveil"] .coin-code { color: var(--encre); }
-.coin-code { position: absolute; right: 2cqw; top: 2cqh; font: 700 max(16px, 1.6cqw) var(--gravure); letter-spacing: 0.14em; z-index: 3; }
+.ombre .ouvert { fill: var(--blanc); transform-box: fill-box; transform-origin: center; animation: cligne 6s var(--d) infinite steps(1); }
+@keyframes cligne { 0%, 94%, 100% { transform: none; } 95.5% { transform: scaleY(0.35); } 97% { transform: scaleY(0.05); } 98.5% { transform: scaleY(0.5); } }
+.ombre.fantome { --corps: var(--brume); --blanc: var(--nuit); opacity: 0.62; mask: url(#fondu); }
+.village .prenom { font: 400 34px var(--titre); fill: var(--papier); text-anchor: middle; text-transform: uppercase; }
+.village .prenom.mort { fill: var(--brume); opacity: 0.6; }
+.village .place { cursor: pointer; }
+.village .place.visee .prenom { fill: var(--feu); }
 
-/* L'écran des règles : parchemin, encre, trois lignes au plus. */
-.parchemin { position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: center; gap: 6cqw; padding: 6cqh 6cqw; background: var(--parchemin); color: var(--encre); animation: entrer 0.7s var(--sort) both; }
-.parchemin h1 { font-size: min(9cqw, 17cqh); max-width: calc(100cqw - 460px); margin-inline: auto; }
-.parchemin ol { margin-top: 5cqh; display: grid; gap: 3cqh; font-size: min(3.2cqw, 5.6cqh); line-height: 1.2; }
-.parchemin > div { min-width: 0; }
-.parchemin > .chrono { font-size: min(15cqw, 32cqh); flex: none; }
-/* Chrono à gauche : il reste sous le lecteur YouTube (200 px, en haut à gauche), le texte à droite. */
-.parchemin:has(> .chrono) { flex-direction: row-reverse; }
-.parchemin .gain { margin-top: 5cqh; font-size: min(2.2cqw, 3.8cqh); }
-.parchemin .pied { margin-top: 5cqh; }
-@keyframes entrer { from { opacity: 0; } }
-
-.quete-jeu { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5cqh; padding: 4cqh 4cqw; background: var(--parchemin); color: var(--encre); }
-.quete-jeu h1 { font-size: min(6cqw, 11cqh); }
-.quete-jeu .contenu { display: flex; align-items: center; justify-content: center; gap: 5cqw; }
-.quete-jeu .chrono { font-size: min(19cqw, 36cqh); }
-.quete-jeu .contenu:has(.grille) .chrono { font-size: min(11cqw, 22cqh); }
-.grille { display: grid; grid-template-columns: repeat(4, min(13cqw, 24cqh)); gap: 1.6cqh; }
-.grille li { aspect-ratio: 3 / 2; display: grid; place-items: center; border-radius: 4px; background: var(--creme); border: 0.4cqh solid var(--encre); font: 400 min(3.4cqw, 6cqh)/1 var(--titre); }
-.grille li:empty { background: none; border-style: dashed; }
-
-/* Le carton noir : les morts. */
-.carton { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4cqh; background: var(--nuit); }
-.carton h1 { font-size: min(13cqw, 26cqh); }
-.carton p { font-size: min(3cqw, 5cqh); color: var(--brume); }
-.carton .camp { font: 700 min(3.4cqw, 6cqh) var(--gravure); letter-spacing: 0.14em; text-transform: uppercase; padding: 1.5cqh 3cqw; border-radius: 4px; background: var(--creme); color: var(--encre); }
-.carton .camp[data-camp="loups"] { background: var(--loup); color: var(--creme); }
-.carton > * { animation: entrer 0.2s 0.9s both; }
-.carton > h1 { animation-delay: 0.1s; }
-
-.sono { position: absolute; z-index: 3; left: 12px; top: 12px; width: 200px; height: 200px; border-radius: 4px; overflow: hidden; }
+.sono { position: absolute; z-index: 4; left: 8px; top: 8px; width: 200px; height: 200px; overflow: hidden; }
+/* Quand le texte est à gauche (annonce de la quête, règle avec chrono), le lecteur passe à droite. */
+.presentation:has([data-scene="quete"]) .sono, .presentation:has(.regle .chrono) .sono { left: auto; right: 8px; }
 .sono iframe { width: 100%; height: 100%; border: 0; }
-.lancer { position: absolute; z-index: 4; right: 3cqw; bottom: 3cqh; width: auto; }
-
-@media (max-aspect-ratio: 1/1) {
-  .parchemin, .parchemin:has(> .chrono), .quete-jeu .contenu { flex-direction: column; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition-duration: 1ms !important; }
-}
-
-/* Cabanes : on peut les toucher. */
-.village .cabane { cursor: pointer; }
+.lancer { position: absolute; z-index: 6; right: 3vw; bottom: 3vh; min-height: 56px; padding: 0 28px; border-radius: 4px; background: var(--papier); color: var(--encre); font-weight: 600; }
 
 /* La régie, en bas, qui s'efface quand on ne touche à rien. */
 .regie { position: absolute; z-index: 5; inset: auto 0 0; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px; transition: opacity 0.6s; }
@@ -127,16 +96,14 @@ button:disabled { cursor: default; opacity: 0.45; }
 .calme .regie:has(:focus-visible), .calme .regie:has(.panneau) { opacity: 1; }
 .calme { cursor: none; }
 .barre-regie, .panneau { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; padding: 8px; border-radius: 10px; background: #060a13eb; color: var(--creme); }
-.regie :is(button, select, input) { width: auto; min-height: 44px; padding: 6px 14px; border: 0; border-radius: 4px; background: var(--lune); color: var(--creme); font: inherit; font-size: 1rem; }
+.regie :is(button, select, input) { width: auto; min-height: 44px; padding: 6px 14px; border: 0; border-radius: 4px; background: var(--trait); color: var(--creme); font-size: 1rem; }
 .regie .suivant { background: var(--feu); color: var(--encre); font-weight: 600; min-width: 72px; }
 .regie input { width: 90px; }
 .regie form { display: flex; flex-wrap: wrap; gap: 6px; }
+.regie .position { color: var(--brume); font-variant-numeric: tabular-nums; min-width: 3ch; }
 .panneau label { display: grid; gap: 6px; color: var(--brume); }
-.panneau textarea { width: 260px; max-height: 50cqh; padding: 8px 10px; border: 1px solid var(--lune); border-radius: 4px; background: var(--cabane); color: var(--creme); font: inherit; }
-.choix-camp { display: flex; gap: 12px; }
-.choix-camp .btn, .carton .retour { width: auto; }
-.carton .retour { position: absolute; right: 2cqw; bottom: 12cqh; opacity: 0.7; }
+.panneau textarea { width: 260px; max-height: 50vh; padding: 8px 10px; border: 1px solid var(--trait); border-radius: 4px; background: var(--cabane); color: var(--creme); }
 
-.presentation[data-phase="reveil"] .titre-scene { color: var(--encre); }
-.presentation[data-vainqueur="loups"] { --ciel-haut: #110102; --ciel-bas: #a3141a; --halo: #c5222d; }
-.presentation[data-vainqueur="loups"] h1 { color: var(--creme); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition-duration: 1ms !important; }
+}

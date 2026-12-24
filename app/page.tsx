@@ -1,15 +1,18 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type CSSProperties } from "react";
 import { Chrono, ajouter, basculer, lancer, useReste, type Timer } from "@/components/Chrono";
 import { Musique } from "@/components/Musique";
+import { Decor } from "@/components/Decor";
 import { Village } from "@/components/Village";
 import { QUETES } from "@/lib/game/quetes";
-import { ETAPES, NOM_PHASE, ecran } from "@/lib/soiree/deroule";
+import { ETAPES, NOM_PHASE, plans, type Lumiere, type Plan } from "@/lib/soiree/deroule";
 import { morceau } from "@/lib/soiree/musique";
 
 interface Soiree {
   i: number;
+  /** Plan affiché dans l'étape. */
+  v: number;
   /** Prénoms saisis sur cet ordinateur : ils ne sont jamais dans le repo. */
   noms: string[];
   morts: number[];
@@ -22,7 +25,7 @@ interface Soiree {
   son: boolean;
 }
 
-const DEBUT: Soiree = { i: 0, noms: Array(13).fill(""), morts: [], quetes: {}, grille: [], grilleCachee: false, timer: null, fin: null, son: true };
+const DEBUT: Soiree = { i: 0, v: 0, noms: Array(13).fill(""), morts: [], quetes: {}, grille: [], grilleCachee: false, timer: null, fin: null, son: true };
 const CLE = "lg:soiree";
 
 function melanger<T>(liste: T[]): T[] {
@@ -43,21 +46,45 @@ function queteDuTour(s: Soiree, tour: number): string {
 
 /** Entrer dans une étape : la quête du tour est fixée, le chrono repart de zéro. */
 function aller(s: Soiree, i: number): Soiree {
-  if (i < 0 || i >= ETAPES.length || (i === s.i && !s.fin)) return s;
+  if (i < 0 || i >= ETAPES.length) return s;
   const { phase, tour } = ETAPES[i];
-  const suite: Soiree = { ...s, i, timer: null, fin: null };
+  const suite: Soiree = { ...s, i, v: 0, timer: null, fin: null };
   if (phase !== "quete") return suite;
   const id = queteDuTour(s, tour);
   const objets = QUETES.find((q) => q.id === id)?.objets;
   return { ...suite, quetes: { ...s.quetes, [tour]: id }, grille: objets ? melanger(objets) : [], grilleCachee: false };
 }
 
+const plansDe = (s: Soiree, i: number) => plans(ETAPES[i], ETAPES[i].phase === "quete" ? queteDuTour(s, ETAPES[i].tour) : null);
+
+/** La flèche : plan suivant, sinon étape suivante. En arrière, on revient sur le dernier plan. */
+function avancer(s: Soiree, pas: 1 | -1): Soiree {
+  if (s.fin) return { ...s, fin: null };
+  const v = s.v + pas;
+  if (v >= 0 && v < plansDe(s, s.i).length) return { ...s, v };
+  if (pas > 0) return aller(s, s.i + 1);
+  if (s.i === 0) return s;
+  const avant = aller(s, s.i - 1);
+  return { ...avant, v: plansDe(avant, avant.i).length - 1 };
+}
+
+const FIN = {
+  village: { type: "scene", scene: "libre", haut: "Le village", bas: "a gagné", y: "74%" },
+  loups: { type: "scene", scene: "conseil", haut: "Les loups", bas: "ont gagné", y: "60%" },
+} satisfies Record<string, Plan>;
+
+interface Annonce {
+  nom: string;
+  quand: string;
+  camp: "loups" | "village" | null;
+}
+
 export default function Presentation() {
   const [s, setS] = useState<Soiree | null>(null);
   const [lancee, setLancee] = useState(false);
-  /** `null` : on suit l'étape (parchemin s'il y a des règles). */
-  const [vueForcee, setVueForcee] = useState<"parchemin" | "village" | null>(null);
-  const [annonce, setAnnonce] = useState<{ nom: string; camp: "loups" | "village" | null } | null>(null);
+  /** Le village affiché à la demande, par-dessus le plan en cours. */
+  const [village, setVillage] = useState(false);
+  const [annonce, setAnnonce] = useState<Annonce | null>(null);
   const [panneau, setPanneau] = useState<"joueurs" | "chrono" | "fin" | null>(null);
   const [regie, setRegie] = useState(true);
   const reste = useReste(s?.timer ?? null);
@@ -74,15 +101,17 @@ export default function Presentation() {
   }, [s]);
 
   const changer = useCallback((f: (s: Soiree) => Soiree) => setS((s) => s && f(s)), []);
+  const fermer = useCallback(() => {
+    setVillage(false);
+    setAnnonce(null);
+    setPanneau(null);
+  }, []);
   const naviguer = useCallback(
-    (pas: number) => {
-      setVueForcee(null);
-      setAnnonce(null);
-      setPanneau(null);
-      changer((s) => aller(s, s.fin ? s.i : s.i + pas));
-      changer((s) => (s.fin ? { ...s, fin: null } : s));
+    (pas: 1 | -1) => {
+      fermer();
+      changer((s) => avancer(s, pas));
     },
-    [changer],
+    [changer, fermer],
   );
 
   // La barre du présentateur disparaît quand on ne touche à rien.
@@ -109,7 +138,7 @@ export default function Presentation() {
       if ((e.target as HTMLElement).closest("input, textarea, select")) return;
       if (e.key === "ArrowRight" || e.key === "PageDown") naviguer(1);
       else if (e.key === "ArrowLeft" || e.key === "PageUp") naviguer(-1);
-      else if (e.key === "v") setVueForcee((v) => (v === "village" ? "parchemin" : "village"));
+      else if (e.key === "v") setVillage((v) => !v);
       else if (e.key === "m") changer((s) => ({ ...s, son: !s.son }));
       else if (e.key === "p") changer((s) => (s.timer ? { ...s, timer: basculer(s.timer) } : s));
       else if (e.key === "Escape") {
@@ -125,91 +154,103 @@ export default function Presentation() {
 
   const etape = ETAPES[s.i];
   const queteId = etape.phase === "quete" ? queteDuTour(s, etape.tour) : null;
-  const quete = QUETES.find((q) => q.id === queteId);
-  const e = ecran(etape, queteId);
-  const parchemin = e.lignes.length > 0 && (vueForcee ?? "parchemin") === "parchemin" && !s.fin && !annonce;
-  const enQuete = etape.phase === "quete" && !s.fin && !annonce;
-  // La lumière derrière les ombres. Les yeux ne se ferment que lorsque le village est à l'écran.
-  const lumiere = s.fin
-    ? s.fin === "village" ? "reveil" : "conseil"
-    : etape.phase === "nuit" ? (parchemin ? "nuit" : "conseil")
-    : etape.phase === "reveil" ? "reveil"
-    : etape.phase === "quete" ? "libre"
-    : etape.tour === 0 ? "ouverture"
-    : "assemblee";
+  const liste = plansDe(s, s.i);
+  const rang = Math.min(s.v, liste.length - 1);
+  const plan: Plan = s.fin ? FIN[s.fin] : village ? { type: "village", titre: "Le village" } : liste[rang];
+  const enQuete = etape.phase === "quete" && !s.fin;
+  const lumiere: Lumiere = plan.type === "regle" ? plan.lumiere : "bleu";
 
   const toucher = (id: string) => {
     const n = Number(id);
     const mort = s.morts.includes(n);
     changer((s) => ({ ...s, morts: mort ? s.morts.filter((m) => m !== n) : [...s.morts, n] }));
-    setAnnonce(mort ? null : { nom: s.noms[n] || "Un villageois", camp: null });
+    setAnnonce(mort ? null : { nom: s.noms[n] || "Un villageois", quand: etape.phase === "reveil" ? "Cette nuit" : "Le village a chassé", camp: null });
   };
 
   return (
-    <main className={`presentation ${regie ? "" : "calme"}`} data-phase={lumiere} data-vainqueur={s.fin ?? undefined}>
-      <Village joueurs={s.noms.map((nom, n) => ({ id: String(n), nom, vivant: !s.morts.includes(n) }))} toucher={toucher} />
-
-      {!parchemin && !annonce && !(enQuete && (s.timer || s.grille.length)) && (
-        <header className="titre-scene">
-          <h1>{s.fin ? (s.fin === "loups" ? "Les loups ont gagné" : "Le village a gagné") : e.village}</h1>
-          {!s.fin && etape.tour > 0 && <p className="gravure">Tour {etape.tour}</p>}
-        </header>
-      )}
-
-      {parchemin && (
-        <section className="parchemin" key={`${s.i}-${queteId}`}>
-          <div>
-            <h1>{e.titre}</h1>
-            <ol>
-              {e.lignes.map((ligne) => (
-                <li key={ligne}>{ligne}</li>
-              ))}
-            </ol>
-            {quete?.gain && <p className="gain gravure">{quete.gain}</p>}
-          </div>
-          {enQuete && <Chrono timer={s.timer} />}
-        </section>
-      )}
-
-      {!parchemin && enQuete && Boolean(s.timer || s.grille.length) && (
-        <section className="quete-jeu">
-          <h1>{quete?.nom}</h1>
-          <div className="contenu">
-            {s.grille.length > 0 && (
-              <ul className="grille">
-                {s.grille.map((objet) => (
-                  <li key={objet}>{s.grilleCachee ? "" : objet}</li>
-                ))}
-              </ul>
-            )}
-            <Chrono timer={s.timer} />
-          </div>
-        </section>
-      )}
-
-      {annonce && (
-        <div className="carton">
-          <p>Le village a perdu</p>
-          <h1>{annonce.nom}</h1>
-          {annonce.camp ? (
-            <div className="camp" data-camp={annonce.camp}>{annonce.camp === "loups" ? "Loup-garou" : "Village"}</div>
-          ) : (
-            <div className="choix-camp">
-              <button type="button" className="btn" onClick={() => setAnnonce({ ...annonce, camp: "village" })}>
-                Du village
-              </button>
-              <button type="button" className="btn" onClick={() => setAnnonce({ ...annonce, camp: "loups" })}>
-                Loup-garou
-              </button>
+    <main className={`presentation ${regie ? "" : "calme"}`}>
+      <div className="bande" data-plan={annonce ? "victime" : plan.type} data-scene={!annonce && plan.type === "scene" ? plan.scene : undefined} data-lumiere={lumiere}>
+        {annonce ? (
+          <>
+            <Decor scene="victime" />
+            <h1 className="credit lune" style={{ "--y": "47.4%", "--x": "8.5%", "--lettres": Math.max(6, ...annonce.nom.split(" ").map((m) => m.length)) } as CSSProperties}>
+              <small>{annonce.quand}</small>
+              {annonce.nom}
+            </h1>
+            <div className="camps">
+              {annonce.camp ? (
+                <span className="camp" data-camp={annonce.camp}>
+                  {annonce.camp === "loups" ? "Loup-garou" : "Du village"}
+                </span>
+              ) : (
+                <>
+                  <button type="button" className="camp" onClick={() => setAnnonce({ ...annonce, camp: "village" })}>
+                    Du village
+                  </button>
+                  <button type="button" className="camp" data-camp="loups" onClick={() => setAnnonce({ ...annonce, camp: "loups" })}>
+                    Loup-garou
+                  </button>
+                </>
+              )}
             </div>
-          )}
-          <button type="button" className="btn retour" onClick={() => setAnnonce(null)}>
-            Revenir au village
-          </button>
-        </div>
-      )}
+          </>
+        ) : plan.type === "carton" ? (
+          <p className="carton">
+            {plan.texte}
+            <svg viewBox="0 0 200 20" aria-hidden="true">
+              <path d="M4 10h70M126 10h70M100 3l7 7-7 7-7-7zM82 10c0-7 8-7 8 0s-8 7-8 0zM118 10c0-7-8-7-8 0s8 7 8 0zM4 10l8-5M4 10l8 5M196 10l-8-5M196 10l-8 5" />
+            </svg>
+          </p>
+        ) : plan.type === "scene" ? (
+          <>
+            <Decor key={plan.scene} scene={plan.scene} />
+            <h1 className="credit" key={plan.bas} style={{ "--y": plan.y, "--x": plan.x } as CSSProperties}>
+              <small>{plan.haut}</small>
+              {plan.bas}
+            </h1>
+          </>
+        ) : plan.type === "regle" ? (
+          <>
+            {plan.chrono ? <Decor scene="chrono" /> : <div className="lumiere" />}
+            <section className="regle" key={plan.titre}>
+              <div>
+                <h2>{plan.titre}</h2>
+                <ol>
+                  {plan.lignes.map((ligne) => (
+                    <li key={ligne}>{ligne}</li>
+                  ))}
+                </ol>
+                {plan.gain && <p className="gain">{plan.gain}</p>}
+              </div>
+              {plan.chrono && <Chrono timer={s.timer} />}
+            </section>
+          </>
+        ) : plan.type === "grille" ? (
+          <>
+            <Decor scene="chrono" />
+            <section className="quete-jeu">
+              <h2>{plan.titre}</h2>
+              <div className="contenu">
+                <ul className="grille">
+                  {s.grille.map((objet) => (
+                    <li key={objet}>{s.grilleCachee ? "" : objet}</li>
+                  ))}
+                </ul>
+                <Chrono timer={s.timer} />
+              </div>
+            </section>
+          </>
+        ) : (
+          <>
+            <Village joueurs={s.noms.map((nom, n) => ({ id: String(n), nom, vivant: !s.morts.includes(n) }))} toucher={toucher} />
+            <h1 className="credit haut" key={plan.titre} style={{ "--y": "12%" } as CSSProperties}>
+              {plan.titre}
+            </h1>
+          </>
+        )}
+      </div>
 
-      {lancee && <Musique morceau={morceau(etape.phase, parchemin, Boolean(annonce), Boolean(s.fin))} actif={s.son} doux={reste !== null && reste <= 10 && s.timer?.finA !== null} />}
+      {lancee && <Musique morceau={morceau(etape.phase, plan, Boolean(annonce), Boolean(s.fin))} actif={s.son && morceau(etape.phase, plan, Boolean(annonce), Boolean(s.fin)) !== ""} doux={reste !== null && reste <= 10 && s.timer?.finA !== null} />}
 
       {!lancee ? (
         <button
@@ -253,8 +294,7 @@ export default function Presentation() {
                 onClick={() => {
                   if (!confirm("Recommencer la soirée depuis l'arrivée ?")) return;
                   changer((s) => ({ ...DEBUT, noms: s.noms, son: s.son }));
-                  setPanneau(null);
-                  setVueForcee(null);
+                  fermer();
                 }}
               >
                 Recommencer
@@ -263,7 +303,7 @@ export default function Presentation() {
           )}
 
           <div className="barre-regie">
-            <button type="button" aria-label="Étape précédente" disabled={s.i === 0} onClick={() => naviguer(-1)}>
+            <button type="button" aria-label="Précédent" disabled={s.i === 0 && rang === 0} onClick={() => naviguer(-1)}>
               ←
             </button>
             <select
@@ -271,8 +311,7 @@ export default function Presentation() {
               value={s.i}
               onChange={(ev) => {
                 ev.target.blur();
-                setVueForcee(null);
-                setAnnonce(null);
+                fermer();
                 changer((s) => aller(s, Number(ev.target.value)));
               }}
             >
@@ -283,14 +322,15 @@ export default function Presentation() {
                 </option>
               ))}
             </select>
-            <button type="button" className="suivant" aria-label="Étape suivante" disabled={s.i === ETAPES.length - 1} onClick={() => naviguer(1)}>
+            <span className="position">
+              {rang + 1}/{liste.length}
+            </span>
+            <button type="button" className="suivant" aria-label="Suivant" disabled={s.i === ETAPES.length - 1 && rang === liste.length - 1} onClick={() => naviguer(1)}>
               →
             </button>
-            {e.lignes.length > 0 && (
-              <button type="button" onClick={() => setVueForcee(parchemin ? "village" : "parchemin")}>
-                {parchemin ? (quete?.objets ? "La grille" : "Le village") : "Les règles"}
-              </button>
-            )}
+            <button type="button" aria-pressed={village} onClick={() => (setAnnonce(null), setVillage(!village))}>
+              {village ? "Revenir" : "Le village"}
+            </button>
             {enQuete && (
               <>
                 <select
@@ -300,8 +340,8 @@ export default function Presentation() {
                     const id = ev.target.value;
                     ev.target.blur();
                     const objets = QUETES.find((q) => q.id === id)?.objets;
-                    setVueForcee(null);
-                    changer((s) => ({ ...s, quetes: { ...s.quetes, [etape.tour]: id }, grille: objets ? melanger(objets) : [], grilleCachee: false, timer: null }));
+                    fermer();
+                    changer((s) => ({ ...s, v: Math.min(s.v, 1), quetes: { ...s.quetes, [etape.tour]: id }, grille: objets ? melanger(objets) : [], grilleCachee: false, timer: null }));
                   }}
                 >
                   {QUETES.map((q) => (
@@ -310,7 +350,7 @@ export default function Presentation() {
                     </option>
                   ))}
                 </select>
-                {s.grille.length > 0 && !parchemin && (
+                {plan.type === "grille" && (
                   <button type="button" onClick={() => changer((s) => ({ ...s, grilleCachee: !s.grilleCachee }))}>
                     {s.grilleCachee ? "Montrer les objets" : "Cacher les objets"}
                   </button>
