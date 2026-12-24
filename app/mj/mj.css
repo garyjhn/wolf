@@ -97,3 +97,7 @@
   .gestes { display: grid; gap: 6px; justify-items: end; }
   .gestes button + button { margin: 0; }
 }
+
+/* Le rappel des Djamal, étape par étape. */
+.mj .rappel { list-style: decimal; padding-left: 1.3em; margin: 8px 0 14px; }
+.mj .rappel li + li { margin-top: 4px; }

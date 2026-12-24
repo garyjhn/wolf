@@ -86,16 +86,17 @@ def djamal():
     s += mur(612, 196, 560, 92, 41)
     s += ombre(8, 958, 214, 1.12, d=4) + ombre(6, 806, 288, 1.3, d=2, rot=7) + ombre(12, 1118, 290, 1.34, d=0, rot=-7)
     scene('quete-amours', 'olive', s, (900, 220), (800, 430))
-    # Le schéma : à gauche la question posée aux deux groupes, à droite la réponse cachée derrière le mur.
+    # Le schéma : à gauche une question pour les deux groupes, à droite une erreur et le village qui passe le mur.
     s = ''
-    for n, x0 in enumerate((0, 650)):
-        for i, (j, x, y) in enumerate(((3, 72, 338), (6, 136, 322), (0, 200, 340))):
-            s += ombre(j, x0 + x, y, .5, d=(i*1.7 + n) % 6)
-        s += mur(x0 + 278, 236, 440, 46, 42 + n)
-        for i, (j, x, y) in enumerate(((10, 360, 344), (1, 414, 326), (12, 474, 340), (5, 534, 324), (9, 592, 342))):
-            s += ombre(j, x0 + x, y, .46, d=(i*1.3 + n*2) % 6)
+    def groupe(places, n, k=.42):
+        return ''.join(ombre(j, x, y, k, d=(i*1.3 + n) % 6) for i, (j, x, y) in enumerate(places))
+    s += groupe([(3, 72, 334), (6, 136, 318), (0, 200, 336)], 0, .5) + mur(278, 236, 440, 46, 42)
+    s += groupe([(8, 352, 300), (2, 416, 292), (12, 480, 300), (5, 544, 290), (10, 330, 352), (1, 392, 346), (4, 452, 354), (9, 512, 346), (7, 574, 352)], 1)
     s += question(278, 176, 92, 78, -4, .74) + fleche((222, 186), (172, 206), (142, 250)) + fleche((334, 186), (412, 206), (446, 250))
-    s += f'<g class="lent">{feuille(786, 226, 104, 70, -6, 2)}</g>' + question(1130, 214, 92, 78, 5, .74) + fleche((1072, 204), (960, 168), (852, 206))
+    s += groupe([(10, 714, 300), (1, 780, 292), (8, 846, 300), (3, 692, 352), (6, 752, 346), (0, 818, 354)], 2) + mur(938, 236, 440, 46, 43)
+    s += groupe([(2, 1040, 300), (12, 1112, 292), (5, 1184, 300), (4, 1016, 352), (9, 1084, 346), (7, 1156, 354)], 3)
+    croix = unary_union([LineString([(-17, -17), (17, 17)]).buffer(6), LineString([(17, -17), (-17, 17)]).buffer(6)])
+    s += f'<g class="lent">{feuille(938, 172, 88, 76, 5)}{forme(pose(croix, 938, 172, 1, 5), amp=.5)}</g>' + fleche((1112, 250), (1070, 200), (996, 186)) + fleche((880, 186), (806, 200), (778, 246))
     s += forme(sol(434, random.Random(44), 4))
     scene('regle-amours', 'olive', s, (650, 270), (820, 330))
 

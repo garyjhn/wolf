@@ -50,7 +50,7 @@ Il faut donc prévoir **6 quêtes au maximum**.
 ## Les quêtes
 
 Une quête réussie fait gagner un rôle au village, puis une personne est choisie pour l'avoir.
-Le présentateur choisit chaque jour parmi 8 quêtes : les Djamal (jour 1 ou 2), le classement par taille,
+Le présentateur choisit chaque jour parmi 8 quêtes : les Djamal (jour 1 ou 2), les pyramides de Kellogg's (classement par taille),
 le téléphone arabe mimé, le quiz vidéo, la chasse à l'énigme, les tableaux, le mot mystère et les paniers.
 
 ## Pas encore décidé

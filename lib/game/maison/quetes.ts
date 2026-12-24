@@ -13,12 +13,12 @@ export const QUETES_MAISON: readonly QueteMaison[] = [
     // L'id d'origine reste : les parties déjà commencées le contiennent.
     id: "amours",
     nom: "Les Djamal",
-    regle: "3 joueurs s'isolent, et tout le monde entend la même question. Les 3 choisissent leur réponse, au village de la deviner.",
-    note: "À jouer au jour 1 ou 2. Prépare la question perso.",
+    regle: "3 joueurs s'isolent : à chaque question, le village devine leur réponse. À chaque erreur, 3 villageois passent le mur : s'il n'en reste aucun, c'est perdu.",
+    note: "À jouer au jour 1 ou 2. Prépare les questions perso.",
   },
   {
     id: "tailles",
-    nom: "Le classement par taille",
+    nom: "Les pyramides de Kellogg's",
     regle: "Restez tous assis. Classez tout le monde du plus grand au plus petit. Vous avez 3 minutes.",
     note: "Lance le chrono sur 3 min, puis tout le monde se lève pour vérifier.",
   },

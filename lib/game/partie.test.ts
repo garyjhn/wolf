@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 import { appelEnCours, appliquer, nouvellePartie, resteDuTimer, rolesAGagner, type Action, type Partie } from "./partie"
 import type { Phase } from "../soiree/deroule"
 import { maireMort, vainqueur } from "./consequences"
+import { bilan, djamalDuTour } from "./djamal"
 import { appelsDeNuit } from "./nuit"
 import { QUETES, QUETES_EN_RESERVE, renommer } from "./quetes"
 import { estImmortel, etatDuel, sansVote } from "./statuts"
@@ -41,9 +42,12 @@ describe("déroulé", () => {
 
   it("renomme Les Amours dans une partie déjà commencée, sans écraser un texte réécrit", () => {
     const vieille = { id: "amours", nom: "Les Amours", regles: ["3 joueurs s'isolent.", "Ils choisissent un nom en réponse à une question.", "Devinez lequel."], note: "x" }
-    expect(renommer([vieille])[0]).toMatchObject({ id: "amours", nom: "Les Djamal", note: "x", regles: QUETES[0]!.regles })
+    expect(renommer([vieille])[0]).toMatchObject({ id: "amours", nom: "Les Djamal", note: QUETES[0]!.note, regles: QUETES[0]!.regles })
     expect(renommer([{ ...vieille, regles: ["À moi."] }])[0]).toMatchObject({ nom: "Les Djamal", regles: ["À moi."] })
     expect(QUETES[0]!.regles).toHaveLength(2)
+    const tailles = { id: "tailles", nom: "Le classement par taille", regles: ["Restez assis."] }
+    expect(renommer([tailles])[0]).toEqual({ ...tailles, nom: "Les pyramides de Kellogg's" })
+    expect(renommer([{ ...tailles, nom: "À moi" }])[0]!.nom).toBe("À moi")
   })
 
   it("montre les images de la quête du jour, ou les images communes pour une quête ajoutée", () => {
@@ -314,5 +318,39 @@ describe("conséquences d'une mort", () => {
     const p = jouer(couple(), [{ type: "maire", joueur: "j5" }, tuer("j5")])
     expect(maireMort(p)?.id).toBe("j5")
     expect(maireMort(jouer(p, [{ type: "maire", joueur: "j6" }]))).toBeUndefined()
+  })
+})
+
+describe("les Djamal", () => {
+  const a12 = () => jouer(nouvellePartie(), [{ type: "joueurs", noms: NOMS.slice(0, 12) }, etape("quete", 1), { type: "quete-choisir", id: "amours" }])
+  const repondre = (juste: boolean): Action => ({ type: "djamal-repondre", juste })
+  const etat = (p: Partie) => bilan(djamalDuTour(p))
+
+  it("commence à 3 contre 9, et gagne avec 2 erreurs sur 5", () => {
+    let p = a12()
+    expect(etat(p)).toEqual({ isoles: 3, restants: 9, question: 1, issue: null })
+    p = jouer(p, [repondre(true), repondre(false), repondre(true), repondre(false)])
+    expect(etat(p)).toEqual({ isoles: 9, restants: 3, question: 5, issue: null })
+    expect(vueEcran(p).plan).toMatchObject({ type: "djamal", suivi: { reponses: [true, false, true, false] } })
+    expect(etat(jouer(p, [repondre(true)])).issue).toBe("gagnee")
+  })
+
+  it("s'arrête à 3 bonnes réponses : le village ne peut plus perdre", () => {
+    expect(etat(jouer(a12(), [repondre(true), repondre(true)])).issue).toBeNull()
+    expect(etat(jouer(a12(), [repondre(true), repondre(true), repondre(true)])).issue).toBe("gagnee")
+    expect(etat(jouer(a12(), [repondre(true), repondre(false), repondre(true)])).issue).toBeNull()
+  })
+
+  it("perd à la 3e erreur, et sait annuler", () => {
+    const p = jouer(a12(), [repondre(false), repondre(false), repondre(false)])
+    expect(etat(p)).toMatchObject({ isoles: 12, restants: 0, issue: "perdue" })
+    expect(() => jouer(p, [repondre(true)])).toThrow("finie")
+    expect(etat(jouer(p, [{ type: "djamal-annuler" }]))).toMatchObject({ restants: 3, issue: null })
+  })
+
+  it("garde les réponses quand on change les chiffres ou d'écran, et repart de zéro un autre jour", () => {
+    const p = jouer(a12(), [repondre(false), { type: "djamal-regler", isoles: 3, village: 9, questions: 5, passent: 2 }, { type: "precedent" }, { type: "suivant" }])
+    expect(etat(p)).toMatchObject({ isoles: 5, restants: 7, question: 2 })
+    expect(djamalDuTour(jouer(p, [etape("quete", 2)])).reponses).toEqual([])
   })
 })

@@ -101,6 +101,22 @@ button:disabled { cursor: default; opacity: 0.45; }
 .chrono.fini { font-size: 8cqw; text-transform: uppercase; }
 .chrono.inverse { background: var(--papier); color: var(--encre); }
 
+/* Les Djamal en cours : le mur au milieu, une erreur fait passer des ombres à gauche. */
+.djamal .mur, .djamal .sol { fill: var(--encre); }
+.djamal .joints { fill: none; stroke: var(--milieu); stroke-width: 3; }
+.djamal .marche { transition: transform 1.8s steps(9); }
+.djamal .case path { fill: var(--encre); }
+.djamal .case[data-etat="vide"] { opacity: 0.45; }
+.djamal .case[data-etat="ici"] path { fill: none; stroke: var(--papier); stroke-width: 4; }
+.djamal .case[data-etat="faite"] path { fill: var(--papier); }
+.djamal .case .marque { fill: none !important; stroke: var(--encre); stroke-width: 7; }
+.djamal-textes { position: absolute; inset: 0; z-index: 3; }
+.djamal-textes h2 { position: absolute; inset: 1.4cqw 0 auto; text-align: center; font-size: 5.6cqw; }
+.djamal-textes p { position: absolute; bottom: 0.9cqw; width: 50%; text-align: center; font: 500 2.4cqw/1 var(--texte); }
+.djamal-textes p:last-child { right: 0; }
+.djamal-textes b { font: 400 6.4cqw/1 var(--titre); vertical-align: -0.09em; margin-right: 0.1em; }
+.djamal-textes + .chrono { position: absolute; z-index: 3; top: 1.4cqw; right: 3cqw; font-size: 7.4cqw; }
+
 /* Les ombres des joueurs : toutes ont les mêmes yeux (DESIGN.md, « The Same Eyes Rule »). */
 .ombre { --corps: var(--encre); --blanc: var(--papier); }
 .ombre .corps { fill: var(--corps); }

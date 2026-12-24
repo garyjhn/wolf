@@ -2,6 +2,7 @@
 import { useState } from "react"
 import { VILLAGEOIS } from "@/lib/game/contenu"
 import { maireMort, vainqueur } from "@/lib/game/consequences"
+import { bilan, DJAMAL, djamalDuTour } from "@/lib/game/djamal"
 import { appelsDeNuit } from "@/lib/game/nuit"
 import { appelEnCours, plansDe, queteDuTour, rangEtape, rolesAGagner, sansRoles, type Action, type Partie } from "@/lib/game/partie"
 import { BLOCAGES_DE_LISA, estImmortel, etatDuel, sansVote, TOURS_DE_DUEL } from "@/lib/game/statuts"
@@ -58,6 +59,75 @@ function prochaine(p: Partie): { texte: string; action: Action } | null {
 
 const afficher = (secondes: number) => `${Math.floor(secondes / 60)} min ${String(secondes % 60).padStart(2, "0")}`
 
+const REGLAGES_DJAMAL = { isoles: "Isolés au départ", village: "Au village au départ", questions: "Questions", passent: "Passent le mur à chaque erreur" }
+
+function SuiviDjamal({ partie, agir }: Omit<Props, "decalage">) {
+  const d = djamalDuTour(partie)
+  const { isoles, restants, question, issue } = bilan(d)
+  return (
+    <>
+      <p role="status">
+        <b>{issue === "gagnee" ? "Quête gagnée : donne un rôle ci-dessous." : issue === "perdue" ? "Quête perdue : il ne reste personne au village." : `Question ${question} sur ${d.questions}`}</b>
+        <br />
+        {isoles} derrière le mur, {restants} encore au village.
+      </p>
+      {!issue && (
+        <ol className="rappel">
+          <li>Pose la question. La réponse est toujours le prénom d’un joueur.</li>
+          <li>Les isolés écrivent leur réponse et te la donnent.</li>
+          <li>Le village répond.</li>
+          <li>En cas d’erreur, le village a 30 secondes pour choisir qui passe le mur ({d.passent}).</li>
+        </ol>
+      )}
+      {!issue && (
+        <div className="duo">
+          <button className="btn second" onClick={() => agir({ type: "djamal-repondre", juste: true })}>
+            Bonne réponse
+          </button>
+          <button className="btn second" onClick={() => agir({ type: "djamal-repondre", juste: false })}>
+            Erreur
+          </button>
+        </div>
+      )}
+      {!issue && d.reponses.at(-1) === false && !partie.timer && (
+        <button className="btn second" onClick={() => agir({ type: "timer-lancer", secondes: 30 })}>
+          Lancer les 30 secondes
+        </button>
+      )}
+      {d.reponses.length > 0 && (
+        <button className="discret" onClick={() => agir({ type: "djamal-annuler" })}>
+          Annuler la dernière réponse
+        </button>
+      )}
+      <details>
+        <summary>Régler les chiffres</summary>
+        <form
+          key={JSON.stringify(d)}
+          onSubmit={(e) => {
+            e.preventDefault()
+            const lu = new FormData(e.currentTarget)
+            const n = (nom: string) => Number(lu.get(nom))
+            void agir({ type: "djamal-regler", isoles: n("isoles"), village: n("village"), questions: n("questions"), passent: n("passent") })
+          }}
+        >
+          {(Object.keys(REGLAGES_DJAMAL) as (keyof typeof REGLAGES_DJAMAL)[]).map((nom) => (
+            <label key={nom}>
+              {REGLAGES_DJAMAL[nom]}
+              <input name={nom} type="number" min={1} max={nom === "questions" ? 10 : 15} defaultValue={d[nom]} required />
+            </label>
+          ))}
+          <button className="btn second">Enregistrer</button>
+        </form>
+        {d.reponses.length > 0 && (
+          <button className="discret" onClick={() => confirm("Effacer toutes les réponses ?") && agir({ type: "djamal-recommencer" })}>
+            Reprendre à la question 1
+          </button>
+        )}
+      </details>
+    </>
+  )
+}
+
 function PanneauQuete({ partie, decalage, agir }: Props) {
   const [minutes, setMinutes] = useState("")
   const reste = useReste(useTimerLocal(partie.timer, decalage))
@@ -80,6 +150,7 @@ function PanneauQuete({ partie, decalage, agir }: Props) {
       {quete && (
         <>
           {quete.note && <p>{quete.note}</p>}
+          {quete.id === DJAMAL && <SuiviDjamal partie={partie} agir={agir} />}
           {quete.objets && (
             <button className="btn second" onClick={() => agir({ type: "grille", cachee: !partie.grilleCachee })}>
               {partie.grilleCachee ? "Montrer les objets" : "Cacher les objets"}

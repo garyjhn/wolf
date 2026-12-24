@@ -2,6 +2,7 @@
  * Le catalogue des quêtes proposées à l'admin. Aucune n'est imposée : il choisit à chaque tour.
  * Ce sont les 8 quêtes choisies par Jossua (`maison/quetes.ts`, à modifier là-bas).
  */
+import { DJAMAL } from "./djamal";
 import { QUETES_MAISON } from "./maison/quetes";
 
 export interface Quete {
@@ -25,12 +26,23 @@ function enLignes(texte: string): string[] {
   return phrases.length <= 3 ? phrases : [...phrases.slice(0, 2), phrases.slice(2).join(" ")];
 }
 
-/** Une partie commencée garde ses quêtes : celle qui a changé de nom suit, sauf ce qui a été réécrit à la main. */
+const ANCIENS_NOMS: Record<string, string> = { [DJAMAL]: "Les Amours", tailles: "Le classement par taille" };
+
+/** Les textes d'origine de la quête des Djamal, qui s'est appelée « Les Amours ». */
+const ANCIENNES_REGLES = [
+  "3 joueurs s'isolent. Ils choisissent un nom en réponse à une question. Devinez lequel.",
+  "3 joueurs s'isolent, et tout le monde entend la même question. Les 3 choisissent leur réponse, au village de la deviner.",
+];
+
+/** Une partie commencée garde ses quêtes : les noms et les textes changés suivent, sauf ce qui a été réécrit à la main. */
 export function renommer(quetes: Quete[]): Quete[] {
   return quetes.map((q) => {
-    if (q.id !== "amours" || q.nom !== "Les Amours") return q;
-    const { nom, regles } = QUETES.find((c) => c.id === q.id)!;
-    return { ...q, nom, regles: q.regles.join(" ") === "3 joueurs s'isolent. Ils choisissent un nom en réponse à une question. Devinez lequel." ? regles : q.regles };
+    const actuelle = QUETES.find((c) => c.id === q.id);
+    if (!actuelle || !(q.id in ANCIENS_NOMS)) return q;
+    const { regles, note } = actuelle;
+    const nom = q.nom === ANCIENS_NOMS[q.id] ? actuelle.nom : q.nom;
+    if (q.id !== DJAMAL) return { ...q, nom };
+    return { ...q, note, nom, regles: ANCIENNES_REGLES.includes(q.regles.join(" ")) ? regles : q.regles };
   });
 }
 

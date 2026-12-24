@@ -31,7 +31,7 @@ function Oeil({ o: [x, y, taille, angle] }: { o: number[] }) {
 }
 
 /** L'ombre d'une place : la même au village et pendant la présentation. */
-function Ombre({ rang }: { rang: number }) {
+export function Ombre({ rang }: { rang: number }) {
   const o = OMBRES[rang % OMBRES.length];
   return (
     <g transform={`${o.miroir ? "translate(200 0)scale(-1 1)" : ""}rotate(${o.rot} 100 150)`}>
@@ -47,7 +47,7 @@ function Ombre({ rang }: { rang: number }) {
   );
 }
 
-function Degrades() {
+export function Degrades() {
   return (
     <>
       <radialGradient id="lumiere" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(650 300)scale(720 440)">

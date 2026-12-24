@@ -3,6 +3,7 @@
  * la flèche passe au plan suivant, puis à l'étape suivante. Trois lignes de règle au plus,
  * le présentateur explique à l'oral.
  */
+import type { Djamal } from "../game/djamal";
 import { QUETES, type Quete } from "../game/quetes";
 
 export type Phase = "accueil" | "regles" | "cartes" | "presentation" | "quete" | "nuit" | "reveil" | "assemblee" | "vote";
@@ -62,6 +63,8 @@ export type Plan =
   | { type: "scene"; scene: Scene; haut: string; bas: string; y: string; x?: string }
   | { type: "regle"; lumiere: Lumiere; titre: string; lignes: string[]; gain?: string; chrono?: boolean; fond?: Scene; schema?: boolean }
   | { type: "grille"; titre: string }
+  /** Les Djamal, question par question. Seulement avec /mj, qui tient le compte. */
+  | { type: "djamal"; suivi: Djamal }
   /** Les ombres des joueurs, avec leurs prénoms. */
   | { type: "village"; titre: string }
   /** Un seul joueur, pendant qu'il se présente. `rang` : sa place, donc son ombre. */
