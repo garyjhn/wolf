@@ -272,3 +272,6 @@ button:disabled { cursor: default; opacity: 0.45; }
 .projection { position: fixed; z-index: 20; inset: 0; display: grid; place-items: center; background: #000; }
 .projection video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .projection :is(.btn, p) { position: relative; padding: 18px 32px; border-radius: 4px; background: var(--papier); color: var(--encre); font: 600 28px/1.2 var(--texte); }
+.projection.manque { align-content: center; gap: 24px; }
+.projection.manque input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.projection p.sans-son { align-self: end; margin-bottom: 24px; font-size: 22px; }

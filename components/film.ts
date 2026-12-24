@@ -37,7 +37,8 @@ async function faire<T>(mode: IDBTransactionMode, geste: (table: IDBObjectStore)
 export const lireFilm = () => faire<Film | undefined>("readonly", (t) => t.get(CLE))
 
 /** Prévient le site qu'il peut proposer « Lancer la vidéo », ou plus. */
-export const signalerFilm = (present: boolean) => fetch("/api/ecran", { method: "POST", body: JSON.stringify({ video: present }) }).catch(() => {})
+export const signalerFilm = (present: boolean, souci: "son" | "fichier" | null = null) =>
+  fetch("/api/ecran", { method: "POST", body: JSON.stringify({ video: present, souci }) }).catch(() => {})
 
 export async function garderFilm(fichier: File) {
   await faire("readwrite", (t) => t.put({ nom: fichier.name, fichier } satisfies Film, CLE))

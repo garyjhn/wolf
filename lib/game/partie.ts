@@ -93,6 +93,8 @@ export interface Partie {
   video?: { n: number; tour: number; joue: boolean }
   /** Le projecteur a la vidéo sous la main. */
   videoPrete?: boolean
+  /** Ce qui empêche le projecteur de la jouer : il attend un appui, ou il ne lit pas le fichier. */
+  videoSouci?: "son" | "fichier" | null
   /** L'écran du Chad est affiché. */
   chad?: boolean
   /** Le tour du duel déjà annoncé au mur, pour ne le proposer qu'une fois. */
@@ -112,7 +114,7 @@ export type Action =
   | { type: "village"; visible: boolean }
   | { type: "chad"; visible: boolean }
   | { type: "video"; lancer: boolean }
-  | { type: "video-prete"; prete: boolean }
+  | { type: "video-prete"; prete: boolean; souci?: "son" | "fichier" | null }
   /** `rang: null` termine les explications. */
   | { type: "explication"; rang: number | null }
   | { type: "carton"; mots: string[] }
@@ -424,10 +426,10 @@ function changer(p: Partie, a: Action, { maintenant, hasard }: Contexte): Partie
     case "video": {
       if (a.lancer !== true) return { ...p, video: p.video && { ...p.video, joue: false } }
       if (p.phase !== "quete") throw new ActionImpossible("La vidéo se lance pendant la quête.")
-      return { ...fermerTout(p), v: plansDe(p).findIndex((plan) => plan.type === "scene"), video: { n: (p.video?.n ?? 0) + 1, tour: p.tour, joue: true } }
+      return { ...fermerTout(p), v: plansDe(p).findIndex((plan) => plan.type === "scene"), video: { n: Math.max(maintenant, (p.video?.n ?? 0) + 1), tour: p.tour, joue: true }, videoSouci: null }
     }
     case "video-prete":
-      return { ...p, videoPrete: a.prete === true }
+      return { ...p, videoPrete: a.prete === true, videoSouci: a.souci === "son" || a.souci === "fichier" ? a.souci : null }
     case "chad": {
       if (a.visible !== true) return { ...p, chad: false }
       const gagnant = p.duel?.gagnant

@@ -563,8 +563,15 @@ function VideoDuQuiz({ partie, agir }: Omit<Props, "decalage">) {
   return (
     <section className="fiche">
       <h2>Vidéo du quiz</h2>
-      {!partie.videoPrete && <p className="dire">Aucune vidéo sur le projecteur. Là-bas : « Musiques et vidéo », puis « Choisir la vidéo ».</p>}
-      {partie.video?.joue && <p>Elle se joue à l’écran, puis la quête revient toute seule.</p>}
+      {!partie.videoPrete ? (
+        <p className="alerte">Le projecteur n’a pas la vidéo. Sur l’ordi projeté : « Choisir la vidéo ».</p>
+      ) : partie.videoSouci === "son" ? (
+        <p className="alerte">La vidéo joue sans le son : touchez l’écran projeté pour l’entendre.</p>
+      ) : partie.videoSouci === "fichier" ? (
+        <p className="alerte">Le projecteur ne lit pas ce fichier. Lancez-la depuis l’ordi, hors du site.</p>
+      ) : (
+        partie.video?.joue && <p>Elle se joue à l’écran, puis la quête revient toute seule.</p>
+      )}
       <div className="noms">
         <button className="btn second" onClick={() => agir({ type: "video", lancer: true })}>
           {lancee ? "Relancer la vidéo" : "Lancer la vidéo"}

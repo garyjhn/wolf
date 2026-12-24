@@ -1,10 +1,10 @@
 "use client"
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import type { VueEcran } from "@/lib/game/vues"
 import { Bande } from "./Bande"
 import { useReste } from "./Chrono"
 import { Disques } from "./Disques"
-import { lireFilm, signalerFilm } from "./film"
+import { garderFilm, lireFilm, signalerFilm } from "./film"
 import { debloquer, Musique } from "./Musique"
 import { Projection } from "./Projection"
 import { useSuivi } from "./useSuivi"
@@ -15,6 +15,7 @@ const rien = () => {}
 /** L'adresse de la vidéo gardée sur cet ordinateur, relue quand on en choisit une autre. */
 function useFilm(ignorer: boolean) {
   const [source, setSource] = useState<string | null>(null)
+  const [vide, setVide] = useState(false)
   useEffect(() => {
     if (ignorer) return
     let adresse: string | null = null
@@ -23,6 +24,7 @@ function useFilm(ignorer: boolean) {
       if (adresse) URL.revokeObjectURL(adresse)
       adresse = film ? URL.createObjectURL(film.fichier) : null
       setSource(adresse)
+      setVide(!film)
     }
     void charger()
     window.addEventListener("film", charger)
@@ -31,7 +33,13 @@ function useFilm(ignorer: boolean) {
       if (adresse) URL.revokeObjectURL(adresse)
     }
   }, [ignorer])
-  return source
+  /** Choisie au moment de la jouer : elle part même si le navigateur ne sait pas la garder. */
+  const choisir = (fichier: File) =>
+    void garderFilm(fichier).catch(() => {
+      setSource(URL.createObjectURL(fichier))
+      setVide(false)
+    })
+  return { source, vide, choisir }
 }
 
 /** La même image que la présentation au clavier, mais c'est /mj qui la fait avancer. */
@@ -42,7 +50,8 @@ export function Ecran({ retour }: { retour: boolean }) {
   const timer = useTimerLocal(vue?.timer ?? null, decalage)
   const reste = useReste(timer)
   // L'aperçu dans /mj ne joue jamais la vidéo.
-  const film = useFilm(retour)
+  const { source: film, vide, choisir } = useFilm(retour)
+  const souci = useCallback((quoi: "son" | "fichier" | null) => void signalerFilm(true, quoi), [])
   const [vu, setVu] = useState<number | null>(null)
   useEffect(() => setVu(Number(sessionStorage.getItem("film-vu")) || null), [])
   const aDire = Boolean(film) && vue !== null && !vue.videoPrete
@@ -79,9 +88,27 @@ export function Ecran({ retour }: { retour: boolean }) {
           Lancer la soirée
         </button>
       )}
+      {/* La vidéo est demandée et cet ordinateur ne l'a pas : on la choisit ici, sur place. */}
+      {!retour && vide && vue.video != null && vue.video !== vu && (
+        <div className="projection manque">
+          <p>La vidéo n’est pas encore sur cet ordinateur.</p>
+          <label className="btn plein">
+            Choisir la vidéo du quiz
+            <input
+              type="file"
+              accept="video/*,.mp4"
+              onChange={(e) => {
+                const fichier = e.target.files?.[0]
+                if (fichier) choisir(fichier)
+              }}
+            />
+          </label>
+        </div>
+      )}
       {joue !== null && (
         <Projection
           key={joue}
+          souci={souci}
           source={film!}
           fin={() => {
             sessionStorage.setItem("film-vu", String(joue))

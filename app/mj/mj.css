@@ -154,3 +154,5 @@
 /* Le Chad : on le voit avant de le toucher. */
 .noms button small { display: block; font-size: 12px; font-weight: 500; }
 .noms button[data-chad] { flex-direction: column; justify-content: center; border-color: var(--jaune); }
+
+.mj .alerte { margin: 0 0 12px; padding: 12px; border-radius: 4px; background: var(--rouge); color: var(--papier); font-weight: 600; }

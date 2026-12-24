@@ -19,6 +19,7 @@ export interface VueEcran {
   /** Le numéro du lancement à jouer, ou null. La vidéo elle-même reste dans le navigateur du projecteur. */
   video: number | null
   videoPrete: boolean
+  videoSouci: "son" | "fichier" | null
   timer: Timer | null
   /** Moment musical (voir lib/soiree/musique.ts), ou "" pour le silence. */
   morceau: string
@@ -72,6 +73,7 @@ export function vueEcran(p: Partie): VueEcran {
     grilleCachee: p.grilleCachee,
     video: p.video?.joue ? p.video.n : null,
     videoPrete: Boolean(p.videoPrete),
+    videoSouci: p.videoSouci ?? null,
     timer: !explique && (p.phase === "quete" || p.phase === "morts") ? p.timer : null,
     morceau: p.musique ? morceau(explique ? "regles" : p.phase, plan, Boolean(mort), !explique && Boolean(p.fin)) : "",
   }

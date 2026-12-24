@@ -38,6 +38,8 @@ function avisDe(a: Action, avant: Partie | null, apres: Partie): Avis | null {
     return j ? { titre: `${j.nom} : ${nomDuRole(j.role)}` } : null
   }
   if (a.type === "distribuer") return { titre: `Rôles distribués aux ${apres.joueurs.length} joueurs` }
+  if (a.type === "video" && a.lancer && !apres.videoPrete)
+    return { titre: "Le projecteur n’a pas la vidéo : choisissez-la sur l’ordi projeté.", echec: true }
   const mot = enregistre(a, apres)
   return mot ? { titre: mot } : null
 }
