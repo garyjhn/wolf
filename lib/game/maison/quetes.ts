@@ -24,7 +24,7 @@ export const QUETES_MAISON: readonly QueteMaison[] = [
   },
   {
     id: "mime",
-    nom: "Le téléphone arabe mimé",
+    nom: "Mime ton bail",
     regle: "Mettez-vous en file indienne. Retourne-toi et mime au suivant. Le dernier doit trouver.",
     note: "Prépare le mot ou la phrase à mimer.",
   },

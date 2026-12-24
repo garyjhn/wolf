@@ -42,6 +42,8 @@ describe("déroulé", () => {
   it("renomme Les Amours dans une partie déjà commencée, sans écraser un texte réécrit", () => {
     const vieille = { id: "amours", nom: "Les Amours", regles: ["3 joueurs s'isolent.", "Ils choisissent un nom en réponse à une question.", "Devinez lequel."], note: "x" }
     expect(renommer([vieille])[0]).toMatchObject({ id: "amours", nom: "Les Djamal", note: QUETES[0]!.note, regles: QUETES[0]!.regles })
+    const mime = { id: "mime", nom: "Le téléphone arabe mimé", regles: ["À moi."], privee: "Mes notes" }
+    expect(renommer([mime])[0]).toEqual({ ...mime, nom: "Mime ton bail" })
     expect(renommer([{ ...vieille, regles: ["À moi."] }])[0]).toMatchObject({ nom: "Les Djamal", regles: ["À moi."] })
     expect(QUETES[0]!.regles).toHaveLength(2)
     const tailles = { id: "tailles", nom: "Le classement par taille", regles: ["Restez assis."] }

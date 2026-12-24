@@ -30,7 +30,7 @@ function enLignes(texte: string): string[] {
   return phrases.length <= 3 ? phrases : [...phrases.slice(0, 2), phrases.slice(2).join(" ")];
 }
 
-const ANCIENS_NOMS: Record<string, string> = { [DJAMAL]: "Les Amours", tailles: "Le classement par taille" };
+const ANCIENS_NOMS: Record<string, string> = { [DJAMAL]: "Les Amours", tailles: "Le classement par taille", mime: "Le téléphone arabe mimé" };
 
 /** Les textes d'origine de la quête des Djamal, qui s'est appelée « Les Amours ». */
 const ANCIENNES_REGLES = [
