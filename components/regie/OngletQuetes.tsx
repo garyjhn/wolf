@@ -1,6 +1,7 @@
 "use client"
 import type { FormEvent } from "react"
-import type { Partie, Quete } from "@/lib/game/partie"
+import type { Partie } from "@/lib/game/partie"
+import type { Quete } from "@/lib/game/quetes"
 import type { Agir } from "../Regie"
 
 function FormulaireQuete({ quete, agir }: { quete: Quete | null; agir: Agir }) {
@@ -13,8 +14,8 @@ function FormulaireQuete({ quete, agir }: { quete: Quete | null; agir: Agir }) {
       quete: {
         id: quete?.id ?? crypto.randomUUID(),
         nom: String(f.get("nom")),
-        regle: f.getAll("ligne").map(String),
-        faite: f.get("faite") === "on",
+        regles: f.getAll("ligne").map(String),
+        gain: String(f.get("gain")),
       },
     })
     if (ok && !quete) formulaire.reset()
@@ -28,14 +29,13 @@ function FormulaireQuete({ quete, agir }: { quete: Quete | null; agir: Agir }) {
       {[0, 1, 2].map((i) => (
         <label key={i} className="large">
           Règle, ligne {i + 1}
-          <input name="ligne" defaultValue={quete?.regle[i]} maxLength={90} />
+          <input name="ligne" defaultValue={quete?.regles[i]} maxLength={160} />
         </label>
       ))}
-      {quete && (
-        <label className="case">
-          <input name="faite" type="checkbox" defaultChecked={quete.faite} /> Déjà jouée
-        </label>
-      )}
+      <label className="large">
+        Ce que le village gagne
+        <input name="gain" defaultValue={quete?.gain} maxLength={120} />
+      </label>
       <div className="ligne">
         <button className="btn second">{quete ? "Enregistrer" : "Ajouter la quête"}</button>
         {quete && (

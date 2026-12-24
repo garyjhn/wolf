@@ -30,7 +30,7 @@ export function Regie() {
 
   const message = refus ?? panne
   return (
-    <main className="regie">
+    <main className="mj">
       <nav aria-label="Espace maître du jeu">
         {ONGLETS.map((o) => (
           <button key={o} aria-current={o === onglet ? "page" : undefined} onClick={() => setOnglet(o)}>

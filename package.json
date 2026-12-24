@@ -1,28 +1,31 @@
 {
-  "name": "loup-garou",
-  "version": "0.1.0",
+  "name": "wolf",
   "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20.9"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "test": "vitest run",
-    "typecheck": "tsc --noEmit"
-  },
-  "engines": {
-    "node": ">=22"
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "vitest run"
   },
   "dependencies": {
+    "@fontsource/abril-fatface": "^5.3.1",
+    "@fontsource/bahiana": "^5.3.1",
+    "@fontsource/jost": "^5.3.1",
     "next": "^16.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "server-only": "^0.0.1"
   },
   "devDependencies": {
-    "@types/node": "^26.6.12",
+    "@types/node": "^22.20.8",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "typescript": "^7.1.2",
+    "typescript": "^5.9.3",
     "vitest": "^5.1.2"
   }
 }

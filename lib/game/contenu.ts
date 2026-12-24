@@ -1,4 +1,4 @@
-import type { Quete, Role } from "./partie"
+import type { Role } from "./partie"
 
 /**
  * Contenu proposé au début d'une nouvelle partie. Tout se change aussi dans l'espace maître du jeu.
@@ -50,6 +50,3 @@ export const ROLES_DE_DEPART: readonly Role[] = [
     origine: "quete",
   },
 ]
-
-/** Pas encore choisies. */
-export const QUETES_DE_DEPART: readonly Quete[] = []

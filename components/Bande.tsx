@@ -1,0 +1,112 @@
+import type { CSSProperties } from "react";
+import { Chrono, type Timer } from "@/components/Chrono";
+import { Decor } from "@/components/Decor";
+import { Village, type Habitant } from "@/components/Village";
+import type { Lumiere, Plan } from "@/lib/soiree/deroule";
+
+export type Camp = "loups" | "village";
+
+export interface Annonce {
+  nom: string;
+  quand: string;
+  camp: Camp | null;
+}
+
+interface Props {
+  plan: Plan;
+  annonce: Annonce | null;
+  /** Absent : l'écran attend que le camp soit révélé ailleurs, sans montrer de bouton. */
+  reveler?: (camp: Camp) => void;
+  joueurs: Habitant[];
+  toucher: (id: string) => void;
+  grille: string[];
+  grilleCachee: boolean;
+  timer: Timer | null;
+}
+
+/** L'image projetée, commune à la présentation au clavier (/) et à l'écran relié à la régie (/ecran). */
+export function Bande({ plan, annonce, reveler, joueurs, toucher, grille, grilleCachee, timer }: Props) {
+  const lumiere: Lumiere = plan.type === "regle" ? plan.lumiere : "bleu";
+  return (
+    <div className="bande" data-plan={annonce ? "victime" : plan.type} data-scene={!annonce && plan.type === "scene" ? plan.scene : undefined} data-lumiere={lumiere}>
+      {annonce ? (
+        <>
+          <Decor scene="victime" />
+          <h1 className="credit lune" style={{ "--y": "47.4%", "--x": "8.5%", "--lettres": Math.max(6, ...annonce.nom.split(" ").map((m) => m.length)) } as CSSProperties}>
+            <small>{annonce.quand}</small>
+            {annonce.nom}
+          </h1>
+          <div className="camps">
+            {annonce.camp ? (
+              <span className="camp" data-camp={annonce.camp}>
+                {annonce.camp === "loups" ? "Loup-garou" : "Du village"}
+              </span>
+            ) : reveler ? (
+              <>
+                <button type="button" className="camp" onClick={() => reveler("village")}>
+                  Du village
+                </button>
+                <button type="button" className="camp" data-camp="loups" onClick={() => reveler("loups")}>
+                  Loup-garou
+                </button>
+              </>
+            ) : null}
+          </div>
+        </>
+      ) : plan.type === "carton" ? (
+        <p className="carton">
+          {plan.texte}
+          <svg viewBox="0 0 200 20" aria-hidden="true">
+            <path d="M4 10h70M126 10h70M100 3l7 7-7 7-7-7zM82 10c0-7 8-7 8 0s-8 7-8 0zM118 10c0-7-8-7-8 0s8 7 8 0zM4 10l8-5M4 10l8 5M196 10l-8-5M196 10l-8 5" />
+          </svg>
+        </p>
+      ) : plan.type === "scene" ? (
+        <>
+          <Decor key={plan.scene} scene={plan.scene} />
+          <h1 className="credit" key={plan.bas} style={{ "--y": plan.y, "--x": plan.x } as CSSProperties}>
+            <small>{plan.haut}</small>
+            {plan.bas}
+          </h1>
+        </>
+      ) : plan.type === "regle" ? (
+        <>
+          {plan.chrono ? <Decor scene="chrono" /> : <div className="lumiere" />}
+          <section className="regle" key={plan.titre}>
+            <div>
+              <h2>{plan.titre}</h2>
+              <ol>
+                {plan.lignes.map((ligne) => (
+                  <li key={ligne}>{ligne}</li>
+                ))}
+              </ol>
+              {plan.gain && <p className="gain">{plan.gain}</p>}
+            </div>
+            {plan.chrono && <Chrono timer={timer} />}
+          </section>
+        </>
+      ) : plan.type === "grille" ? (
+        <>
+          <Decor scene="chrono" />
+          <section className="quete-jeu">
+            <h2>{plan.titre}</h2>
+            <div className="contenu">
+              <ul className="grille">
+                {grille.map((objet, n) => (
+                  <li key={n}>{grilleCachee ? "" : objet}</li>
+                ))}
+              </ul>
+              <Chrono timer={timer} />
+            </div>
+          </section>
+        </>
+      ) : (
+        <>
+          <Village joueurs={joueurs} toucher={toucher} />
+          <h1 className="credit haut" key={plan.titre} style={{ "--y": "12%" } as CSSProperties}>
+            {plan.titre}
+          </h1>
+        </>
+      )}
+    </div>
+  );
+}

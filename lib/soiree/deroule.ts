@@ -1,0 +1,100 @@
+/**
+ * Le déroulé de la soirée (voir DEROULE.md). Chaque étape est une suite de plans projetés :
+ * la flèche passe au plan suivant, puis à l'étape suivante. Trois lignes de règle au plus,
+ * le présentateur explique à l'oral.
+ */
+import { QUETES, type Quete } from "../game/quetes";
+
+export type Phase = "accueil" | "regles" | "cartes" | "presentation" | "quete" | "nuit" | "reveil" | "assemblee" | "vote";
+
+export interface Etape {
+  phase: Phase;
+  /** 0 avant le premier tour. */
+  tour: number;
+}
+
+export const TOURS_MAX = 6;
+
+/** Tour 1 : quête puis nuit, sans assemblée. Ensuite : quête, assemblée, vote, nuit. */
+export const ETAPES: Etape[] = [
+  ...(["accueil", "regles", "cartes", "presentation"] as const).map((phase) => ({ phase, tour: 0 })),
+  ...Array.from({ length: TOURS_MAX }, (_, i) => i + 1).flatMap((tour) =>
+    (["quete", "assemblee", "vote", "nuit", "reveil"] as const)
+      .filter((phase) => tour > 1 || (phase !== "assemblee" && phase !== "vote"))
+      .map((phase) => ({ phase, tour })),
+  ),
+];
+
+export const NOM_PHASE: Record<Phase, string> = {
+  accueil: "Arrivée",
+  regles: "Les règles",
+  cartes: "Les cartes",
+  presentation: "Je suis villageois",
+  quete: "Quête",
+  nuit: "Nuit des loups",
+  reveil: "Réveil",
+  assemblee: "Assemblée",
+  vote: "Vote",
+};
+
+/** Les images de design/scenes/. */
+export type Scene = "ouverture" | "libre" | "quete" | "chrono" | "assemblee" | "nuit" | "conseil" | "victime";
+export type Lumiere = "rouge" | "olive" | "bleu";
+
+export type Plan =
+  /** Carton noir, silence. */
+  | { type: "carton"; texte: string }
+  /** Une scène et deux lignes par-dessus ; `x` et `y` évitent les visages (table PH de design/planche.html). */
+  | { type: "scene"; scene: Scene; haut: string; bas: string; y: string; x?: string }
+  | { type: "regle"; lumiere: Lumiere; titre: string; lignes: string[]; gain?: string; chrono?: boolean }
+  | { type: "grille"; titre: string }
+  /** Les ombres des joueurs, avec leurs prénoms. */
+  | { type: "village"; titre: string };
+
+const scene = (nom: Scene, haut: string, bas: string, y: string, x?: string): Plan => ({ type: "scene", scene: nom, haut, bas, y, x });
+const regle = (lumiere: Lumiere, titre: string, lignes: string[]): Plan => ({ type: "regle", lumiere, titre, lignes });
+
+export function plansDeQuete(tour: number, q: Omit<Quete, "id">): Plan[] {
+  const suite: Plan[] = [
+    { type: "carton", texte: `Jour ${tour}` },
+    scene("quete", "Quête du jour", q.nom, "24%", "-22%"),
+    { type: "regle", lumiere: "olive", titre: q.nom, lignes: q.regles, gain: q.gain, chrono: true },
+  ];
+  return q.objets ? [...suite, { type: "grille", titre: q.nom }] : suite;
+}
+
+export const FIN = {
+  village: { type: "scene", scene: "libre", haut: "Le village", bas: "a gagné", y: "74%" },
+  loups: { type: "scene", scene: "conseil", haut: "Les loups", bas: "ont gagné", y: "60%" },
+} satisfies Record<string, Plan>;
+
+export function plans({ phase, tour }: Etape, queteId: string | null): Plan[] {
+  switch (phase) {
+    case "accueil":
+      return [scene("ouverture", "Ce soir", "Loup-garou", "30%")];
+    case "regles":
+      return [regle("rouge", "Les règles", ["3 loups se cachent parmi vous.", "Le village gagne s'il les élimine tous.", "Les loups gagnent à égalité avec le village."])];
+    case "cartes":
+      return [regle("rouge", "Les cartes", ["Une enveloppe chacun.", "Découvre ta carte à l'écart.", "Ne la montre à personne."])];
+    case "presentation":
+      return [regle("rouge", "Présentez-vous", ["Chacun son tour, devant tout le monde.", "Une phrase : « Je suis villageois ».", "Même les loups."])];
+    case "quete": {
+      return plansDeQuete(tour, QUETES.find((q) => q.id === queteId) ?? QUETES[0]);
+    }
+    case "assemblee":
+      return [
+        regle("bleu", "L'assemblée", ["Débattez, accusez, défendez-vous.", "Puis chacun écrit un nom.", "Le plus de voix sort."]),
+        scene("assemblee", `Jour ${tour}`, "L'assemblée", "78%"),
+      ];
+    case "vote":
+      return [{ type: "village", titre: "Écrivez un nom" }];
+    case "nuit":
+      return [
+        regle("bleu", "La nuit tombe", ["Tout le monde ferme les yeux.", tour === 1 ? "Les loups se reconnaissent." : "Les loups se réveillent.", "Ils choisissent une victime."]),
+        scene("nuit", `Nuit ${tour}`, "Le village s'endort", "34%", "-9%"),
+        scene("conseil", "Les loups", "ouvrent les yeux", "60%"),
+      ];
+    case "reveil":
+      return [{ type: "village", titre: "Le village se réveille" }];
+  }
+}

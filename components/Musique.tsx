@@ -1,104 +1,78 @@
-"use client"
-import { useEffect, useRef, useState } from "react"
+"use client";
+
+import { useEffect, useRef, useState } from "react";
 
 interface Lecteur {
-  loadVideoById(id: string): void
-  playVideo(): void
-  pauseVideo(): void
-  setVolume(volume: number): void
-  destroy(): void
+  loadVideoById(id: string): void;
+  playVideo(): void;
+  pauseVideo(): void;
+  seekTo(secondes: number): void;
+  setVolume(volume: number): void;
 }
-interface YouTube {
-  Player: new (
-    element: HTMLElement,
-    options: {
-      videoId: string
-      playerVars: Record<string, number>
-      events: { onReady: () => void; onStateChange: (e: { data: number }) => void }
-    },
-  ) => Lecteur
-}
-declare global {
-  interface Window {
-    YT?: YouTube
-    onYouTubeIframeAPIReady?: () => void
-  }
-}
+type FenetreYT = Window & {
+  YT?: { Player: new (cible: HTMLElement, options: object) => Lecteur };
+  onYouTubeIframeAPIReady?: () => void;
+};
 
-const FINI = 0
-
-/** Un seul lecteur, monté après le clic « Lancer la soirée » : sans geste, le navigateur bloque le son. */
-export function Musique({ video, coupe, silence, volume }: { video: string; coupe: boolean; silence: boolean; volume: number }) {
-  const cadre = useRef<HTMLDivElement>(null)
-  const lecteur = useRef<Lecteur | null>(null)
-  const enCours = useRef(video)
-  const [pret, setPret] = useState(false)
+/**
+ * Lecteur YouTube de la présentation. Il n'est monté qu'après un clic (les navigateurs bloquent le son
+ * sans geste) et reste visible, comme YouTube l'exige. S'il ne charge pas, la soirée continue sans lui.
+ */
+export function Musique({ morceau, actif, doux }: { morceau: string; actif: boolean; doux: boolean }) {
+  const boite = useRef<HTMLDivElement>(null);
+  const [lecteur, setLecteur] = useState<Lecteur | null>(null);
+  const charge = useRef("");
 
   useEffect(() => {
-    let annule = false
+    const w = window as FenetreYT;
+    let annule = false;
     const creer = () => {
-      if (annule || !cadre.current || !window.YT) return
-      const cible = cadre.current.appendChild(document.createElement("div"))
-      const nouveau = new window.YT.Player(cible, {
-        videoId: enCours.current,
-        playerVars: { controls: 0, playsinline: 1, rel: 0 },
+      if (annule || !boite.current || !w.YT) return;
+      const cible = boite.current.appendChild(document.createElement("div"));
+      const l: Lecteur = new w.YT.Player(cible, {
+        width: 200,
+        height: 200,
+        playerVars: { playsinline: 1, rel: 0 },
         events: {
-          onReady: () => {
-            lecteur.current = nouveau
-            if (!annule) setPret(true)
-          },
-          onStateChange: (e) => {
-            if (e.data === FINI) nouveau.playVideo()
+          onReady: () => !annule && setLecteur(l),
+          // Les morceaux sont courts : on reboucle tant que la phase dure.
+          onStateChange: (e: { data: number }) => {
+            if (e.data === 0) {
+              l.seekTo(0);
+              l.playVideo();
+            }
           },
         },
-      })
-    }
-    if (window.YT?.Player) creer()
+      });
+    };
+    if (w.YT) creer();
     else {
-      window.onYouTubeIframeAPIReady = creer
-      const script = document.createElement("script")
-      script.src = "https://www.youtube.com/iframe_api"
-      document.head.append(script)
+      w.onYouTubeIframeAPIReady = creer;
+      const script = document.createElement("script");
+      script.src = "https://www.youtube.com/iframe_api";
+      document.head.appendChild(script);
     }
     return () => {
-      annule = true
-      lecteur.current?.destroy()
-      lecteur.current = null
-    }
-  }, [])
-
-  const muet = coupe || silence
-  // Un seul effet pour le morceau et le silence : loadVideoById relance la lecture, même en silence.
-  useEffect(() => {
-    const l = lecteur.current
-    if (!pret || !l) return
-    if (muet) {
-      l.pauseVideo()
-      return
-    }
-    if (enCours.current === video) {
-      l.playVideo()
-      return
-    }
-    let v = 100
-    const baisse = setInterval(() => {
-      v -= 10
-      l.setVolume(Math.max(0, v))
-      if (v > 0) return
-      clearInterval(baisse)
-      enCours.current = video
-      l.loadVideoById(video)
-      l.setVolume(100)
-    }, 100)
-    return () => {
-      clearInterval(baisse)
-      l.setVolume(100)
-    }
-  }, [pret, video, muet])
+      annule = true;
+    };
+  }, []);
 
   useEffect(() => {
-    if (pret) lecteur.current?.setVolume(volume)
-  }, [pret, volume])
+    if (!lecteur) return;
+    // Ne rien renvoyer ici : React prendrait la réponse du lecteur pour une fonction de nettoyage.
+    if (!actif) {
+      lecteur.pauseVideo();
+      return;
+    }
+    if (charge.current !== morceau) {
+      charge.current = morceau;
+      lecteur.loadVideoById(morceau);
+    } else lecteur.playVideo();
+  }, [lecteur, morceau, actif]);
 
-  return <div ref={cadre} className="lecteur" data-coupe={coupe} />
+  useEffect(() => {
+    lecteur?.setVolume(doux ? 40 : 100);
+  }, [lecteur, doux, morceau]);
+
+  return <div className="sono" ref={boite} hidden={!actif} />;
 }

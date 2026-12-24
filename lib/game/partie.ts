@@ -1,6 +1,7 @@
-import { QUETES_DE_DEPART, ROLES_DE_DEPART, VILLAGEOIS } from "./contenu"
-import { BLOCAGES_DE_LISA, duelApresMort, type Duel, type Lisa, type Paire } from "./statuts"
-import { estPhase, TOUR, type Phase } from "./phases"
+import { ETAPES, plans, plansDeQuete, type Phase, type Plan } from "../soiree/deroule"
+import { ROLES_DE_DEPART, VILLAGEOIS } from "./contenu"
+import { QUETES, type Quete } from "./quetes"
+import { BLOCAGES_DE_LISA, duelApresMort, prochaineAssemblee, type Duel, type Lisa, type Paire } from "./statuts"
 
 export interface Joueur {
   id: string
@@ -21,40 +22,43 @@ export interface Role {
   origine: "depart" | "quete"
 }
 
-export interface Quete {
-  id: string
-  nom: string
-  /** Trois lignes au maximum : l'écran donne les mots clés, pas le discours. */
-  regle: string[]
-  faite: boolean
-}
-
-/** `fin` est l'heure de fin quand le timer tourne ; `reste` compte quand il est en pause. */
+/** `finA` est l'heure de fin quand le chrono tourne ; `resteMs` compte quand il est en pause. */
 export interface Timer {
-  fin: number | null
-  reste: number
+  finA: number | null
+  resteMs: number
 }
 
-export interface Carton {
-  genre: "mots" | "jour"
-  mots: string[]
-  index: number
-  /** Joueur qui s'éteint quand le carton se termine. */
-  mort: string | null
+export type Camp = "loups" | "village"
+
+/** Une mort à l'écran. Le camp reste caché jusqu'à ce que le maître du jeu le révèle. */
+export interface Annonce {
+  joueur: string
+  quand: string
+  camp: Camp | null
 }
 
 export interface Partie {
   version: number
   phase: Phase
+  /** 0 avant le premier jour. */
   tour: number
+  /** Plan affiché dans l'étape (lib/soiree/deroule.ts). */
+  v: number
+  fin: Camp | null
   joueurs: Joueur[]
   roles: Role[]
   quetes: Quete[]
-  quete: string | null
-  ecranQuete: "regle" | "timer"
+  /** tour -> quête choisie */
+  quetesDuTour: Record<number, string>
+  /** Objets de la quête, dans l'ordre tiré au sort. */
+  grille: string[]
+  grilleCachee: boolean
   timer: Timer | null
-  carton: Carton | null
-  designe: string | null
+  /** Annonce libre, un mot après l'autre sur fond noir. */
+  carton: { mots: string[]; index: number } | null
+  annonce: Annonce | null
+  /** Le village montré par-dessus le plan en cours. */
+  village: boolean
   musique: boolean
   maire: string | null
   lisa: Lisa | null
@@ -64,11 +68,15 @@ export interface Partie {
 
 export type Action =
   | { type: "suivant" }
-  | { type: "phase"; phase: Phase }
+  | { type: "precedent" }
+  | { type: "etape"; phase: Phase; tour: number }
+  | { type: "fin"; camp: Camp | null }
+  | { type: "village"; visible: boolean }
   | { type: "carton"; mots: string[] }
   | { type: "carton-avancer" }
   | { type: "annoncer"; joueur: string }
-  | { type: "designer"; joueur: string | null }
+  | { type: "reveler"; camp: Camp }
+  | { type: "annonce-fermer" }
   | { type: "vivant"; joueur: string; vivant: boolean }
   | { type: "joueurs"; noms: string[] }
   | { type: "distribuer" }
@@ -85,12 +93,13 @@ export type Action =
   | { type: "role-supprimer"; id: string }
   | { type: "quete-enregistrer"; quete: Quete }
   | { type: "quete-supprimer"; id: string }
-  | { type: "quete-choisir"; id: string | null }
-  | { type: "ecran-quete"; ecran: "regle" | "timer" }
-  | { type: "timer-regler"; secondes: number }
-  | { type: "timer-lancer" }
+  | { type: "quete-choisir"; id: string }
+  | { type: "grille"; cachee: boolean }
+  | { type: "timer-lancer"; secondes: number }
+  | { type: "timer-reprendre" }
   | { type: "timer-pause" }
   | { type: "timer-ajouter"; secondes: number }
+  | { type: "timer-retirer" }
   | { type: "musique"; active: boolean }
   | { type: "nouvelle-partie" }
 
@@ -100,16 +109,19 @@ export class ActionImpossible extends Error {}
 export function nouvellePartie(): Partie {
   return {
     version: 0,
-    phase: "ouverture",
-    tour: 1,
+    ...ETAPES[0]!,
+    v: 0,
+    fin: null,
     joueurs: [],
     roles: ROLES_DE_DEPART.map((r) => ({ ...r })),
-    quetes: QUETES_DE_DEPART.map((q) => ({ ...q })),
-    quete: null,
-    ecranQuete: "regle",
+    quetes: QUETES.map((q) => ({ ...q })),
+    quetesDuTour: {},
+    grille: [],
+    grilleCachee: false,
     timer: null,
     carton: null,
-    designe: null,
+    annonce: null,
+    village: false,
     musique: true,
     maire: null,
     lisa: null,
@@ -128,34 +140,61 @@ const entier = (valeur: unknown, min: number, max: number) =>
   Math.min(max, Math.max(min, Math.round(Number(valeur) || 0)))
 
 export const resteDuTimer = (timer: Timer, maintenant: number) =>
-  timer.fin === null ? timer.reste : Math.max(0, timer.fin - maintenant)
+  timer.finA === null ? timer.resteMs : Math.max(0, timer.finA - maintenant)
 
-const cartonJour = (tour: number): Carton => ({ genre: "jour", mots: [`Jour ${tour}`], index: 0, mort: null })
+function melanger<T>(liste: readonly T[], hasard: () => number): T[] {
+  const copie = [...liste]
+  for (let i = copie.length - 1; i > 0; i--) {
+    const j = Math.floor(hasard() * (i + 1))
+    ;[copie[i], copie[j]] = [copie[j]!, copie[i]!]
+  }
+  return copie
+}
 
-/** Ferme l'annonce en cours. Une mort annoncée est appliquée, même si on saute les derniers mots. */
-function fermerCarton(p: Partie): Partie {
-  const mort = p.carton?.mort
-  if (!mort) return { ...p, carton: null }
+export const queteDuTour = (p: Partie): Quete | undefined => p.quetes.find((q) => q.id === p.quetesDuTour[p.tour])
+
+/** Ce que l'écran montre pendant l'étape en cours, dans l'ordre. */
+export const plansDe = (p: Partie): Plan[] =>
+  p.phase === "quete" ? plansDeQuete(p.tour, queteDuTour(p) ?? { nom: "Quête", regles: [] }) : plans(p, null)
+
+export const rangEtape = (p: Partie) => ETAPES.findIndex((e) => e.phase === p.phase && e.tour === p.tour)
+
+const fermerTout = (p: Partie): Partie => ({ ...p, annonce: null, carton: null, village: false, fin: null })
+
+function choisirQuete(p: Partie, quete: Quete, hasard: () => number): Partie {
   return {
     ...p,
-    carton: null,
-    designe: null,
-    duel: duelApresMort(p, mort),
-    joueurs: p.joueurs.map((j) => (j.id === mort ? { ...j, vivant: false } : j)),
+    quetesDuTour: { ...p.quetesDuTour, [p.tour]: quete.id },
+    grille: melanger(quete.objets ?? [], hasard),
+    grilleCachee: false,
+    timer: null,
   }
 }
 
-function allerA(p: Partie, phase: Phase): Partie {
-  return { ...fermerCarton(p), phase, designe: null, timer: null, ecranQuete: "regle" }
+/** Entrer dans une étape. Sans quête choisie, on propose la première qui n'a pas été jouée. */
+function allerA(p: Partie, rang: number, hasard: () => number): Partie {
+  const etape = ETAPES[rang]
+  if (!etape) throw new ActionImpossible(rang < 0 ? "C'est la première étape." : "C'est la dernière étape.")
+  const suite: Partie = { ...fermerTout(p), ...etape, v: 0, timer: null }
+  if (etape.phase !== "quete") return suite
+  const jouees = Object.values(p.quetesDuTour)
+  const quete = queteDuTour(suite) ?? p.quetes.find((q) => !jouees.includes(q.id)) ?? p.quetes[0]
+  return quete ? choisirQuete(suite, quete, hasard) : suite
 }
 
-function suivant(p: Partie): Partie {
-  if (p.phase === "ouverture") return { ...allerA(p, TOUR[0]), carton: cartonJour(p.tour) }
-  const i = (TOUR as readonly Phase[]).indexOf(p.phase)
-  if (i < 0) throw new ActionImpossible("La partie est finie.")
-  const phase = TOUR[i + 1]
-  if (phase) return allerA(p, phase)
-  return { ...allerA(p, TOUR[0]), tour: p.tour + 1, quete: null, carton: cartonJour(p.tour + 1) }
+function avancer(p: Partie, pas: 1 | -1, hasard: () => number): Partie {
+  if (p.fin) return { ...p, fin: null }
+  const v = p.v + pas
+  if (v >= 0 && v < plansDe(p).length) return { ...fermerTout(p), v }
+  const suite = allerA(p, rangEtape(p) + pas, hasard)
+  return pas > 0 ? suite : { ...suite, v: plansDe(suite).length - 1 }
+}
+
+const QUAND: Partial<Record<Phase, string>> = {
+  nuit: "Cette nuit",
+  reveil: "Cette nuit",
+  assemblee: "Le village a chassé",
+  vote: "Le village a chassé",
 }
 
 function trouver(p: Partie, id: string): Joueur {
@@ -175,11 +214,8 @@ function distribuer(p: Partie, hasard: () => number): Partie {
   if (cartes.length > p.joueurs.length)
     throw new ActionImpossible(`Il y a ${cartes.length} cartes pour ${p.joueurs.length} joueurs.`)
   while (cartes.length < p.joueurs.length) cartes.push(VILLAGEOIS)
-  for (let i = cartes.length - 1; i > 0; i--) {
-    const j = Math.floor(hasard() * (i + 1))
-    ;[cartes[i], cartes[j]] = [cartes[j]!, cartes[i]!]
-  }
-  return { ...p, joueurs: p.joueurs.map((j, i) => ({ ...j, role: cartes[i]! })) }
+  const tirees = melanger(cartes, hasard)
+  return { ...p, joueurs: p.joueurs.map((j, i) => ({ ...j, role: tirees[i]! })) }
 }
 
 /** Les rôles de quête qui restent à gagner : une carte par exemplaire, moins celles déjà données. */
@@ -215,30 +251,47 @@ const poser = <T extends { id: string }>(liste: T[], element: T): T[] =>
 export function appliquer(p: Partie, a: Action, { maintenant, hasard }: Contexte): Partie {
   switch (a.type) {
     case "suivant":
-      return suivant(p)
-    case "phase":
-      if (!estPhase(a.phase)) throw new ActionImpossible("Phase inconnue.")
-      return allerA(p, a.phase)
+      return avancer(p, 1, hasard)
+    case "precedent":
+      return avancer(p, -1, hasard)
+    case "etape": {
+      const rang = ETAPES.findIndex((e) => e.phase === a.phase && e.tour === a.tour)
+      if (rang < 0) throw new ActionImpossible("Étape inconnue.")
+      return allerA(p, rang, hasard)
+    }
+    case "fin":
+      return { ...fermerTout(p), fin: a.camp === "loups" || a.camp === "village" ? a.camp : null }
+    case "village":
+      return { ...fermerTout(p), village: a.visible === true }
     case "carton": {
       const mots = Array.isArray(a.mots) ? a.mots.map((m) => texte(m, 40)).filter(Boolean).slice(0, 12) : []
       if (mots.length === 0) throw new ActionImpossible("Écris d'abord l'annonce.")
-      return { ...p, carton: { genre: "mots", mots, index: 0, mort: null } }
+      return { ...fermerTout(p), carton: { mots, index: 0 } }
     }
     case "carton-avancer": {
       if (!p.carton) return p
-      if (p.carton.index + 1 < p.carton.mots.length) return { ...p, carton: { ...p.carton, index: p.carton.index + 1 } }
-      return fermerCarton(p)
+      const index = p.carton.index + 1
+      return { ...p, carton: index < p.carton.mots.length ? { ...p.carton, index } : null }
     }
     case "annoncer": {
-      const { id, nom } = trouver(p, a.joueur)
-      const debut = p.phase === "assemblee" ? ["Ce soir", "le village", "a choisi"] : ["Cette nuit", "le village", "a perdu"]
-      return { ...p, carton: { genre: "mots", mots: [...debut, nom], index: 0, mort: id } }
+      const { id, vivant } = trouver(p, a.joueur)
+      if (!vivant) throw new ActionImpossible("Ce joueur est déjà un fantôme.")
+      return {
+        ...majJoueur(fermerTout(p), id, { vivant: false }),
+        annonce: { joueur: id, quand: QUAND[p.phase] ?? "Le village a perdu", camp: null },
+        duel: duelApresMort(p, id),
+      }
     }
-    case "designer":
-      return { ...p, designe: a.joueur === null ? null : trouver(p, a.joueur).id }
+    case "reveler":
+      return p.annonce ? { ...p, annonce: { ...p.annonce, camp: a.camp === "loups" ? "loups" : "village" } } : p
+    case "annonce-fermer":
+      return { ...p, annonce: null }
     case "vivant": {
       const vivant = a.vivant === true
-      const apres = majJoueur(p, a.joueur, { vivant })
+      const apres = {
+        ...majJoueur(p, a.joueur, { vivant }),
+        annonce: vivant && p.annonce?.joueur === a.joueur ? null : p.annonce,
+      }
       // Ranimer l'ennemi éliminé annule la victoire de l'autre : c'est ainsi qu'on corrige une erreur.
       const annule = vivant && p.duel?.gagnant && p.duel.gagnant.joueur !== a.joueur && p.duel.ennemis.includes(a.joueur)
       return annule ? { ...apres, duel: { ...p.duel!, gagnant: null } } : apres
@@ -255,7 +308,7 @@ export function appliquer(p: Partie, a: Action, { maintenant, hasard }: Contexte
       return {
         ...p,
         joueurs,
-        designe: reste(p.designe) ? p.designe : null,
+        annonce: reste(p.annonce?.joueur) ? p.annonce : null,
         maire: reste(p.maire) ? p.maire : null,
         lisa: reste(p.lisa?.joueur) ? p.lisa : null,
         duel: p.duel?.ennemis.every(reste) ? p.duel : null,
@@ -286,7 +339,7 @@ export function appliquer(p: Partie, a: Action, { maintenant, hasard }: Contexte
     case "ennemis": {
       if (a.paire === null) return { ...p, duel: null }
       const ennemis = a.paire === "hasard" ? tirerPaire(p, hasard) : verifierPaire(p, a.paire)
-      return { ...p, duel: { ennemis, debut: p.tour, gagnant: null } }
+      return { ...p, duel: { ennemis, debut: prochaineAssemblee(p), gagnant: null } }
     }
     case "amoureux":
       return { ...p, amoureux: a.paire === null ? null : verifierPaire(p, a.paire) }
@@ -314,32 +367,39 @@ export function appliquer(p: Partie, a: Action, { maintenant, hasard }: Contexte
       const id = texte(a.quete?.id, 60)
       const nom = texte(a.quete?.nom, 60)
       if (!id || !nom) throw new ActionImpossible("Donne un nom à la quête.")
-      const regle = Array.isArray(a.quete.regle) ? a.quete.regle.map((l) => texte(l, 90)).filter(Boolean).slice(0, 3) : []
-      return { ...p, quetes: poser(p.quetes, { id, nom, regle, faite: a.quete.faite === true }) }
+      const regles = Array.isArray(a.quete.regles) ? a.quete.regles.map((l) => texte(l, 160)).filter(Boolean).slice(0, 3) : []
+      const gain = texte(a.quete.gain, 120)
+      const objets = p.quetes.find((q) => q.id === id)?.objets
+      return { ...p, quetes: poser(p.quetes, { id, nom, regles, ...(gain && { gain }), ...(objets && { objets }) }) }
     }
     case "quete-supprimer":
-      return { ...p, quetes: p.quetes.filter((q) => q.id !== a.id), quete: p.quete === a.id ? null : p.quete }
-    case "quete-choisir":
-      if (a.id !== null && !p.quetes.some((q) => q.id === a.id)) throw new ActionImpossible("Cette quête n'existe plus.")
-      return { ...p, quete: a.id, ecranQuete: "regle", timer: null }
-    case "ecran-quete":
-      return { ...p, ecranQuete: a.ecran === "timer" ? "timer" : "regle" }
-    case "timer-regler": {
-      const secondes = entier(a.secondes, 0, 5999)
-      if (secondes === 0) throw new ActionImpossible("Choisis une durée.")
-      return { ...p, timer: { fin: null, reste: secondes * 1000 }, ecranQuete: "timer" }
+      return { ...p, quetes: p.quetes.filter((q) => q.id !== a.id) }
+    case "quete-choisir": {
+      const quete = p.quetes.find((q) => q.id === a.id)
+      if (!quete) throw new ActionImpossible("Cette quête n'existe plus.")
+      if (p.phase !== "quete") throw new ActionImpossible("Passe d'abord à la quête.")
+      return { ...choisirQuete(fermerTout(p), quete, hasard), v: Math.min(p.v, 1) }
     }
-    case "timer-lancer":
-      if (!p.timer) throw new ActionImpossible("Choisis d'abord une durée.")
-      if (p.timer.fin !== null) return p
-      return { ...p, ecranQuete: "timer", timer: { ...p.timer, fin: maintenant + p.timer.reste } }
+    case "grille":
+      return { ...p, grilleCachee: a.cachee === true }
+    case "timer-lancer": {
+      const resteMs = entier(a.secondes, 0, 3600) * 1000
+      if (resteMs === 0) throw new ActionImpossible("Choisis une durée.")
+      if (p.phase !== "quete") throw new ActionImpossible("Le chrono ne sert que pendant une quête.")
+      // Le chrono n'existe que sur la règle et sur la grille : on y va si on n'y est pas encore.
+      return { ...fermerTout(p), v: Math.max(p.v, 2), timer: { finA: maintenant + resteMs, resteMs } }
+    }
+    case "timer-reprendre":
+      return p.timer?.finA === null ? { ...p, timer: { ...p.timer, finA: maintenant + p.timer.resteMs } } : p
     case "timer-pause":
-      return p.timer ? { ...p, timer: { fin: null, reste: resteDuTimer(p.timer, maintenant) } } : p
+      return p.timer ? { ...p, timer: { finA: null, resteMs: resteDuTimer(p.timer, maintenant) } } : p
     case "timer-ajouter": {
       if (!p.timer) return p
-      const reste = resteDuTimer(p.timer, maintenant) + entier(a.secondes, 0, 600) * 1000
-      return { ...p, timer: { reste, fin: p.timer.fin === null ? null : maintenant + reste } }
+      const resteMs = resteDuTimer(p.timer, maintenant) + entier(a.secondes, 0, 600) * 1000
+      return { ...p, timer: { resteMs, finA: p.timer.finA === null ? null : maintenant + resteMs } }
     }
+    case "timer-retirer":
+      return { ...p, timer: null }
     case "musique":
       return { ...p, musique: a.active === true }
     case "nouvelle-partie":
@@ -349,7 +409,7 @@ export function appliquer(p: Partie, a: Action, { maintenant, hasard }: Contexte
         musique: p.musique,
         roles: p.roles,
         joueurs: p.joueurs.map((j) => ({ ...j, vivant: true, role: null })),
-        quetes: p.quetes.map((q) => ({ ...q, faite: false })),
+        quetes: p.quetes,
       }
     default:
       throw new ActionImpossible("Action inconnue.")

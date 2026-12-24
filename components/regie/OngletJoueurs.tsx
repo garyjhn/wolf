@@ -11,7 +11,7 @@ export function OngletJoueurs({ partie, agir }: { partie: Partie; agir: Agir }) 
     <div className="etroit">
       <section>
         <h2>Joueurs</h2>
-        <p>Un prénom par ligne, dans l’ordre des places. C’est aussi l’ordre des cabanes.</p>
+        <p>Un prénom par ligne, dans l’ordre des places. C’est aussi l’ordre des ombres à l’écran.</p>
         <textarea
           aria-label="Prénoms"
           rows={14}

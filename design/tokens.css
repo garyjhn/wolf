@@ -1,40 +1,33 @@
 /* Tokens de l'app Loup-Garou. Source : DESIGN.md. */
 :root {
-  --nuit: #060a13;
-  --cabane: #0e1a2b;
-  --lune: #1b3145;
-  --brume: #9db4cf;
-  --creme: #f3e5c5;
-  --encre: #17120e;
-  --feu: #f0a052;
-  --braise: #d2602a;
-  --loup: #c5222d;
-  --sang: #6f1107;
-  --foret: #12241f;
-  --parchemin: #d8c7a0;
+  /* Papier découpé */
+  --encre: #0b0709;
+  --papier: #f4f1ea;
+  --creme: #f4f1ea;
+  --sable: #d9b98c;
+  --lune: #ddd0c4;
+  --jaune: #f5b000;
 
-  --titre: "Stint Ultra Condensed", "Bodoni 72 Smallcaps", serif;
-  --gravure: "Old Standard TT", "Bodoni 72", serif;
+  /* Une seule lumière par écran : coeur, milieu, bord */
+  --rouge: #96141a;  --rouge-2: #640d13;  --rouge-3: #17070a;
+  --olive: #83843a;  --olive-2: #565a29;  --olive-3: #12140f;
+  --bleu: #23486c;   --bleu-2: #17324d;   --bleu-3: #0a0d14;
+
+  /* Interface (admin) */
+  --nuit: #0b0f17;
+  --cabane: #111a26;
+  --trait: #24364a;
+  --brume: #9db4cf;
+  --feu: #f0a052;
+
+  --titre: "Bahiana", "Mouse Memoirs", Impact, sans-serif;
+  --gravure: "Abril Fatface", "Bodoni 72", serif;
   --texte: "Jost", "Futura", "Century Gothic", sans-serif;
 
   --sort: cubic-bezier(.22, 1, .36, 1);
-  --aller: cubic-bezier(.65, 0, .35, 1);
   --t-doigt: 120ms;
   --t-carte: 700ms;
-  --t-nuit: 2400ms;
-
-  /* Lumière de la scène, changée par [data-phase] */
-  --ciel-haut: #050912;
-  --ciel-bas: #14263c;
-  --arbres-loin: #0d1a2a;
-  --arbres-pres: #050a12;
-  --sol: #0a121d;
-  --facade: #b9683a;
-  --fenetre: #ffd48a;
-  --lueur: 1;
-  --flamme: 1;
 }
-[data-phase="libre"]     { --ciel-haut: #0d1530; --ciel-bas: #4a3a4a; --arbres-loin: #1b2236; }
-[data-phase="nuit"]      { --ciel-haut: #02040a; --ciel-bas: #0a1626; --arbres-loin: #070e19; --arbres-pres: #020409; --sol: #04080f; --facade: #13202f; --fenetre: #0a121d; --lueur: .12; --flamme: .3; }
-[data-phase="reveil"]    { --ciel-haut: #5d7480; --ciel-bas: #dcc79a; --arbres-loin: #58706a; --arbres-pres: #1c332c; --sol: #2a3f35; --facade: #7d6552; --fenetre: #2c2a26; --lueur: 0; --flamme: 0; }
-[data-phase="assemblee"] { --lueur: 1; }
+[data-lumiere="rouge"] { --coeur: var(--rouge); --milieu: var(--rouge-2); --bord: var(--rouge-3); }
+[data-lumiere="olive"] { --coeur: var(--olive); --milieu: var(--olive-2); --bord: var(--olive-3); }
+[data-lumiere="bleu"]  { --coeur: var(--bleu);  --milieu: var(--bleu-2);  --bord: var(--bleu-3); }

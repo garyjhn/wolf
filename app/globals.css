@@ -1,186 +1,112 @@
-/* Couleurs, courbes et lumières par phase : design/tokens.css. Ici, ce que la planche ne couvre pas encore. */
-:root {
-  --titre: var(--police-titre), "Bodoni 72 Smallcaps", serif;
-  --gravure: var(--police-gravure), "Bodoni 72", serif;
-  --texte: var(--police-texte), "Futura", sans-serif;
-  --feu-vif: #f7b36e;
-}
-[data-phase="ouverture"] { --lueur: .55; --flamme: .8; }
-[data-phase="quete"] { --lueur: .5; }
-[data-phase="victoire-village"] { --ciel-haut: #3d5a78; --ciel-bas: #f0a052; --arbres-loin: #6b5a55; --arbres-pres: #1c332c; --sol: #2a3f35; --lueur: .4; --flamme: .5; }
-[data-phase="victoire-loups"] { --ciel-haut: #6f1107; --ciel-bas: #c5222d; --arbres-loin: #5a0f0c; --arbres-pres: #17120e; --sol: #0b0908; --facade: #17120e; --fenetre: #0b0908; --lueur: 0; --flamme: 0; }
-
-* { box-sizing: border-box; margin: 0; }
-body { background: var(--nuit); color: var(--creme); font: 400 17px/1.4 var(--texte); -webkit-font-smoothing: antialiased; }
+/* Suit DESIGN.md. Les couleurs, les polices et les trois lumières sont dans design/tokens.css. */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { background: #000; color-scheme: dark; }
+body { color: var(--papier); font: 400 1.0625rem/1.4 var(--texte); -webkit-font-smoothing: antialiased; }
 ::selection { background: var(--feu); color: var(--encre); }
-button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 :focus-visible { outline: 2px solid var(--feu); outline-offset: 3px; }
-.titre { font: 400 1em/.95 var(--titre); text-transform: uppercase; letter-spacing: .01em; text-wrap: balance; }
-.gravure { font: 700 1em/1.2 var(--gravure); text-transform: uppercase; letter-spacing: .14em; }
-.filet { display: block; width: 9em; margin: .5em auto 0; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
-.btn { display: flex; align-items: center; justify-content: center; min-height: 56px; padding: 0 26px; border-radius: 4px; background: var(--feu); color: var(--encre); font-weight: 600; font-size: 18px; transition: transform var(--t-doigt) var(--sort), background var(--t-doigt); }
-.btn:active { transform: translateY(1px) scale(.985); }
-.btn:disabled { opacity: .4; cursor: default; }
-.btn.second { background: none; color: var(--creme); box-shadow: inset 0 0 0 1px var(--brume); }
-@media (hover: hover) {
-  .btn:hover:enabled { background: var(--feu-vif); }
-  .btn.second:hover:enabled { background: #1b314580; }
+h1, h2 { font: 400 3.25rem/0.9 var(--titre); text-transform: uppercase; text-wrap: balance; }
+ul, ol { list-style: none; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; background: none; -webkit-tap-highlight-color: transparent; }
+button:disabled { cursor: default; opacity: 0.45; }
+
+/* La présentation : une bande de cinéma 2,35:1 dans du noir, comme le générique. */
+.presentation { position: fixed; inset: 0; overflow: hidden; background: #000; text-align: center; }
+.bande { position: absolute; inset: 0; margin: auto; width: min(100vw, 100vh * 1300 / 552); height: fit-content; aspect-ratio: 1300 / 552; overflow: hidden; background: var(--encre); container-type: inline-size; }
+.bande::after { content: ""; position: absolute; inset: 0; z-index: 2; background: url("../design/scenes/grain.png") 0 0 / 512px; pointer-events: none; animation: grain 0.5s steps(1) infinite; }
+@keyframes grain { 0% { background-position: 0 0; } 25% { background-position: 190px 74px; } 50% { background-position: -88px 210px; } 75% { background-position: 311px -130px; } }
+.bande[data-plan="carton"]::after { display: none; }
+.bande[data-plan="carton"] { background: #000; }
+.decor, .bande > .village { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.decor { animation: recule 6s steps(48) both; }
+@keyframes recule { from { transform: scale(1.07); } to { transform: none; } }
+.lumiere { position: absolute; inset: 0; background: radial-gradient(75% 90% at 50% 45%, var(--coeur), var(--milieu) 52%, var(--bord)); }
+
+/* Le texte, posé par-dessus l'action comme les crédits du générique. */
+.credit { position: absolute; z-index: 3; left: 0; right: 0; top: var(--y, 50%); transform: translate(var(--x, 0), -50%); font-size: 7.6cqw; line-height: 0.9; padding: 0.2em 0; pointer-events: none; animation: lames 0.55s steps(6) 0.25s both; }
+.credit small { display: block; font-size: 0.42em; line-height: 1.15; }
+@keyframes lames {
+  from { -webkit-mask: repeating-linear-gradient(#000 0 0, #0000 0 0.16em); mask: repeating-linear-gradient(#000 0 0, #0000 0 0.16em); }
+  30% { -webkit-mask: repeating-linear-gradient(#000 0 0.04em, #0000 0.04em 0.16em); mask: repeating-linear-gradient(#000 0 0.04em, #0000 0.04em 0.16em); }
+  65% { -webkit-mask: repeating-linear-gradient(#000 0 0.1em, #0000 0.1em 0.16em); mask: repeating-linear-gradient(#000 0 0.1em, #0000 0.1em 0.16em); }
+  to { -webkit-mask: repeating-linear-gradient(#000 0 0.16em, #0000 0.16em 0.16em); mask: repeating-linear-gradient(#000 0 0.16em, #0000 0.16em 0.16em); }
 }
+.credit.haut { font-size: 6cqw; }
 
-/* ---------- Écran projeté : tout est en cqw, pour garder les proportions 16:9 à toute taille ---------- */
-.ecran { position: fixed; inset: 0; margin: auto; width: min(100vw, 177.78vh); aspect-ratio: 16/9; overflow: hidden; container-type: inline-size; background: var(--nuit); }
-.ecran[data-lance="true"] { cursor: none; }
-.attente { display: grid; place-items: center; font-size: 2.2cqw; text-align: center; }
-.village { position: absolute; inset: 0; width: 100%; height: 100%; }
-.village stop, .village g, .village path, .village ellipse, .village circle { transition: fill var(--t-nuit) var(--aller), stop-color var(--t-nuit) var(--aller), opacity var(--t-nuit) var(--aller); }
-.lueur { opacity: var(--lueur); }
-.feu { opacity: var(--flamme); }
-.etoiles { fill: var(--creme); opacity: 0; }
-[data-phase="nuit"] .etoiles, [data-phase="assemblee"] .etoiles, [data-phase="ouverture"] .etoiles { opacity: 1; }
-.soleil { opacity: 0; transform: translateY(180px); transition: opacity 5s var(--aller), transform 7s var(--sort) !important; }
-[data-phase="victoire-village"] .soleil { opacity: 1; transform: none; }
+/* La victime : le prénom s'écrit dans la lune. */
+.credit.lune { color: var(--encre); font-size: min(9.4cqw, 62cqw / var(--lettres)); }
+.credit.lune small { font-size: 2.6cqw; }
+.camps { position: absolute; z-index: 3; right: 3cqw; bottom: 3cqw; display: flex; gap: 1cqw; }
+.camp { font: 400 1.9cqw/1 var(--gravure); letter-spacing: 0.1em; text-transform: uppercase; padding: 1cqw 2cqw; background: var(--papier); color: var(--encre); }
+.camp[data-camp="loups"] { background: var(--rouge); color: var(--papier); }
 
-/* Les fenêtres s'éteignent une à une, de gauche à droite. */
-.facade { fill: var(--facade); }
-.fenetre { fill: var(--fenetre); }
-.village .cabane .fenetre { transition: fill 420ms var(--aller) var(--rang); }
-.village .cabane.mort { --facade: #1a2a3b; --fenetre: #0a121d; }
-.village .cabane.eteinte { --facade: #13202f; --fenetre: #0a121d; }
-.nom { font: 400 25px var(--titre); fill: var(--creme); text-anchor: middle; letter-spacing: .02em; transition: fill var(--t-nuit) var(--aller), opacity var(--t-nuit) var(--aller); }
-.mort .nom { fill: var(--brume); opacity: .75; }
-.eteinte .nom { opacity: .3; }
+/* Le carton noir : « Jour 2 ». */
+.carton { position: absolute; inset: 0; display: grid; place-content: center; font: 400 3cqw/1 var(--gravure); letter-spacing: 0.1em; text-transform: uppercase; }
+.carton svg { width: 7.6em; margin: 0.35em auto 0; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
 
-.flamme { transform-box: fill-box; transform-origin: 50% 100%; animation: feu 1.3s steps(5) infinite alternate; }
-.flamme:nth-child(2) { animation-duration: .9s; animation-delay: -.4s; }
-.flamme:nth-child(3) { animation-duration: .7s; animation-delay: -.2s; }
-@keyframes feu { 0% { transform: scale(1, .92) skewX(-3deg); } 50% { transform: scale(.94, 1.08) skewX(2deg); } 100% { transform: scale(1.04, .98) skewX(4deg); } }
-.etincelle { fill: var(--feu-vif); opacity: 0; animation: monter 5s linear infinite; }
-@keyframes monter { 0% { transform: none; opacity: 0; } 12% { opacity: .95; } 100% { transform: translate(var(--derive), -330px); opacity: 0; } }
+/* La règle à gauche, le chrono à droite, au-dessus des coureurs. */
+.regle { position: absolute; z-index: 3; inset: 4% 6% 16%; display: flex; align-items: center; justify-content: center; gap: 4cqw; }
+.regle > div:first-child { min-width: 0; max-width: 60cqw; }
+.regle h2 { font-size: 6.4cqw; }
+.regle ol { margin-top: 1.6cqw; font: 500 2.3cqw/1.25 var(--texte); }
+.regle li + li { margin-top: 0.6cqw; }
+.regle .gain { margin-top: 2cqw; font: 400 1.7cqw/1.3 var(--gravure); letter-spacing: 0.06em; text-wrap: balance; }
+.regle:has(.chrono) > div:first-child { flex: 1; }
+.regle > .chrono { flex: none; font-size: 17cqw; }
 
-/* Des yeux dans la forêt, une fois le village endormi. */
-.yeux { fill: var(--creme); }
-.yeux g { opacity: 0; transition: none; }
-[data-phase="nuit"] .yeux g { animation: guetter 9s steps(1) infinite; }
-@keyframes guetter { 0% { opacity: .85; } 22% { opacity: 0; } 24% { opacity: .85; } 46% { opacity: 0; } }
+/* La grille des objets. */
+.quete-jeu { position: absolute; z-index: 3; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2cqw; }
+.quete-jeu h2 { font-size: 4.6cqw; }
+.quete-jeu .contenu { display: flex; align-items: center; justify-content: center; gap: 4cqw; }
+.quete-jeu .chrono { font-size: 12cqw; }
+.grille { display: grid; grid-template-columns: repeat(4, 13.5cqw); gap: 0.8cqw; }
+.grille li { height: 8.4cqw; display: grid; place-items: center; background: var(--papier); color: var(--encre); font: 400 3.4cqw/1 var(--titre); text-transform: uppercase; }
+.grille li:empty { background: #0b070966; }
 
-.brouillard { position: absolute; inset: 44% -30% 18%; opacity: 0; background: radial-gradient(28% 50% at 25% 50%, #9db4cf40, transparent), radial-gradient(34% 42% at 62% 58%, #9db4cf33, transparent), radial-gradient(22% 40% at 88% 44%, #9db4cf38, transparent); animation: deriver 38s ease-in-out infinite alternate; transition: opacity var(--t-nuit) var(--aller); }
-[data-phase="nuit"] .brouillard { opacity: .45; }
-[data-phase="reveil"] .brouillard, [data-phase="ouverture"] .brouillard { opacity: 1; }
-@keyframes deriver { from { transform: translateX(-12%); } to { transform: translateX(12%); } }
+/* Chrono : quatre chiffres sans deux-points, chacun dans sa case. */
+.chrono { display: grid; justify-items: center; font-family: var(--titre); line-height: 0.86; padding: 0 0.06em; }
+.chrono .chiffres { display: flex; }
+.chrono .chiffres span { width: 0.42em; }
+.chrono .chiffres span:nth-child(3) { margin-left: 0.16em; }
+.chrono small { font: 400 max(14px, 0.09em)/1.6 var(--gravure); letter-spacing: 0.1em; text-transform: uppercase; }
+.chrono.pause .chiffres { opacity: 0.5; }
+.chrono.fini { font-size: 8cqw; text-transform: uppercase; }
+.chrono.inverse { background: var(--papier); color: var(--encre); }
 
-.scene { position: absolute; inset: 6% 4% auto; text-align: center; animation: allumer 1.6s var(--aller) both; }
-.scene .titre { font-size: 8.4cqw; font-weight: 400; }
-.scene .gravure { font-size: 1.7cqw; margin-top: .7cqw; }
-[data-phase="reveil"] .scene { color: var(--encre); }
-[data-phase="ouverture"] .scene .titre { font-size: 13cqw; }
-[data-phase="nuit"] .nom { opacity: .45; }
-[data-phase="victoire-loups"] .scene { inset: 5% 4% auto; }
-@keyframes allumer { from { opacity: 0; } }
-.loup { position: absolute; left: 50%; top: 25%; width: 40%; translate: -50%; --a: #0b0908; --b: #4a0b0f; --e: var(--creme); animation: surgir 2.4s var(--sort) both; }
-@keyframes surgir { from { opacity: 0; transform: translateY(14%) scale(.9); } }
+/* Les ombres des joueurs : toutes ont les mêmes yeux (DESIGN.md, « The Same Eyes Rule »). */
+.ombre { --corps: var(--encre); --blanc: var(--papier); }
+.ombre .corps { fill: var(--corps); }
+.ombre .ouvert { fill: var(--blanc); transform-box: fill-box; transform-origin: center; animation: cligne 6s var(--d) infinite steps(1); }
+@keyframes cligne { 0%, 94%, 100% { transform: none; } 95.5% { transform: scaleY(0.35); } 97% { transform: scaleY(0.05); } 98.5% { transform: scaleY(0.5); } }
+.ombre.fantome { --corps: var(--brume); --blanc: var(--nuit); opacity: 0.62; mask: url(#fondu); }
+.village .prenom { font: 400 34px var(--titre); fill: var(--papier); text-anchor: middle; text-transform: uppercase; }
+.village .prenom.mort { fill: var(--brume); opacity: 0.6; }
+.village .place { cursor: pointer; }
+.village .place.visee .prenom { fill: var(--feu); }
 
-.quete { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: 3cqw; padding: 5% 8%; background: var(--parchemin); color: var(--encre); text-align: center; animation: allumer .9s var(--aller); }
-.quete .titre { font-size: 9.4cqw; }
-.quete ol { list-style: none; padding: 0; font-size: 3.1cqw; line-height: 1.25; }
-.quete li + li { margin-top: 1.3cqw; }
-.quete[data-inverse="true"] { background: var(--encre); color: var(--parchemin); }
-.quete .fini { font-size: 15cqw; }
-.timer { font: 400 19.1cqw/.9 var(--titre); }
-.timer div { display: flex; justify-content: center; }
-.timer span { width: .4em; }
-.timer span:nth-child(3) { margin-left: .22em; }
-.timer .filet { width: 24cqw; margin: 1.6cqw auto; }
-.timer[data-pause="true"] div, .timer[data-pause="true"] .filet { opacity: .5; }
-.timer p { font: 400 2.6cqw/1 var(--texte); }
+.sono { position: absolute; z-index: 4; left: 8px; top: 8px; width: 200px; height: 200px; overflow: hidden; }
+/* Quand le texte est à gauche (annonce de la quête, règle avec chrono), le lecteur passe à droite. */
+.presentation:has([data-scene="quete"]) .sono, .presentation:has(.regle .chrono) .sono { left: auto; right: 8px; }
+.sono iframe { width: 100%; height: 100%; border: 0; }
+.lancer { position: absolute; z-index: 6; right: 3vw; bottom: 3vh; min-height: 56px; padding: 0 28px; border-radius: 4px; background: var(--papier); color: var(--encre); font-weight: 600; }
 
-/* Annonces mot par mot : coupe franche, aucun fondu. */
-.carton { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; background: var(--nuit); color: var(--creme); }
-.carton[data-clair="true"] { background: var(--creme); color: var(--encre); }
-.carton.mots p { font-size: 14cqw; font-weight: 300; line-height: 1; text-transform: uppercase; }
-.carton.mots p[data-long="true"] { font-size: 9cqw; padding: 0 4cqw; }
-.carton.jour p { font-size: 2.6cqw; }
+/* La régie, en bas, qui s'efface quand on ne touche à rien. */
+.regie { position: absolute; z-index: 5; inset: auto 0 0; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px; transition: opacity 0.6s; }
+.calme .regie { opacity: 0; }
+.calme .regie:has(:focus-visible), .calme .regie:has(.panneau) { opacity: 1; }
+.calme { cursor: none; }
+.barre-regie, .panneau { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; padding: 8px; border-radius: 10px; background: #060a13eb; color: var(--creme); }
+.regie :is(button, select, input) { width: auto; min-height: 44px; padding: 6px 14px; border: 0; border-radius: 4px; background: var(--trait); color: var(--creme); font-size: 1rem; }
+.regie .suivant { background: var(--feu); color: var(--encre); font-weight: 600; min-width: 72px; }
+.regie input { width: 90px; }
+.regie form { display: flex; flex-wrap: wrap; gap: 6px; }
+.regie .position { color: var(--brume); font-variant-numeric: tabular-nums; min-width: 3ch; }
+.panneau label { display: grid; gap: 6px; color: var(--brume); }
+.panneau textarea { width: 260px; max-height: 50vh; padding: 8px 10px; border: 1px solid var(--trait); border-radius: 4px; background: var(--cabane); color: var(--creme); }
 
-.lancer { position: absolute; left: 50%; top: 31%; translate: -50%; }
-.lecteur { position: absolute; right: 1.5%; top: 2.5%; width: 200px; height: 200px; opacity: .55; overflow: hidden; border-radius: 4px; }
-.lecteur[data-coupe="true"] { visibility: hidden; }
-.lecteur iframe { width: 100%; height: 100%; border: 0; }
+/* Écran piloté par /mj, avant que la partie arrive. */
+.panne { position: absolute; inset: 0; display: grid; place-content: center; color: var(--brume); }
 
-/* ---------- Espace maître du jeu ---------- */
-.regie { min-height: 100dvh; padding: 0 4% max(64px, env(safe-area-inset-bottom)); background: var(--cabane); }
-.regie nav { display: flex; gap: 6px; padding: 22px 0; overflow-x: auto; }
-.regie nav button { min-height: 48px; padding: 0 18px; border-radius: 4px; color: var(--brume); font-size: 18px; }
-.regie nav [aria-current] { background: var(--creme); color: var(--encre); font-weight: 600; }
-.regie h2 { font: 400 34px/1 var(--titre); text-transform: uppercase; margin-bottom: 16px; }
-.regie p { color: var(--brume); max-width: 60ch; }
-.regie .message:empty { display: none; }
-.regie .message { position: sticky; top: 0; z-index: 2; max-width: none; margin-bottom: 22px; padding: 12px 16px; border-radius: 4px; background: var(--creme); color: var(--encre); }
-.colonnes { display: grid; grid-template-columns: 220px minmax(0, 1fr) 340px; gap: 40px; align-items: start; }
-.pile { display: grid; gap: 40px; }
-.phases { list-style: none; padding: 0; }
-.phases button { width: 100%; min-height: 48px; padding: 0 14px; border-radius: 4px; color: var(--brume); font-size: 18px; text-align: left; }
-.phases [aria-current] { background: var(--creme); color: var(--encre); font-weight: 600; }
-.regie .dire { color: var(--creme); font-size: 22px; margin-bottom: 6px; }
-.appel { padding-left: 1.2em; margin-top: 12px; color: var(--brume); }
-.appel b { color: var(--creme); }
-.regie table { width: 100%; border-collapse: collapse; margin-bottom: 22px; }
-.regie th, .regie td { padding: 6px 0; border-bottom: 1px solid var(--lune); text-align: left; }
-.regie th { font: 400 27px/1.1 var(--titre); }
-.regie td { color: var(--brume); padding-left: 12px; }
-.regie td:last-child { text-align: right; }
-.regie tr.mort th { color: var(--brume); }
-.gestes button { min-height: 44px; padding: 0 12px; border-radius: 4px; background: #1b314580; color: var(--creme); font-size: 16px; }
-.gestes button + button { margin-left: 6px; }
-.gestes [aria-pressed="true"], .choix [aria-pressed="true"] { background: var(--creme); color: var(--encre); }
-.maintenir { width: 100%; touch-action: none; user-select: none; -webkit-user-select: none; }
-.choix { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 12px; }
-.choix button { min-height: 52px; padding: 6px 14px; border-radius: 4px; background: #1b314580; text-align: left; }
-.choix button:disabled { opacity: .4; cursor: default; }
-.choix small { margin-left: 8px; opacity: .7; }
-.ligne { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin-top: 12px; }
-.mini-timer { font: 400 48px/56px var(--titre); min-width: 2.2em; }
-.action { display: grid; gap: 12px; position: sticky; top: 22px; }
-.action h2 { margin-bottom: 4px; }
-.action .btn { width: 100%; }
-.action form { display: grid; gap: 12px; margin-top: 10px; }
-.regie a { color: var(--creme); padding: 12px 0; }
-.retour { position: relative; aspect-ratio: 16/9; }
-.retour iframe { width: 100%; height: 100%; border: 0; pointer-events: none; border-radius: 4px; }
-.etroit { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 64px; align-items: start; }
-.etroit p { margin-bottom: 16px; }
-.etroit > section > .btn { width: 100%; }
-label { display: grid; gap: 6px; color: var(--brume); font-size: 16px; }
-input, textarea, select { width: 100%; min-height: 48px; padding: 10px 14px; border: 1px solid var(--lune); border-radius: 4px; background: var(--nuit); color: var(--creme); font: 400 17px/1.4 var(--texte); }
-textarea { resize: vertical; margin-bottom: 12px; }
-label textarea { margin-bottom: 0; }
-::placeholder { color: var(--brume); opacity: .6; }
-.carte-edition { display: grid; grid-template-columns: 1fr 100px; gap: 12px; padding: 0 0 28px; }
-.carte-edition + .carte-edition, .carte-edition + h2 { border-top: 1px solid var(--lune); padding-top: 22px; }
-.large, .case, .carte-edition .ligne { grid-column: 1 / -1; margin: 0; }
-.case { display: flex; align-items: center; gap: 10px; min-height: 44px; }
-.case input { width: 22px; min-height: 22px; accent-color: var(--feu); }
-.duo { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.etroite { max-width: 340px; margin-top: 12px; }
-.pouvoir { display: grid; gap: 12px; margin-bottom: 40px; }
-.discret { min-height: 48px; padding: 0 12px; color: var(--brume); text-decoration: underline; }
-summary { padding: 16px 0; cursor: pointer; color: var(--creme); }
-
-.entree { min-height: 100dvh; display: grid; place-content: center; gap: 22px; padding: 22px; text-align: center; background: linear-gradient(var(--nuit), var(--cabane)); }
-.entree .titre { font-size: 64px; }
-.entree form { display: grid; gap: 12px; width: min(320px, 86vw); }
-.entree label { text-align: left; }
-
-@media (max-width: 1100px) {
-  .colonnes { grid-template-columns: minmax(0, 1fr); }
-  .action { order: -1; position: static; }
-  .phases { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-  .etroit { grid-template-columns: minmax(0, 1fr); }
-}
-@media (max-width: 520px) {
-  .regie { padding-inline: 22px; }
-  .gestes { display: grid; gap: 6px; justify-items: end; }
-  .gestes button + button { margin: 0; }
-}
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition-duration: 1ms !important; transition-delay: 0s !important; }
-  .quete[data-inverse="true"] { background: var(--parchemin); color: var(--encre); }
+  *, *::before, *::after { animation: none !important; transition-duration: 1ms !important; }
 }

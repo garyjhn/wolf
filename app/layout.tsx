@@ -1,20 +1,24 @@
-import type { Metadata, Viewport } from "next"
-import { Jost, Old_Standard_TT, Stint_Ultra_Condensed } from "next/font/google"
-import type { ReactNode } from "react"
-import "@/design/tokens.css"
-import "./globals.css"
+import "@fontsource/abril-fatface/400.css";
+import "@fontsource/bahiana/400.css";
+import "@fontsource/jost/400.css";
+import "@fontsource/jost/500.css";
+import "@fontsource/jost/600.css";
+import "../design/tokens.css";
+import "./globals.css";
+import type { Metadata, Viewport } from "next";
 
-const titre = Stint_Ultra_Condensed({ weight: "400", subsets: ["latin"], variable: "--police-titre" })
-const gravure = Old_Standard_TT({ weight: "700", subsets: ["latin"], variable: "--police-gravure" })
-const corps = Jost({ subsets: ["latin"], variable: "--police-texte" })
+export const metadata: Metadata = {
+  title: "Loup-Garou",
+  description: "La soirée Loup-Garou",
+  robots: { index: false, follow: false },
+};
 
-export const metadata: Metadata = { title: "Loup-Garou", robots: { index: false, follow: false } }
-export const viewport: Viewport = { themeColor: "#060a13", viewportFit: "cover" }
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#000000" };
 
-export default function Racine({ children }: { children: ReactNode }) {
+export default function Racine({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fr" className={`${titre.variable} ${gravure.variable} ${corps.variable}`}>
+    <html lang="fr">
       <body>{children}</body>
     </html>
-  )
+  );
 }

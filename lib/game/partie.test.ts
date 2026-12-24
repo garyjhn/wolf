@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { appliquer, nouvellePartie, resteDuTimer, rolesAGagner, type Action, type Partie } from "./partie"
+import type { Phase } from "../soiree/deroule"
 import { estImmortel, etatDuel, sansVote } from "./statuts"
 import { vueEcran } from "./vues"
 
@@ -7,18 +8,26 @@ const NOMS = Array.from({ length: 13 }, (_, i) => `Joueur ${i + 1}`)
 const jouer = (p: Partie, actions: Action[], maintenant = 0) =>
   actions.reduce((etat, a) => appliquer(etat, a, { maintenant, hasard: Math.random }), p)
 const a13 = () => jouer(nouvellePartie(), [{ type: "joueurs", noms: NOMS }])
-const avancer: Action = { type: "carton-avancer" }
+const etape = (phase: Phase, tour: number): Action => ({ type: "etape", phase, tour })
 
 describe("déroulé", () => {
-  it("enchaîne un tour complet, puis annonce le jour suivant", () => {
+  it("suit les étapes de lib/soiree/deroule.ts, plan par plan, et revient en arrière", () => {
     let p = a13()
-    const vues: string[] = []
-    for (let i = 0; i < 6; i++) {
+    const vues = [`${p.tour} ${p.phase}`]
+    while (p.tour < 2) {
       p = jouer(p, [{ type: "suivant" }])
-      vues.push(`${p.tour} ${p.phase}`)
+      const ici = `${p.tour} ${p.phase}`
+      if (vues.at(-1) !== ici) vues.push(ici)
     }
-    expect(vues).toEqual(["1 libre", "1 nuit", "1 reveil", "1 quete", "1 assemblee", "2 libre"])
-    expect(vueEcran(p).carton?.mot).toBe("Jour 2")
+    expect(vues).toEqual(["0 accueil", "0 regles", "0 cartes", "0 presentation", "1 quete", "1 nuit", "1 reveil", "2 quete"])
+    expect(vueEcran(p).plan).toEqual({ type: "carton", texte: "Jour 2" })
+    p = jouer(p, [{ type: "precedent" }])
+    expect(p.phase).toBe("reveil")
+  })
+
+  it("propose une quête différente chaque jour", () => {
+    const p = jouer(a13(), [etape("quete", 1), etape("quete", 2), etape("quete", 3)])
+    expect(new Set(Object.values(p.quetesDuTour)).size).toBe(3)
   })
 })
 
@@ -45,47 +54,44 @@ describe("distribution", () => {
 })
 
 describe("écran projeté", () => {
-  it("ne reçoit ni rôle, ni nom de la victime avant le dernier mot", () => {
+  it("ne reçoit aucun rôle, ni le camp du mort avant qu'il soit révélé", () => {
     let p = jouer(a13(), [
       { type: "distribuer" },
       { type: "maire", joueur: "j1" },
       { type: "lisa", joueur: "j2" },
       { type: "ennemis", paire: ["j5", "j6"] },
       { type: "amoureux", paire: ["j7", "j8"] },
-      { type: "phase", phase: "reveil" },
+      etape("reveil", 2),
       { type: "annoncer", joueur: "j4" },
     ])
-    const json = JSON.stringify(vueEcran(p))
-    expect(json).not.toMatch(/loup|villageois|cupidon|role|mort|lisa|duel|ennemis|amoureux/)
-    expect(vueEcran(p).carton?.mot).toBe("Cette nuit")
-    p = jouer(p, [avancer, avancer, avancer])
-    expect(vueEcran(p).carton).toMatchObject({ mot: "Joueur 4", dernier: true })
-    expect(p.joueurs[3]?.vivant).toBe(true)
-    p = jouer(p, [avancer])
-    expect(p.carton).toBeNull()
+    expect(JSON.stringify(vueEcran(p))).not.toMatch(/loup|villageois|cupidon|role|maire|lisa|duel|ennemis|amoureux/)
+    expect(vueEcran(p).annonce).toEqual({ nom: "Joueur 4", quand: "Cette nuit", camp: null })
     expect(p.joueurs[3]?.vivant).toBe(false)
+    p = jouer(p, [{ type: "reveler", camp: "loups" }])
+    expect(vueEcran(p).annonce?.camp).toBe("loups")
   })
 
-  it("ne reçoit la quête que pendant la phase de quête", () => {
-    const quete = { id: "q", nom: "Test", regle: ["Une ligne"], faite: false }
-    const p = jouer(a13(), [{ type: "quete-enregistrer", quete }, { type: "quete-choisir", id: "q" }])
-    expect(vueEcran(p).quete).toBeNull()
-    expect(vueEcran(jouer(p, [{ type: "phase", phase: "quete" }])).quete?.nom).toBe("Test")
+  it("ne reçoit plus les objets une fois cachés", () => {
+    let p = jouer(a13(), [etape("quete", 1), { type: "quete-choisir", id: "objets" }])
+    for (let i = 0; i < 5 && vueEcran(p).plan.type !== "grille"; i++) p = jouer(p, [{ type: "suivant" }])
+    expect(vueEcran(p).grille).toContain("Bougie")
+    expect(vueEcran(jouer(p, [{ type: "grille", cachee: true }])).grille.join("")).toBe("")
   })
 })
 
-it("met le timer en pause et ajoute du temps sans en perdre", () => {
-  let p = jouer(a13(), [{ type: "timer-regler", secondes: 60 }, { type: "timer-lancer" }], 1000)
+it("met le chrono en pause et ajoute du temps sans en perdre", () => {
+  let p = jouer(a13(), [etape("quete", 1), { type: "timer-lancer", secondes: 60 }], 1000)
+  expect(vueEcran(p).plan).toMatchObject({ type: "regle", chrono: true })
   expect(resteDuTimer(p.timer!, 21_000)).toBe(40_000)
   p = jouer(p, [{ type: "timer-pause" }], 21_000)
   expect(resteDuTimer(p.timer!, 99_000)).toBe(40_000)
-  p = jouer(p, [{ type: "timer-ajouter", secondes: 30 }, { type: "timer-lancer" }], 100_000)
+  p = jouer(p, [{ type: "timer-ajouter", secondes: 30 }, { type: "timer-reprendre" }], 100_000)
   expect(resteDuTimer(p.timer!, 110_000)).toBe(60_000)
 })
 
 it("recommence en gardant joueurs, rôles et quêtes", () => {
   const p = jouer(a13(), [{ type: "distribuer" }, { type: "vivant", joueur: "j1", vivant: false }, { type: "nouvelle-partie" }])
-  expect(p.phase).toBe("ouverture")
+  expect(p.phase).toBe("accueil")
   expect(p.joueurs).toHaveLength(13)
   expect(p.joueurs.every((j) => j.vivant && j.role === null)).toBe(true)
 })
@@ -110,28 +116,30 @@ describe("rôles gagnés en quête", () => {
 })
 
 describe("pires ennemis", () => {
-  const auTour = (p: Partie, tour: number): Partie => ({ ...p, tour, phase: "assemblee" })
-  const tuer = (id: string): Action[] => [{ type: "annoncer", joueur: id }, avancer, avancer, avancer, avancer]
   const duel = () => jouer(a13(), [{ type: "ennemis", paire: ["j1", "j2"] }])
+  const a = (p: Partie, phase: Phase, tour: number) => jouer(p, [etape(phase, tour)])
+  const tuer: Action = { type: "annoncer", joueur: "j2" }
 
-  it("rend le gagnant immortel pendant 2 tours, pas plus", () => {
-    const p = jouer(auTour(duel(), 3), tuer("j2"))
-    expect([3, 4, 5, 6].map((t) => estImmortel(auTour(p, t), "j1"))).toEqual([false, true, true, false])
+  it("rend le gagnant immortel pour deux nuits et deux votes", () => {
+    const p = jouer(a(duel(), "vote", 3), [tuer])
+    const moments = [["nuit", 3], ["vote", 4], ["nuit", 4], ["vote", 5], ["nuit", 5]] as const
+    expect(moments.map(([phase, tour]) => estImmortel(a(p, phase, tour), "j1"))).toEqual([true, true, true, true, false])
   })
 
-  it("envoie les deux à Marbella au tour 4, pour une seule assemblée", () => {
-    expect([1, 2, 3, 4, 5].map((t) => sansVote(auTour(duel(), t)).length)).toEqual([0, 0, 0, 2, 0])
+  it("laisse trois assemblées, puis envoie les deux à Marbella pour une seule", () => {
+    expect([2, 3, 4, 5, 6].map((t) => sansVote(a(duel(), "vote", t)).length)).toEqual([0, 0, 0, 2, 0])
   })
 
   it("ne fait pas de gagnant si l'ennemi meurt la nuit", () => {
-    const p = jouer({ ...duel(), phase: "reveil" }, tuer("j2"))
+    const p = jouer(a(duel(), "reveil", 2), [tuer])
     expect(p.duel?.gagnant).toBeNull()
     expect(etatDuel(p)).toEqual({ type: "fini" })
   })
 
   it("annule la victoire si on ranime l'ennemi éliminé par erreur", () => {
-    const p = jouer(auTour(duel(), 1), [...tuer("j2"), { type: "vivant", joueur: "j2", vivant: true }])
+    const p = jouer(a(duel(), "vote", 2), [tuer, { type: "vivant", joueur: "j2", vivant: true }])
     expect(etatDuel(p)).toEqual({ type: "en-cours", numero: 1 })
+    expect(p.annonce).toBeNull()
   })
 
   it("tire deux joueurs différents", () => {

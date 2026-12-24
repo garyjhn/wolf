@@ -1,46 +1,79 @@
 # Loup-Garou
 
-Site de la soirée Loup-Garou, réservé aux maîtres du jeu.
+Le site à projeter pendant la soirée : scènes animées, règles, chrono des quêtes, musique et village des ombres.
 
-| Adresse | Pour qui | Contenu |
-|---|---|---|
-| `/` | Le Mac relié au projecteur | Le village animé, les annonces, les règles des quêtes, le timer, la musique |
-| `/mj` | Les maîtres du jeu, sur ordinateur ou téléphone | Le déroulé, les joueurs, les rôles, les quêtes |
+**En ligne : https://wolf-livid.vercel.app**
 
-Ce qui change dans `/mj` apparaît à l'écran en une seconde environ. L'écran ne reçoit jamais les rôles.
+Le déroulé et les règles sont dans [`DEROULE.md`](DEROULE.md).
 
-## Lancer sur son ordinateur
+## Le soir même
 
-Il faut Node 22 ou plus.
+1. Brancher l'ordinateur au projecteur et à l'enceinte, ouvrir le site dans Chrome.
+2. Cliquer sur **Lancer la soirée** (plein écran et son).
+3. Bouton **Joueurs** : un prénom par ligne. Ils restent dans le navigateur, jamais dans le repo.
+4. Avancer avec les flèches ou une télécommande de présentation.
+
+| Touche | Action |
+|---|---|
+| → ou Page suivante | Plan suivant |
+| ← ou Page précédente | Revenir |
+| `v` | Montrer le village (ombres et prénoms) |
+| `p` | Mettre le chrono en pause ou le reprendre |
+| `m` | Couper ou remettre le son |
+| `Échap` | Fermer |
+
+- **Éliminer** : sur le village, toucher l'ombre, puis choisir « Du village » ou « Loup-garou ». La retoucher fait revenir le joueur.
+- **Quête** : la changer dans la liste de la barre, puis **Chrono** pour choisir la durée.
+- **Fin** : annoncer le camp gagnant ou recommencer.
+- La barre du bas s'efface toute seule. Bouger la souris la ramène.
+- L'avancement est gardé par le navigateur : recharger la page ne perd rien.
+- La vidéo YouTube reste visible dans un coin (conditions de YouTube). Une publicité peut passer : tester le son avant.
+
+## L'espace des maîtres du jeu
+
+Une autre façon de mener la soirée, avec les mêmes images, pilotée depuis un ordinateur ou un téléphone.
+
+| Adresse | Contenu |
+|---|---|
+| `/` | La présentation au clavier, décrite plus haut. Autonome, sans base ni code |
+| `/ecran` | La même image à projeter, mais c'est `/mj` qui la fait avancer |
+| `/mj` | Le déroulé, les joueurs, les rôles, les quêtes, le Maire, Lisa, les pires ennemis |
+
+`/` et `/ecran` ne partagent pas leur partie : choisir l'une des deux pour la soirée.
+`/ecran` ne reçoit jamais les rôles. Sur un ordinateur, la partie est gardée dans `.partie.json`.
+
+En ligne, `/ecran` et `/mj` ont besoin de deux réglages dans Vercel, puis d'un nouveau déploiement :
+
+1. Onglet Storage : ajouter un Redis Upstash (il crée les variables `KV_REST_API_*`).
+2. Variable `CODE_MJ` : le code qui ouvre `/mj`. Un code long, que les joueurs ne devineront pas.
+
+## Développer
 
 ```bash
 npm install
-npm run dev
+npm run dev        # http://localhost:3000, sans aucun compte ni clé
+npm test
+npm run typecheck
+npm run build
 ```
 
-Puis ouvrir http://localhost:3000 et http://localhost:3000/mj. La partie est gardée dans `.partie.json`.
+## Mettre en ligne
 
-## Mettre en ligne sur Vercel
+Le projet Vercel `wolf` est sur le compte de Gary. Le repo n'y est pas relié : **pousser sur `main` ne publie rien**.
 
-1. Importer le repo dans Vercel.
-2. Onglet Storage : ajouter un Redis Upstash au projet. Les variables `KV_REST_API_*` sont créées toutes seules.
-3. Ajouter la variable `CODE_MJ` : le code qui ouvre `/mj`. Un code long, que les joueurs ne devineront pas.
-4. Redéployer.
+```bash
+npx vercel link            # choisir le projet wolf
+npx vercel deploy --prod
+```
 
-Aucun code ni token dans le repo.
+Pour publier automatiquement à chaque push : connecter GitHub au compte Vercel
+(Account Settings > Authentication), puis relier le repo dans les réglages du projet.
 
-## Où changer quoi
+## La version avec téléphones
 
-| Besoin | Fichier |
-|---|---|
-| Rôles et quêtes proposés au départ | `lib/game/contenu.ts` |
-| Phases, textes à lire, musiques | `lib/game/phases.ts` |
-| Maire, Lisa, pires ennemis | `lib/game/statuts.ts` |
-| Actions possibles pendant la partie | `lib/game/partie.ts` |
-| Ce que l'écran a le droit de voir | `lib/game/vues.ts` |
-| Animations et styles | `app/globals.css`, `components/Village.tsx` |
-| Direction artistique | `DESIGN.md`, `design/tokens.css` |
+Une application à trois écrans (régie, joueurs, projecteur, avec une base Redis) a été construite puis mise de côté.
+Elle reste dans l'historique :
 
-Les rôles et les quêtes s'ajoutent aussi pendant la soirée, directement dans `/mj`.
-
-Avant de pousser : `npm test && npm run typecheck && npm run build`.
+```bash
+git switch -c app-complete 24f1ddf
+```

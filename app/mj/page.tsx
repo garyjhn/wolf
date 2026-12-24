@@ -1,3 +1,4 @@
+import "./mj.css"
 import type { Metadata } from "next"
 import { Entree } from "@/components/Entree"
 import { Regie } from "@/components/Regie"
