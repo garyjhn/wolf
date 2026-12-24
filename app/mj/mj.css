@@ -102,3 +102,8 @@
 .mj .rappel { list-style: decimal; padding-left: 1.3em; margin: 8px 0 14px; }
 .mj .rappel li + li { margin-top: 4px; }
 .mj .notes { font-size: 19px; }
+/* Après un retour : l'appel réveille quelqu'un, ou fait semblant. */
+.mj .vrai-faux { margin: 0 0 12px; padding: 10px 14px; border-left: 4px solid var(--feu); font-weight: 600; color: var(--creme); }
+.mj .vrai-faux[data-faux] { border-color: var(--brume); color: var(--brume); }
+.mj .chrono-mj ~ .dire, .mj .chrono-mj + .ligne { margin-top: 18px; }
+.mj .maintenir { margin-top: 10px; }

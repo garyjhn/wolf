@@ -11,4 +11,5 @@ export const CONDUITE: Record<Phase, { dire: string; faire: string }> = {
   vote: { dire: "Écrivez un nom.", faire: "Compte les voix, puis annonce le départ du joueur choisi." },
   nuit: { dire: "Le village s'endort. Fermez les yeux.", faire: "Quand tout le monde a les yeux fermés, appelle les rôles un par un avec le bouton." },
   reveil: { dire: "Le village se réveille. Ouvrez les yeux.", faire: "Annonce la victime depuis la liste, s'il y en a une." },
+  morts: { dire: "Les morts ont une chance de revenir.", faire: "Seuls les morts jouent. Le gagnant revient en vie avec la carte d'un mort, tirée en secret." },
 }

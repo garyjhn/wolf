@@ -17,6 +17,7 @@ import queteEnigme from "@/design/scenes/quete-enigme.svg";
 import queteTableaux from "@/design/scenes/quete-tableaux.svg";
 import queteMotMystere from "@/design/scenes/quete-mot-mystere.svg";
 import quetePaniers from "@/design/scenes/quete-paniers.svg";
+import queteMorts from "@/design/scenes/quete-morts.svg";
 import regleMotMystere from "@/design/scenes/regle-mot-mystere.svg";
 import type { Scene } from "@/lib/soiree/deroule";
 
@@ -30,6 +31,7 @@ const IMAGES: Record<Scene, { src: string }> = {
   "quete-tableaux": queteTableaux,
   "quete-mot-mystere": queteMotMystere,
   "quete-paniers": quetePaniers,
+  "quete-morts": queteMorts,
   "regle-mot-mystere": regleMotMystere,
 };
 

@@ -29,9 +29,9 @@ interface Props {
 /** L'image projetée, commune à la présentation au clavier (/clavier) et à l'écran relié à la régie (/ecran). */
 export function Bande({ plan, annonce, reveler, joueurs, toucher, grille, grilleCachee, timer }: Props) {
   const couple = annonce?.couple;
-  const lumiere: Lumiere = couple ? "rouge" : plan.type === "regle" ? plan.lumiere : plan.type === "schema" ? "olive" : "bleu";
+  const lumiere: Lumiere = couple ? "rouge" : plan.type === "regle" ? plan.lumiere : plan.type === "schema" || (plan.type === "portrait" && plan.retour) ? "olive" : "bleu";
   return (
-    <div className="bande" data-plan={couple ? "couple" : annonce ? "victime" : plan.type} data-scene={!annonce && plan.type === "scene" ? plan.scene : undefined} data-lumiere={lumiere}>
+    <div className="bande" data-plan={couple ? "couple" : annonce ? "victime" : plan.type} data-scene={!annonce && plan.type === "scene" ? plan.scene : undefined} data-lumiere={lumiere} data-retour={(!annonce && plan.type === "portrait" && plan.retour) || undefined}>
       {annonce ? (
         <>
           {couple ? (

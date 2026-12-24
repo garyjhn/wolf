@@ -1,7 +1,7 @@
 "use client"
 import { VILLAGEOIS } from "@/lib/game/contenu"
 import type { Joueur, Partie } from "@/lib/game/partie"
-import { BLOCAGES_DE_LISA, estImmortel, etatDuel, TOURS_DE_DUEL, type Paire } from "@/lib/game/statuts"
+import { BLOCAGES_DE_LISA, estEnnemi, estImmortel, etatDuel, TOURS_DE_DUEL, type Paire } from "@/lib/game/statuts"
 
 /** Tout ce qu'il faut savoir sur chacun, d'un coup d'œil. Rien ne se change ici, et tout est secret. */
 export function OngletQui({ partie }: { partie: Partie }) {
@@ -18,8 +18,9 @@ export function OngletQui({ partie }: { partie: Partie }) {
       maire === j.id && "Maire",
       lisa?.joueur === j.id && "Lisa",
       amoureux?.includes(j.id) && `Amoureux : ${autre(amoureux, j.id)}`,
-      ennemis?.includes(j.id) && `Pire ennemi : ${autre(ennemis, j.id)}`,
+      estEnnemi(partie, j.id) && `Pire ennemi : ${autre(ennemis, j.id)}`,
       estImmortel(partie, j.id) && "Immortel",
+      ...(j.vies ?? []).map((v) => `Revenant, avant : ${nomDuRole(v.role)}${v.mort ? `, mort ${v.mort}` : ""}`),
     ]
       .filter(Boolean)
       .join(", ")

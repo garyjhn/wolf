@@ -14,6 +14,7 @@ describe("déroulé", () => {
   it("n'a pas d'assemblée au tour 1, puis quête, assemblée, vote, nuit", () => {
     expect(suite(1)).toEqual(["quete", "nuit", "reveil"]);
     expect(suite(2)).toEqual(["quete", "assemblee", "vote", "nuit", "reveil"]);
+    expect(suite(3)).toEqual(["quete", "assemblee", "vote", "nuit", "reveil", "morts"]);
     expect(Math.max(...ETAPES.map((e) => e.tour))).toBe(6);
   });
 

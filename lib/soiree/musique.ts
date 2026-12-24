@@ -29,6 +29,7 @@ const PAR_PHASE: Record<Phase, Moment> = {
   quete: "quete",
   nuit: "endormi",
   reveil: "reveil",
+  morts: "quete",
   assemblee: "debat",
   vote: "vote",
 };

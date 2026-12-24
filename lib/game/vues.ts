@@ -41,7 +41,7 @@ export function vueEcran(p: Partie): VueEcran {
     // Cachés à l'écran, les objets ne partent pas non plus sur le réseau.
     grille: plan.type === "grille" ? p.grille.map((objet) => (p.grilleCachee ? "" : objet)) : [],
     grilleCachee: p.grilleCachee,
-    timer: p.phase === "quete" ? p.timer : null,
+    timer: p.phase === "quete" || p.phase === "morts" ? p.timer : null,
     morceau: p.musique ? morceau(p.phase, plan, Boolean(mort), Boolean(p.fin)) : "",
   }
 }

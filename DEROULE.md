@@ -53,6 +53,17 @@ Une quête réussie fait gagner un rôle au village, puis une personne est chois
 Le présentateur choisit chaque jour parmi 8 quêtes : les Djamal (jour 1 ou 2), les pyramides de Kellogg's (classement par taille),
 Mime ton bail, Guette guette, Ton gros crâne là, les tableaux, le mot mystère et les paniers.
 
+## La quête des morts (choix de Jossua)
+
+Une seule fois, après l'annonce des morts de la nuit 3 et avant la quête du jour 4, si la partie n'est pas finie. Seuls les morts jouent.
+
+- Le gagnant revient en vie avec une carte tirée en secret parmi celles de tous les morts. À égalité, c'est le premier mort de la partie.
+- Un ancien loup peut gagner, mais ne revient pas : il choisit un autre mort, qui n'a jamais été loup.
+- La nuit suivante, « le revenant » est réveillé en premier, quelle que soit sa carte, pour la découvrir. Son rôle est ensuite appelé à sa place.
+- Dès ce retour, on appelle aussi chaque nuit la Voyante et la Sorcière mortes, pour faire semblant. `/mj` dit si l'appel est vrai ou faux.
+- Une Sorcière qui revient a deux potions neuves. Un Cupidon ne rejoue que si le premier couple est mort.
+- Il perd ses anciens liens : amoureux, pire ennemi, Maire, Lisa. S'il remeurt, sa nouvelle carte est annoncée, sans s'ajouter au tirage.
+
 ## Pas encore décidé
 
 - Les 3 rôles spéciaux.

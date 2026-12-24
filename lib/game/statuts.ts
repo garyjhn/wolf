@@ -21,7 +21,7 @@ export interface Lisa {
   bloques: { joueur: string; tour: number }[]
 }
 
-const APRES_LE_VOTE = ["nuit", "reveil"]
+const APRES_LE_VOTE = ["nuit", "reveil", "morts"]
 
 /** Le duel se compte en assemblées, et il n'y en a pas au jour 1. */
 export const prochaineAssemblee = (p: Pick<Partie, "tour" | "phase">) =>
@@ -50,6 +50,10 @@ export function etatDuel(p: Partie): EtatDuel | null {
   if (numero <= TOURS_DE_DUEL) return { type: "en-cours", numero }
   return { type: numero === TOURS_DE_DUEL + 1 ? "marbella" : "fini" }
 }
+
+/** Un ennemi battu puis revenu n'est plus lié à l'autre. */
+export const estEnnemi = ({ duel, joueurs }: Partie, id: string) =>
+  Boolean(duel?.ennemis.includes(id) && !(duel.gagnant && duel.gagnant.joueur !== id && enVie({ joueurs }, id)))
 
 export const estImmortel = (p: Partie, id: string) => {
   const etat = etatDuel(p)

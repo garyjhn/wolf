@@ -244,5 +244,28 @@ def schema_mot():
         return s + carte(330, 338, 116, 84, -3, forme(pose(unary_union([LineString([(-20, 2), (-6, 16), (22, -16)]).buffer(6)]), 330, 338, 1, -3), amp=.5), d=2)
     schema('mot-mystere', devin, indices, elimine)
 
+# ---------- La quête des morts ----------
+def tombe(x, y, l, h, rot=0, croix_=False):
+    """Une stèle penchée, plantée dans la terre."""
+    if croix_:
+        g = unary_union([box(-9, -h, 9, 30), box(-l/2, -h*.74, l/2, -h*.74 + 18)])
+    else:
+        g = lisse([(-l/2, 30), (-l/2, -h*.62), (-l*.36, -h*.92), (0, -h), (l*.36, -h*.92), (l/2, -h*.62), (l/2, 30)], 5)
+    return pose(g, x, y, 1, rot)
+
+def morts():
+    # Un cimetière : trois regards derrière les stèles, et une main qui sort de la terre.
+    s = ombre(8, 706, 330, .82, d=1) + ombre(5, 934, 262, 1.02, d=2.4) + ombre(12, 1168, 322, .86, d=.4)
+    r = random.Random(41)
+    s += forme(unary_union([sol(462, r)] + [herbe(x, 468, r, h=34) for x in (60, 560, 830, 1060, 1262)] + [tombe(80, 470, 84, 150, -7, True), tombe(1262, 470, 92, 190, 6, True)]))
+    for i, (x, l, h, rot) in enumerate(((650, 128, 108, -6), (880, 146, 124, 4), (1118, 132, 112, -3))):
+        s += forme(tombe(x, 474, l, h, rot), '#3b3d1b', 1.4) + forme(pose(unary_union([box(-26, -h*.6, 26, -h*.6 + 5), box(-18, -h*.6 + 16, 18, -h*.6 + 21)]), x, 474, 1, rot), amp=.5)
+    x, y = 400, 470
+    doigts = [((-20, -96, 8), (-46, -128, 7), (-54, -160, 4.5)), ((-9, -106, 8), (-20, -150, 7), (-18, -188, 4.5)), ((4, -108, 8), (6, -156, 7), (14, -196, 4.5)), ((16, -100, 8), (30, -140, 7), (44, -170, 4.5)), ((20, -76, 8), (48, -92, 6.5), (66, -116, 4.5))]
+    main = fondre(unary_union([membre((6, 30, 21), (0, -30, 15), (0, -62, 17), (0, -90, 23))] + [membre(*d) for d in doigts]), 3)
+    motte = lisse([(-92, 24), (-70, -8), (-34, -20), (0, -14), (38, -22), (74, -4), (96, 24)], 5)
+    s += anime(pose(unary_union([main, motte]), x, y, 1.12, 5), d=1.2, amp=.9)
+    scene('quete-morts', 'olive', s, (820, 270), (800, 430))
+
 if __name__ == '__main__':
-    for f in (djamal, tailles, mime, quiz_video, enigme, tableaux, mot_mystere, paniers, schema_mot): f()
+    for f in (djamal, tailles, mime, quiz_video, enigme, tableaux, mot_mystere, paniers, schema_mot, morts): f()

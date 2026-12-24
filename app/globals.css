@@ -39,6 +39,10 @@ button:disabled { cursor: default; opacity: 0.45; }
 .portrait .pose { animation: redresse 1.6s steps(1) both; }
 @keyframes redresse { 0% { transform: translateY(46px); } 44% { transform: translateY(30px); } 60% { transform: translateY(12px); } 76% { transform: translateY(-6px); } 90%, 100% { transform: none; } }
 .portrait ~ .credit { animation-delay: 1.5s; }
+/* Un mort revient : il sort de terre par poses, dans la lumière des quêtes. */
+[data-retour] .portrait .pose { animation: remonte 2.4s steps(1) both; }
+@keyframes remonte { 0% { transform: translateY(420px); } 30% { transform: translateY(330px); } 46% { transform: translateY(240px); } 60% { transform: translateY(150px); } 74% { transform: translateY(64px); } 86% { transform: translateY(-8px); } 95%, 100% { transform: none; } }
+[data-retour] .portrait ~ .credit { animation-delay: 2.3s; }
 
 /* Les amoureux : le premier a déjà les yeux fermés, le second le suit, puis la lumière baisse. */
 .couple .ouvert { transform: scaleY(0.05); animation: none; }

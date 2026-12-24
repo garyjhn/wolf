@@ -5,7 +5,7 @@
  */
 import { QUETES, type Quete } from "../game/quetes";
 
-export type Phase = "accueil" | "regles" | "cartes" | "presentation" | "quete" | "nuit" | "reveil" | "assemblee" | "vote";
+export type Phase = "accueil" | "regles" | "cartes" | "presentation" | "quete" | "nuit" | "reveil" | "morts" | "assemblee" | "vote";
 
 export interface Etape {
   phase: Phase;
@@ -14,13 +14,15 @@ export interface Etape {
 }
 
 export const TOURS_MAX = 6;
+/** La quête des morts se joue une seule fois, au réveil de cette nuit-là. */
+export const TOUR_DES_MORTS = 3;
 
 /** Tour 1 : quête puis nuit, sans assemblée. Ensuite : quête, assemblée, vote, nuit. */
 export const ETAPES: Etape[] = [
   ...(["accueil", "regles", "cartes", "presentation"] as const).map((phase) => ({ phase, tour: 0 })),
   ...Array.from({ length: TOURS_MAX }, (_, i) => i + 1).flatMap((tour) =>
-    (["quete", "assemblee", "vote", "nuit", "reveil"] as const)
-      .filter((phase) => tour > 1 || (phase !== "assemblee" && phase !== "vote"))
+    (["quete", "assemblee", "vote", "nuit", "reveil", "morts"] as const)
+      .filter((phase) => (phase === "morts" ? tour === TOUR_DES_MORTS : tour > 1 || (phase !== "assemblee" && phase !== "vote")))
       .map((phase) => ({ phase, tour })),
   ),
 ];
@@ -33,12 +35,13 @@ export const NOM_PHASE: Record<Phase, string> = {
   quete: "Quête",
   nuit: "Nuit des loups",
   reveil: "Réveil",
+  morts: "Quête des morts",
   assemblee: "Assemblée",
   vote: "Vote",
 };
 
 /** Les images de design/scenes/. */
-export type Scene = "ouverture" | "libre" | "quete" | "chrono" | "assemblee" | "nuit" | "conseil" | "victime" | `quete-${QueteDessinee}` | "regle-mot-mystere";
+export type Scene = "ouverture" | "libre" | "quete" | "chrono" | "assemblee" | "nuit" | "conseil" | "victime" | `quete-${QueteDessinee}` | "quete-morts" | "regle-mot-mystere";
 
 /** Les quêtes qui ont leurs propres images (design/scenes/quetes.py), et la place du titre sur l'annonce. */
 export const QUETES_DESSINEES = {
@@ -66,8 +69,8 @@ export type Plan =
   | { type: "grille"; titre: string }
   /** Les ombres des joueurs, avec leurs prénoms. */
   | { type: "village"; titre: string }
-  /** Un seul joueur, pendant qu'il se présente. `rang` : sa place, donc son ombre. */
-  | { type: "portrait"; nom: string; rang: number };
+  /** Un seul joueur, quand il se présente ou revient d'entre les morts. `rang` : sa place, donc son ombre. */
+  | { type: "portrait"; nom: string; rang: number; retour?: boolean };
 
 const scene = (nom: Scene, haut: string, bas: string, y: string, x?: string): Plan => ({ type: "scene", scene: nom, haut, bas, y, x });
 const regle = (lumiere: Lumiere, titre: string, lignes: string[]): Plan => ({ type: "regle", lumiere, titre, lignes });
@@ -126,5 +129,7 @@ export function plans({ phase, tour }: Etape, queteId: string | null): Plan[] {
       ];
     case "reveil":
       return [{ type: "village", titre: "Le village se réveille" }];
+    case "morts":
+      return [scene("quete-morts", `Nuit ${tour}`, "La quête des morts", "22%", "-19%")];
   }
 }

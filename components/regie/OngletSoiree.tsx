@@ -3,9 +3,10 @@ import { useState } from "react"
 import { VILLAGEOIS } from "@/lib/game/contenu"
 import { maireMort, vainqueur } from "@/lib/game/consequences"
 import { appelsDeNuit } from "@/lib/game/nuit"
-import { appelEnCours, plansDe, queteDuTour, rangEtape, rolesAGagner, sansRoles, type Action, type Partie } from "@/lib/game/partie"
+import { appelEnCours, plansDe, queteDuTour, QUETE_DES_MORTS, rangEtape, rolesAGagner, sansRoles, type Action, type Partie } from "@/lib/game/partie"
 import { DJAMAL, type Quete } from "@/lib/game/quetes"
-import { BLOCAGES_DE_LISA, estImmortel, etatDuel, sansVote, TOURS_DE_DUEL } from "@/lib/game/statuts"
+import { cupidonRejoue, dejaLoup, lesMorts, revenantAReveiller } from "@/lib/game/retour"
+import { BLOCAGES_DE_LISA, estEnnemi, estImmortel, etatDuel, sansVote, TOURS_DE_DUEL } from "@/lib/game/statuts"
 import { CONDUITE } from "@/lib/soiree/conduite"
 import { ETAPES, NOM_PHASE } from "@/lib/soiree/deroule"
 import { useReste } from "../Chrono"
@@ -40,9 +41,11 @@ function prochaine(p: Partie): { texte: string; action: Action } | null {
     }
   if (p.fin) return { texte: "Reprendre la partie", action: { type: "fin", camp: null } }
   if (p.village) return { texte: "Cacher le village", action: { type: "village", visible: false } }
+  const total = plansDe(p).length
+  // Le retour se montre avant tout, même si la nouvelle carte change le résultat.
+  if (p.phase === "morts" && p.v + 1 < total) return { texte: "Montrer son retour à l’écran", action: { type: "suivant" } }
   const gagnant = vainqueur(p)
   if (gagnant) return { texte: `Afficher : ${VICTOIRE[gagnant]}`, action: { type: "fin", camp: gagnant } }
-  const total = plansDe(p).length
   if (p.v + 1 < total && p.phase === "presentation") return { texte: "Prochain joueur", action: { type: "suivant" } }
   if (p.phase === "nuit") {
     const appel = appelEnCours({ ...p, v: p.v + 1 })
@@ -60,7 +63,7 @@ function prochaine(p: Partie): { texte: string; action: Action } | null {
 const afficher = (secondes: number) => `${Math.floor(secondes / 60)} min ${String(secondes % 60).padStart(2, "0")}`
 
 /** Les notes des maîtres du jeu, une par ligne. Elles restent dans /mj. */
-function NotesPrivees({ quete, agir }: { quete: Quete; agir: Agir }) {
+function NotesPrivees({ quete, agir }: { quete: Pick<Quete, "id" | "privee">; agir: Agir }) {
   const lignes = (quete.privee ?? "").split("\n").filter(Boolean)
   return (
     <>
@@ -93,13 +96,54 @@ function NotesPrivees({ quete, agir }: { quete: Quete; agir: Agir }) {
   )
 }
 
-function PanneauQuete({ partie, decalage, agir }: Props) {
+function ChronoMj({ partie, decalage, agir }: Props) {
   const [minutes, setMinutes] = useState("")
   const reste = useReste(useTimerLocal(partie.timer, decalage))
   const tourne = partie.timer?.finA != null
+  const lancer = (duree: number) => agir({ type: "timer-lancer", secondes: Math.round(duree * 60) })
+  return reste === null ? (
+      <form
+        className="ligne chrono-mj"
+        onSubmit={(e) => {
+          e.preventDefault()
+          void lancer(Number(minutes.replace(",", ".")))
+        }}
+      >
+        <span>Lancer le chrono</span>
+        {[1, 2, 3, 5].map((m) => (
+          <button key={m} type="button" className="btn second" onClick={() => lancer(m)}>
+            {m} min
+          </button>
+        ))}
+        <input
+          aria-label="Autre durée en minutes"
+          placeholder="autre"
+          inputMode="decimal"
+          value={minutes}
+          onChange={(e) => setMinutes(e.target.value)}
+          required
+        />
+        <button className="btn second">Lancer</button>
+      </form>
+    ) : (
+      <div className="ligne">
+        <b className="mini-timer">{afficher(reste)}</b>
+        <button className="btn second" onClick={() => agir({ type: tourne ? "timer-pause" : "timer-reprendre" })}>
+          {tourne ? "Mettre en pause" : "Reprendre"}
+        </button>
+        <button className="btn second" onClick={() => agir({ type: "timer-ajouter", secondes: 30 })}>
+          Ajouter 30 secondes
+        </button>
+        <button className="discret" onClick={() => agir({ type: "timer-retirer" })}>
+          Retirer
+        </button>
+      </div>
+    )
+}
+
+function PanneauQuete({ partie, decalage, agir }: Props) {
   const quete = queteDuTour(partie)
   const jouee = (id: string) => Object.entries(partie.quetesDuTour).find(([tour, q]) => q === id && Number(tour) !== partie.tour)?.[0]
-  const lancer = (duree: number) => agir({ type: "timer-lancer", secondes: Math.round(duree * 60) })
   return (
     <section>
       <h2>Quête du jour</h2>
@@ -127,46 +171,99 @@ function PanneauQuete({ partie, decalage, agir }: Props) {
               {partie.grilleCachee ? "Montrer les objets" : "Cacher les objets"}
             </button>
           )}
-          {reste === null ? (
-            <form
-              className="ligne chrono-mj"
-              onSubmit={(e) => {
-                e.preventDefault()
-                void lancer(Number(minutes.replace(",", ".")))
-              }}
-            >
-              <span>Lancer le chrono</span>
-              {[1, 2, 3, 5].map((m) => (
-                <button key={m} type="button" className="btn second" onClick={() => lancer(m)}>
-                  {m} min
-                </button>
-              ))}
-              <input
-                aria-label="Autre durée en minutes"
-                placeholder="autre"
-                inputMode="decimal"
-                value={minutes}
-                onChange={(e) => setMinutes(e.target.value)}
-                required
-              />
-              <button className="btn second">Lancer</button>
-            </form>
-          ) : (
-            <div className="ligne">
-              <b className="mini-timer">{afficher(reste)}</b>
-              <button className="btn second" onClick={() => agir({ type: tourne ? "timer-pause" : "timer-reprendre" })}>
-                {tourne ? "Mettre en pause" : "Reprendre"}
-              </button>
-              <button className="btn second" onClick={() => agir({ type: "timer-ajouter", secondes: 30 })}>
-                Ajouter 30 secondes
-              </button>
-              <button className="discret" onClick={() => agir({ type: "timer-retirer" })}>
-                Retirer
-              </button>
-            </div>
-          )}
+          <ChronoMj partie={partie} decalage={decalage} agir={agir} />
         </>
       )}
+    </section>
+  )
+}
+
+/** Seuls les morts jouent. La carte ne se voit qu'en maintenant le bouton, et jamais à l'écran. */
+function QueteDesMorts({ partie, decalage, agir }: Props) {
+  const [gagnantChoisi, setGagnant] = useState("")
+  const [joueurChoisi, setJoueur] = useState("")
+  const [carte, setCarte] = useState("")
+  const [visible, setVisible] = useState(false)
+  const morts = lesMorts(partie)
+  const nomDuRole = (id: string | null) => (id === VILLAGEOIS ? "Villageois" : (partie.roles.find((r) => r.id === id)?.nom ?? "Pas de carte"))
+  const retour = partie.retour?.tour === partie.tour ? partie.retour : null
+  const revenu = partie.joueurs.find((j) => j.id === retour?.joueur)
+  const gagnant = morts.find((j) => j.id === gagnantChoisi)
+  const choisitUnAutre = Boolean(gagnant && dejaLoup(gagnant))
+  const possibles = morts.filter((j) => !dejaLoup(j))
+  const joueur = choisitUnAutre ? possibles.find((j) => j.id === joueurChoisi) : gagnant
+  return (
+    <section>
+      <h2>Quête des morts</h2>
+      <NotesPrivees quete={{ id: QUETE_DES_MORTS, privee: partie.noteMorts }} agir={agir} />
+      <ChronoMj partie={partie} decalage={decalage} agir={agir} />
+      {revenu && retour ? (
+        <>
+          <p className="dire">{revenu.nom} revient en jeu.</p>
+          <p>
+            {visible
+              ? `Sa carte : ${nomDuRole(revenu.role)}.`
+              : `Sa carte reste secrète. La nuit prochaine, réveille d'abord « le revenant » pour la lui montrer.`}
+          </p>
+          <Maintenir voir={setVisible}>Maintenir pour voir sa carte</Maintenir>
+          <button className="discret" onClick={() => confirm(`Annuler le retour de ${revenu.nom} ?`) && agir({ type: "revenir-annuler" })}>
+            Annuler ce retour
+          </button>
+        </>
+      ) : morts.length === 0 ? (
+        <p>Personne n’est mort : passe à la suite.</p>
+      ) : (
+        <form
+          className="ligne"
+          onSubmit={async (e) => {
+            e.preventDefault()
+            if (gagnant && joueur && (await agir({ type: "revenir", gagnant: gagnant.id, joueur: joueur.id, carte: carte || null }))) {
+              setGagnant("")
+              setJoueur("")
+              setCarte("")
+            }
+          }}
+        >
+          <label>
+            Qui a gagné, du premier mort au dernier
+            <select value={gagnant?.id ?? ""} onChange={(e) => setGagnant(e.target.value)} required>
+              <option value="">Choisir</option>
+              {morts.map((j) => (
+                <option key={j.id} value={j.id}>
+                  {j.nom}
+                  {j.mort ? ` (${j.mort})` : ""}
+                </option>
+              ))}
+            </select>
+          </label>
+          {choisitUnAutre && (
+            <label>
+              {gagnant!.nom} a été loup et choisit qui revient
+              <select value={joueur?.id ?? ""} onChange={(e) => setJoueur(e.target.value)} required>
+                <option value="">{possibles.length ? "Choisir" : "Personne ne peut revenir"}</option>
+                {possibles.map((j) => (
+                  <option key={j.id} value={j.id}>
+                    {j.nom}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          <label>
+            Sa nouvelle carte
+            <select value={carte} onChange={(e) => setCarte(e.target.value)}>
+              <option value="">Tirage secret parmi les cartes des morts</option>
+              {[VILLAGEOIS, ...partie.roles.map((r) => r.id)].map((id) => (
+                <option key={id} value={id}>
+                  {nomDuRole(id)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button className="btn second">Faire revenir</button>
+        </form>
+      )}
+      {!retour && <p>Pour sauter la quête, passe au jour {partie.tour + 1}.</p>}
     </section>
   )
 }
@@ -306,13 +403,20 @@ function Consequences({ partie, agir }: Omit<Props, "decalage">) {
 /** La nuit, un appel à la fois : quoi dire, quoi faire, et ce qu'il faut noter sur le moment. */
 function Nuit({ partie, agir }: Omit<Props, "decalage">) {
   const appel = appelEnCours(partie)
+  const revenant = revenantAReveiller(partie)
   const nom = (id: string) => partie.joueurs.find((j) => j.id === id)?.nom ?? ""
   return (
     <section className="fiche">
       <h2>{appel?.nom ?? NOM_PHASE.nuit}</h2>
+      {appel?.reveilles && (
+        <p className="vrai-faux" data-faux={appel.reveilles.length === 0 || undefined}>
+          {appel.reveilles.length ? `Vrai appel : ${appel.reveilles.join(", ")}` : "Faux appel : attends 10 secondes"}
+        </p>
+      )}
+      {!appel && revenant && <p className="vrai-faux">Cette nuit, commence par réveiller le revenant : {revenant.nom}</p>}
       <p className="dire">« {appel?.dire ?? CONDUITE.nuit.dire} »</p>
       <p>{appel?.faire ?? CONDUITE.nuit.faire}</p>
-      {appel?.id === "cupidon" && (
+      {(appel?.id === "cupidon" || (appel?.id === "revenant" && cupidonRejoue(partie))) && (
         <div className="pouvoir">
           <ChoixPaire
             key={partie.amoureux?.join()}
@@ -341,6 +445,7 @@ function Nuit({ partie, agir }: Omit<Props, "decalage">) {
         {appelsDeNuit(partie).map((a) => (
           <li key={a.id} aria-current={a.id === appel?.id ? "step" : undefined}>
             {a.nom}
+            {a.reveilles?.length === 0 && " (faux appel)"}
           </li>
         ))}
       </ol>
@@ -363,8 +468,9 @@ export function OngletSoiree({ partie, decalage, agir }: Props) {
     [
       nomDuRole(partie.joueurs.find((j) => j.id === id)?.role ?? null),
       partie.lisa?.joueur === id && "Lisa",
-      partie.duel?.ennemis.includes(id) && duel?.type === "en-cours" && `Pire ennemi, tour ${duel.numero} sur ${TOURS_DE_DUEL}`,
+      estEnnemi(partie, id) && duel?.type === "en-cours" && `Pire ennemi, tour ${duel.numero} sur ${TOURS_DE_DUEL}`,
       estImmortel(partie, id) && "Immortel",
+      partie.joueurs.find((j) => j.id === id)?.vies && "Revenant",
       partie.amoureux?.includes(id) && "Amoureux",
     ]
       .filter(Boolean)
@@ -412,6 +518,7 @@ export function OngletSoiree({ partie, decalage, agir }: Props) {
             <p>{conduite.faire}</p>
           </section>
         )}
+        {partie.phase === "morts" && <QueteDesMorts partie={partie} decalage={decalage} agir={agir} />}
         {partie.phase === "quete" && <PanneauQuete partie={partie} decalage={decalage} agir={agir} />}
         {partie.phase === "quete" && <RecompenseDeQuete partie={partie} agir={agir} />}
         {(partie.phase === "assemblee" || partie.phase === "vote") && <AvantLeVote partie={partie} agir={agir} />}

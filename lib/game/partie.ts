@@ -3,6 +3,7 @@ import { mortDeChagrin } from "./consequences"
 import { ROLES_DE_DEPART, VILLAGEOIS } from "./contenu"
 import { appelsDeNuit, type Appel } from "./nuit"
 import { QUETES, type Quete } from "./quetes"
+import { annulerRetour, cartesDesMorts, cartesDonnees, cupidonRejoue, dejaLoup, faireRevenir, prochainRang, type Retour, type Vie } from "./retour"
 import { BLOCAGES_DE_LISA, duelApresMort, prochaineAssemblee, type Duel, type Lisa, type Paire } from "./statuts"
 
 export interface Joueur {
@@ -13,6 +14,11 @@ export interface Joueur {
   role: string | null
   /** Quand et comment il est mort, pour /mj. */
   mort?: string
+  /** Sa place dans l'ordre des morts. */
+  rang?: number
+  /** La carte tirée en revenant d'entre les morts, et ses vies d'avant. */
+  tiree?: string
+  vies?: Vie[]
 }
 
 export interface Role {
@@ -73,6 +79,10 @@ export interface Partie {
   lisa: Lisa | null
   duel: Duel | null
   amoureux: Paire | null
+  /** Le mort revenu en jeu (lib/game/retour.ts). */
+  retour?: Retour | null
+  /** Les notes des maîtres du jeu pour la quête des morts. */
+  noteMorts?: string
 }
 
 export type Action =
@@ -92,6 +102,9 @@ export type Action =
   | { type: "role-joueur"; joueur: string; role: string | null }
   /** `joueur: null` tire au sort parmi les simples villageois en vie. */
   | { type: "gagner-role"; role: string; joueur: string | null }
+  /** `joueur` : qui revient, le gagnant ou celui qu'il choisit s'il a été loup. `carte: null` la tire au sort. */
+  | { type: "revenir"; gagnant: string; joueur: string; carte: string | null }
+  | { type: "revenir-annuler" }
   | { type: "maire"; joueur: string | null }
   | { type: "lisa"; joueur: string | null }
   | { type: "lisa-bloquer"; joueur: string | null }
@@ -112,6 +125,9 @@ export type Action =
   | { type: "timer-retirer" }
   | { type: "musique"; active: boolean }
   | { type: "nouvelle-partie" }
+
+/** L'identifiant de ses notes, à côté de celles des quêtes du jour. */
+export const QUETE_DES_MORTS = "morts"
 
 /** Une action impossible : le message est affiché tel quel au maître du jeu. */
 export class ActionImpossible extends Error {}
@@ -168,6 +184,10 @@ export function plansDe(p: Partie): Plan[] {
   if (p.phase === "quete") {
     const quete = queteDuTour(p)
     return plansDeQuete(p.tour, quete ?? { nom: "Quête", regles: [] })
+  }
+  if (p.phase === "morts") {
+    const rang = p.retour?.tour === p.tour ? p.joueurs.findIndex((j) => j.id === p.retour!.joueur) : -1
+    return [...plans(p, null), ...(rang < 0 ? [] : [{ type: "portrait", nom: p.joueurs[rang]!.nom, rang, retour: true } satisfies Plan])]
   }
   if (p.phase === "presentation") return [...plans(p, null), ...portraits(p.joueurs.map((j) => j.nom))]
   if (p.phase === "nuit") {
@@ -229,6 +249,7 @@ function avancer(p: Partie, pas: 1 | -1, hasard: () => number): Partie {
 const QUAND: Partial<Record<Phase, string>> = {
   nuit: "Cette nuit",
   reveil: "Cette nuit",
+  morts: "Cette nuit",
   assemblee: "Le village a chassé",
   vote: "Le village a chassé",
 }
@@ -251,12 +272,12 @@ function distribuer(p: Partie, hasard: () => number): Partie {
     throw new ActionImpossible(`Il y a ${cartes.length} cartes pour ${p.joueurs.length} joueurs.`)
   while (cartes.length < p.joueurs.length) cartes.push(VILLAGEOIS)
   const tirees = melanger(cartes, hasard)
-  return { ...p, joueurs: p.joueurs.map((j, i) => ({ ...j, role: tirees[i]! })) }
+  return { ...p, retour: null, joueurs: p.joueurs.map(({ tiree: _, vies: __, ...j }, i) => ({ ...j, role: tirees[i]! })) }
 }
 
 /** Les rôles de quête qui restent à gagner : une carte par exemplaire, moins celles déjà données. */
 export const rolesAGagner = (p: Partie): Role[] =>
-  p.roles.filter((r) => r.origine === "quete" && p.joueurs.filter((j) => j.role === r.id).length < r.nombre)
+  p.roles.filter((r) => r.origine === "quete" && cartesDonnees(p).filter((carte) => carte === r.id).length < r.nombre)
 
 /** Tant que personne n'a de rôle, le site ne sait pas qui est loup ou simple villageois. */
 export const sansRoles = (p: Pick<Partie, "joueurs">) => p.joueurs.every((j) => j.role === null)
@@ -271,6 +292,21 @@ function gagnerRole(p: Partie, role: string, joueur: string | null, hasard: () =
   if (!choisi.vivant) throw new ActionImpossible(`${choisi.nom} est mort.`)
   if (!possibles.includes(choisi)) throw new ActionImpossible(`${choisi.nom} a déjà un rôle : choisis un simple villageois.`)
   return majJoueur(p, choisi.id, { role })
+}
+
+function revenir(p: Partie, a: Extract<Action, { type: "revenir" }>, hasard: () => number): Partie {
+  if (p.phase !== "morts") throw new ActionImpossible("Passe d'abord à la quête des morts.")
+  if (p.retour?.tour === p.tour) throw new ActionImpossible("Un joueur est déjà revenu : annule d'abord son retour.")
+  const gagnant = trouver(p, a.gagnant)
+  const joueur = trouver(p, a.joueur)
+  if (gagnant.vivant || joueur.vivant) throw new ActionImpossible("Choisis un joueur mort.")
+  if (joueur.id !== gagnant.id && !dejaLoup(gagnant)) throw new ActionImpossible(`${gagnant.nom} n'a jamais été loup : c'est lui ou elle qui revient.`)
+  if (dejaLoup(joueur)) throw new ActionImpossible(`${joueur.nom} a déjà été loup et ne peut pas revenir.`)
+  const cartes = cartesDesMorts(p)
+  const carte = a.carte ?? cartes[Math.floor(hasard() * cartes.length)]
+  if (!carte) throw new ActionImpossible("Les morts n'ont pas de carte dans le site : choisis-la à la main.")
+  if (carte !== VILLAGEOIS && !p.roles.some((r) => r.id === carte)) throw new ActionImpossible("Ce rôle n'existe plus.")
+  return faireRevenir({ ...p, timer: null }, joueur, gagnant.id, carte)
 }
 
 function verifierPaire(p: Partie, paire: Paire): Paire {
@@ -290,7 +326,7 @@ function tirerPaire(p: Partie, hasard: () => number): Paire {
 }
 
 function causeDeLaMort({ phase, tour }: Partie): string {
-  if (phase === "nuit" || phase === "reveil") return `nuit ${tour}`
+  if (phase === "nuit" || phase === "reveil" || phase === "morts") return `nuit ${tour}`
   return phase === "assemblee" || phase === "vote" ? `vote du jour ${tour}` : `jour ${tour}`
 }
 
@@ -328,10 +364,10 @@ function changer(p: Partie, a: Action, { maintenant, hasard }: Contexte): Partie
     case "annoncer": {
       const { id, vivant } = trouver(p, a.joueur)
       if (!vivant) throw new ActionImpossible("Ce joueur est déjà un fantôme.")
-      const apres = { ...majJoueur(fermerTout(p), id, { vivant: false, mort: causeDeLaMort(p) }), duel: duelApresMort(p, id) }
+      const apres = { ...majJoueur(fermerTout(p), id, { vivant: false, mort: causeDeLaMort(p), rang: prochainRang(p) }), duel: duelApresMort(p, id) }
       const chagrin = mortDeChagrin(apres, id)
       return {
-        ...(chagrin ? majJoueur(apres, chagrin, { vivant: false, mort: `chagrin, ${causeDeLaMort(p)}` }) : apres),
+        ...(chagrin ? majJoueur(apres, chagrin, { vivant: false, mort: `chagrin, ${causeDeLaMort(p)}`, rang: prochainRang(apres) }) : apres),
         annonce: { joueur: id, quand: QUAND[p.phase] ?? "Le village a perdu", camp: null, ...(chagrin && { chagrin }) },
       }
     }
@@ -350,7 +386,7 @@ function changer(p: Partie, a: Action, { maintenant, hasard }: Contexte): Partie
       trouver(p, a.joueur)
       const apres = {
         ...p,
-        joueurs: p.joueurs.map((j) => (j.id === a.joueur || (erreur && annonces.includes(j.id)) ? { ...j, vivant, mort: undefined } : j)),
+        joueurs: p.joueurs.map((j) => (j.id === a.joueur || (erreur && annonces.includes(j.id)) ? { ...j, vivant, mort: undefined, rang: vivant ? undefined : prochainRang(p) } : j)),
         annonce: erreur ? null : p.annonce,
       }
       // Ranimer l'ennemi éliminé annule la victoire de l'autre : c'est ainsi qu'on corrige une erreur.
@@ -370,6 +406,7 @@ function changer(p: Partie, a: Action, { maintenant, hasard }: Contexte): Partie
         ...p,
         joueurs,
         annonce: [p.annonce?.joueur, p.annonce?.chagrin ?? p.annonce?.joueur, p.annonce?.avec ?? p.annonce?.joueur].every(reste) ? p.annonce : null,
+        retour: p.retour && reste(p.retour.joueur) ? p.retour : null,
         maire: reste(p.maire) ? p.maire : null,
         lisa: reste(p.lisa?.joueur) ? p.lisa : null,
         duel: p.duel?.ennemis.every(reste) ? p.duel : null,
@@ -384,6 +421,12 @@ function changer(p: Partie, a: Action, { maintenant, hasard }: Contexte): Partie
       return majJoueur(p, a.joueur, { role: a.role })
     case "gagner-role":
       return gagnerRole(p, a.role, a.joueur, hasard)
+    case "revenir":
+      return revenir(p, a, hasard)
+    case "revenir-annuler": {
+      const apres = annulerRetour(p)
+      return p.phase === "morts" ? { ...apres, v: 0 } : apres
+    }
     case "maire":
       return { ...p, maire: a.joueur === null ? null : trouver(p, a.joueur).id }
     case "lisa":
@@ -402,8 +445,10 @@ function changer(p: Partie, a: Action, { maintenant, hasard }: Contexte): Partie
       const ennemis = a.paire === "hasard" ? tirerPaire(p, hasard) : verifierPaire(p, a.paire)
       return { ...p, duel: { ennemis, debut: prochaineAssemblee(p), gagnant: null } }
     }
-    case "amoureux":
-      return { ...p, amoureux: a.paire === null ? null : verifierPaire(p, a.paire) }
+    case "amoureux": {
+      const amoureux = a.paire === null ? null : verifierPaire(p, a.paire)
+      return { ...p, amoureux, ...(cupidonRejoue(p) && { retour: { ...p.retour!, couple: amoureux !== null } }) }
+    }
     case "role-enregistrer": {
       const id = texte(a.role?.id, 60)
       const nom = texte(a.role?.nom, 40)
@@ -434,6 +479,7 @@ function changer(p: Partie, a: Action, { maintenant, hasard }: Contexte): Partie
       return { ...p, quetes: poser(p.quetes, { id, nom, regles, ...(gain && { gain }), ...(objets && { objets }), ...(note && { note }), ...(privee && { privee }) }) }
     }
     case "quete-noter": {
+      if (a.id === QUETE_DES_MORTS) return { ...p, noteMorts: texte(a.texte, 3000) }
       if (!p.quetes.some((q) => q.id === a.id)) throw new ActionImpossible("Cette quête n'existe plus.")
       const privee = texte(a.texte, 3000)
       return { ...p, quetes: p.quetes.map((q) => (q.id === a.id ? { ...q, privee: privee || undefined } : q)) }
@@ -451,9 +497,9 @@ function changer(p: Partie, a: Action, { maintenant, hasard }: Contexte): Partie
     case "timer-lancer": {
       const resteMs = entier(a.secondes, 0, 3600) * 1000
       if (resteMs === 0) throw new ActionImpossible("Choisis une durée.")
-      if (p.phase !== "quete") throw new ActionImpossible("Le chrono ne sert que pendant une quête.")
+      if (p.phase !== "quete" && p.phase !== "morts") throw new ActionImpossible("Le chrono ne sert que pendant une quête.")
       // Le carton « Jour 1 » n'a pas de chrono : on passe à l'image de la quête.
-      return { ...fermerTout(p), v: Math.max(p.v, 1), timer: { finA: maintenant + resteMs, resteMs } }
+      return { ...fermerTout(p), v: p.phase === "morts" ? 0 : Math.max(p.v, 1), timer: { finA: maintenant + resteMs, resteMs } }
     }
     case "timer-reprendre":
       return p.timer?.finA === null ? { ...p, timer: { ...p.timer, finA: maintenant + p.timer.resteMs } } : p
@@ -476,6 +522,7 @@ function changer(p: Partie, a: Action, { maintenant, hasard }: Contexte): Partie
         roles: p.roles,
         joueurs: p.joueurs.map((j) => ({ id: j.id, nom: j.nom, vivant: true, role: null })),
         quetes: p.quetes,
+        noteMorts: p.noteMorts,
       }
     default:
       throw new ActionImpossible("Action inconnue.")
