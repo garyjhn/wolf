@@ -3,7 +3,7 @@ import { useState } from "react"
 import { VILLAGEOIS } from "@/lib/game/contenu"
 import { maireMort, vainqueur } from "@/lib/game/consequences"
 import { appelsDeNuit } from "@/lib/game/nuit"
-import { appelEnCours, plansDe, queteDuTour, rangEtape, rolesAGagner, type Action, type Partie } from "@/lib/game/partie"
+import { appelEnCours, plansDe, queteDuTour, rangEtape, rolesAGagner, sansRoles, type Action, type Partie } from "@/lib/game/partie"
 import { BLOCAGES_DE_LISA, estImmortel, etatDuel, sansVote, TOURS_DE_DUEL } from "@/lib/game/statuts"
 import { CONDUITE } from "@/lib/soiree/conduite"
 import { ETAPES, NOM_PHASE } from "@/lib/soiree/deroule"
@@ -137,7 +137,9 @@ function RecompenseDeQuete({ partie, agir }: Omit<Props, "decalage">) {
   return (
     <section>
       <h2>Le village a réussi</h2>
-      {!choisi ? (
+      {sansRoles(partie) ? (
+        <p className="dire">Distribue d’abord les rôles, en haut de la page.</p>
+      ) : !choisi ? (
         <p>Tous les rôles de quête ont été gagnés.</p>
       ) : (
         <form
@@ -219,10 +221,20 @@ function Consequences({ partie, agir }: Omit<Props, "decalage">) {
   const veuf = partie.joueurs.find(
     (j) => j.vivant && partie.amoureux?.includes(j.id) && estImmortel(partie, j.id) && partie.joueurs.some((k) => !k.vivant && partie.amoureux!.includes(k.id)),
   )
-  if (partie.fin || !(maire || gagnant || veuf)) return null
+  const cartesOubliees = partie.joueurs.length > 0 && sansRoles(partie) && rangEtape(partie) >= ETAPES.findIndex((e) => e.phase === "cartes")
+  if (partie.fin || !(maire || gagnant || veuf || cartesOubliees)) return null
   return (
     <section className="fiche">
       <h2>À régler</h2>
+      {cartesOubliees && (
+        <>
+          <p className="dire">Les rôles ne sont pas distribués.</p>
+          <p>Le site ne sait pas encore qui est loup ou villageois. Si tu as déjà donné les cartes, note-les plutôt dans l’onglet Rôles.</p>
+          <button className="btn second" onClick={() => agir({ type: "distribuer" })}>
+            Distribuer au hasard
+          </button>
+        </>
+      )}
       {gagnant && (
         <>
           <p className="dire">D’après les rôles, {VICTOIRE[gagnant]}.</p>

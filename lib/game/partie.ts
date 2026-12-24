@@ -254,12 +254,18 @@ function distribuer(p: Partie, hasard: () => number): Partie {
 export const rolesAGagner = (p: Partie): Role[] =>
   p.roles.filter((r) => r.origine === "quete" && p.joueurs.filter((j) => j.role === r.id).length < r.nombre)
 
+/** Tant que personne n'a de rôle, le site ne sait pas qui est loup ou simple villageois. */
+export const sansRoles = (p: Pick<Partie, "joueurs">) => p.joueurs.every((j) => j.role === null)
+
 function gagnerRole(p: Partie, role: string, joueur: string | null, hasard: () => number): Partie {
   if (!rolesAGagner(p).some((r) => r.id === role)) throw new ActionImpossible("Ce rôle n'est plus à gagner.")
+  if (sansRoles(p)) throw new ActionImpossible("Les rôles ne sont pas encore distribués : va dans l'onglet Rôles.")
   const possibles = p.joueurs.filter((j) => j.vivant && j.role === VILLAGEOIS)
   const choisi = joueur === null ? possibles[Math.floor(hasard() * possibles.length)] : trouver(p, joueur)
   if (!choisi) throw new ActionImpossible("Il n'y a plus de simple villageois en vie.")
-  if (!possibles.includes(choisi)) throw new ActionImpossible(`${choisi.nom} n'est pas un simple villageois en vie.`)
+  if (choisi.role === null) throw new ActionImpossible(`${choisi.nom} n'a pas de rôle dans le site : donne-lui sa carte dans l'onglet Rôles.`)
+  if (!choisi.vivant) throw new ActionImpossible(`${choisi.nom} est mort.`)
+  if (!possibles.includes(choisi)) throw new ActionImpossible(`${choisi.nom} a déjà un rôle : choisis un simple villageois.`)
   return majJoueur(p, choisi.id, { role })
 }
 

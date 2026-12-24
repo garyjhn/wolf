@@ -132,10 +132,15 @@ describe("rôles gagnés en quête", () => {
     expect(() => jouer(p, [{ type: "gagner-role", role: "voyante", joueur: null }])).toThrow("plus à gagner")
   })
 
+  it("demande de distribuer d'abord, au lieu de dire qu'il n'y a plus de villageois", () => {
+    for (const joueur of [null, "j1"])
+      expect(() => jouer(a13(), [{ type: "gagner-role", role: "voyante", joueur }])).toThrow("pas encore distribués")
+  })
+
   it("n'écrase pas la carte d'un loup", () => {
     const p = jouer(a13(), [{ type: "distribuer" }])
     const loup = p.joueurs.find((j) => j.role === "loup")!.id
-    expect(() => jouer(p, [{ type: "gagner-role", role: "voyante", joueur: loup }])).toThrow("simple villageois")
+    expect(() => jouer(p, [{ type: "gagner-role", role: "voyante", joueur: loup }])).toThrow("déjà un rôle")
   })
 })
 
