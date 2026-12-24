@@ -1,21 +1,38 @@
+"use client";
+
+import { useState, type CSSProperties } from "react";
+import ombres from "@/design/ombres.json";
+
 /**
- * Le village de la présentation (DESIGN.md) : une cabane par joueur en arc autour du feu.
- * Fenêtre allumée : vivant. Cabane bleue et éteinte : fantôme. La lumière suit `data-phase`.
+ * Le village de la présentation (DESIGN.md, « Les ombres ») : une ombre par joueur, serrées face à la salle.
+ * La lumière et les yeux suivent `data-phase` (voir globals.css).
  */
+interface Dessin {
+  corps: string[];
+  /** x, y, taille, angle */
+  yeux: number[][];
+  rot: number;
+  miroir: boolean;
+}
+const OMBRES = ombres as Dessin[];
+
 const SAPIN = "M30 0l9 38-5-1 11 29-6-1 13 32-19-2v25h-6V95L8 97l13-32-6 1 11-29-5 1z";
 
 /** Forêt tirée d'une suite fixe : la même à chaque rendu. */
-function foret(nombre: number, base: number, hauteur: number, graine: number) {
-  let r = graine;
-  const alea = () => (r = (r * 16807) % 2147483647) / 2147483647;
-  return Array.from({ length: nombre }, (_, i) => {
-    const t = hauteur * (0.6 + alea() * 0.7);
-    const l = t * 0.46;
-    return { x: Math.round((i * 1280) / nombre + alea() * 20 - l / 2), y: Math.round(base - t), l: Math.round(l), t: Math.round(t) };
-  });
-}
-const LOIN = foret(46, 400, 190, 7);
-const PRES = foret(30, 440, 250, 91);
+let graine = 7;
+const alea = () => (graine = (graine * 16807) % 2147483647) / 2147483647;
+const SAPINS = Array.from({ length: 44 }, (_, i) => {
+  const t = 210 * (0.6 + alea() * 0.7);
+  const l = t * 0.46;
+  return { x: Math.round((i * 1280) / 44 + alea() * 20 - l / 2), y: Math.round(520 - t), l: Math.round(l), t: Math.round(t) };
+});
+
+/** Des yeux sans propriétaire : toujours à la même place, jamais au-dessus d'un joueur précis. */
+const YEUX_DES_LOUPS = [
+  [330, 268, 1.5],
+  [655, 300, 1.15],
+  [925, 262, 1.7],
+];
 
 export interface Habitant {
   id: string;
@@ -23,77 +40,122 @@ export interface Habitant {
   vivant: boolean;
 }
 
-/** Toucher une cabane l'éteint (ou la rallume). */
+function Oeil({ o: [x, y, taille, angle] }: { o: number[] }) {
+  return (
+    <g transform={`translate(${x} ${y})rotate(${angle})scale(${taille})`}>
+      <g className="ouvert">
+        <path fill="var(--blanc)" d="M-14 1C-9-9 4-12 13-3 16 1 9 9 1 10-6 10-12 7-14 1z" />
+        <g className="iris">
+          <circle r="6.4" fill="var(--iris)" />
+          <circle r="2.7" fill="#1a0204" />
+        </g>
+      </g>
+      <path className="ferme" d="M-12-1C-6 5 6 5 12-1" />
+    </g>
+  );
+}
+
+/** Toucher un joueur l'élimine (ou le fait revenir). Le survoler fait tourner tous les regards vers lui. */
 export function Village({ joueurs, toucher }: { joueurs: Habitant[]; toucher: (id: string) => void }) {
+  const [vise, setVise] = useState<number | null>(null);
+
+  // Les plus grandes aux bords, comme une foule qui se penche vers le titre.
   const milieu = (joueurs.length - 1) / 2;
-  const places = joueurs
-    .map((j, i) => {
-      const u = milieu ? (i - milieu) / milieu : 0;
-      return { ...j, x: 640 + 560 * u * (0.9 + 0.1 * Math.abs(u)), y: 450 + 150 * u * u, k: 0.64 + 0.36 * u * u };
-    })
-    // Les plus proches de la salle passent devant.
-    .sort((a, b) => a.y - b.y);
+  const formes = joueurs.map((_, i) => {
+    const u = milieu ? (i - milieu) / milieu : 0;
+    return { u, k: 0.66 + 0.3 * u * u };
+  });
+  const total = formes.reduce((somme, f) => somme + f.k, 0);
+  let bord = 26;
+  const places = joueurs.map((j, i) => {
+    const { u, k } = formes[i];
+    const largeur = (1228 * k) / total;
+    const gauche = bord;
+    bord += largeur;
+    return { ...j, i, k, gauche, largeur, x: gauche + largeur / 2, y: 402 - 170 * Math.abs(u) ** 1.6 + (i % 2 ? 26 : 0) };
+  });
 
   return (
-    <svg className="village" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Le village">
+    <svg className="village" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Le village">
       <defs>
-        <linearGradient id="ciel" x2="0" y2="1">
+        <linearGradient id="ciel" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="0" y2="720">
           <stop stopColor="var(--ciel-haut)" />
-          <stop offset="1" stopColor="var(--ciel-bas)" />
+          <stop offset=".62" stopColor="var(--ciel-bas)" />
         </linearGradient>
         <radialGradient id="halo">
-          <stop stopColor="#f0a052" stopOpacity=".75" />
-          <stop offset=".45" stopColor="#d2602a" stopOpacity=".25" />
-          <stop offset="1" stopColor="#d2602a" stopOpacity="0" />
+          <stop stopColor="var(--halo)" stopOpacity=".95" />
+          <stop offset=".5" stopColor="var(--halo)" stopOpacity=".35" />
+          <stop offset="1" stopColor="var(--halo)" stopOpacity="0" />
         </radialGradient>
+        <linearGradient id="bas" x2="0" y2="1">
+          <stop stopColor="#030203" stopOpacity="0" />
+          <stop offset=".55" stopColor="#030203" />
+        </linearGradient>
+        <linearGradient id="fondu-degrade" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="120" y2="290">
+          <stop stopColor="#fff" />
+          <stop offset="1" stopColor="#000" />
+        </linearGradient>
+        <mask id="fondu" maskUnits="userSpaceOnUse" x="-50" y="-60" width="300" height="900">
+          <path fill="url(#fondu-degrade)" d="M-50-60h300v900H-50z" />
+        </mask>
         <symbol id="sapin" viewBox="0 0 60 120" preserveAspectRatio="none">
           <path d={SAPIN} />
         </symbol>
       </defs>
-      <rect width="1280" height="720" fill="url(#ciel)" />
-      {[
-        { arbres: LOIN, couleur: "var(--arbres-loin)", base: 400 },
-        { arbres: PRES, couleur: "var(--arbres-pres)", base: 440 },
-      ].map(({ arbres, couleur, base }) => (
-        <g key={couleur} style={{ fill: couleur }}>
-          {arbres.map((a) => (
-            <use key={a.x} href="#sapin" x={a.x} y={a.y} width={a.l} height={a.t} />
-          ))}
-          <path d={`M0 ${base - 52}h1280v340H0z`} />
-        </g>
-      ))}
-      <path style={{ fill: "var(--sol)" }} d="M0 470C300 400 980 400 1280 470V720H0z" />
-      <ellipse cx="640" cy="600" rx="620" ry="210" fill="url(#halo)" style={{ opacity: "var(--lueur)" }} />
 
-      {places.map((h) => {
-        const l = 100 * h.k;
-        const t = 130 * h.k;
+      {/* Le ciel et le sol débordent du cadre : aucun bord visible si le projecteur n'est pas en 16:9. */}
+      <rect x="-640" y="-720" width="2560" height="1800" fill="url(#ciel)" />
+      <g className="bois">
+        {SAPINS.map((a) => (
+          <use key={a.x} href="#sapin" x={a.x} y={a.y} width={a.l} height={a.t} />
+        ))}
+        <path d="M-640 470h2560v330H-640z" />
+      </g>
+      <ellipse cx="640" cy="560" rx="760" ry="330" fill="url(#halo)" />
+      <rect x="-640" y="520" width="2560" height="200" fill="url(#bas)" />
+      <g className="yeux-loups">
+        {YEUX_DES_LOUPS.map(([x, y, k]) => (
+          <path key={x} transform={`translate(${x} ${y})scale(${k})`} d="M-27-6C-19-7-9-1-7 5-15 8-24 4-27-6zM27-6C19-7 9-1 7 5 15 8 24 4 27-6z" />
+        ))}
+      </g>
+
+      {places.map((p) => {
+        const o = OMBRES[p.i % OMBRES.length];
+        const regard = vise === null ? 0 : Math.max(-5, Math.min(5, (vise - p.x) / 60));
+        const rythme = { "--d": `${((p.i * 1.7) % 5).toFixed(1)}s`, "--f": `${(0.3 + ((p.i * 7) % 13) * 0.18).toFixed(2)}s`, "--rx": `${regard}px` } as CSSProperties;
         return (
-          <g key={h.id} className={h.vivant ? "cabane" : "cabane mort"} role="button" aria-label={`${h.nom || "Cabane"} : ${h.vivant ? "éteindre" : "rallumer"}`} onClick={() => toucher(h.id)}>
-            <g transform={`translate(${h.x - l / 2} ${h.y - t}) scale(${h.k})`}>
-              <path fill="#1a0f0b" d="M0 130C0 72 24 28 50 0c26 28 50 72 50 130z" />
-              <path style={{ fill: h.vivant ? "var(--facade)" : "#1a2a3b" }} d="M9 130C10 78 29 38 50 14c21 24 40 64 41 116z" />
-              <path stroke="#1a0f0b" strokeOpacity=".45" strokeWidth="1.6" d="M22 130V66M33 130V44M67 130V44M78 130V66" />
-              <path fill="#1a0f0b" d="M35 130V66h30v64z" />
-              <g style={{ fill: h.vivant ? "var(--fenetre)" : "#0a121d" }}>
-                <path d="M40 72h9v13h-9zM51 72h9v13h-9zM40 87h9v13h-9zM51 87h9v13h-9z" />
-                <circle cx="50" cy="46" r="4.5" />
+          <g key={p.id} className={p.vivant ? "ombre" : "ombre fantome"} style={rythme} transform={`translate(${p.x - 100 * p.k} ${p.y}) scale(${p.k})`}>
+            <g transform={`${o.miroir ? "translate(200 0)scale(-1 1)" : ""}rotate(${o.rot} 100 150)`}>
+              <g className="corps">
+                {o.corps.map((d) => (
+                  <path key={d} d={d} />
+                ))}
               </g>
+              {o.yeux.map((oeil) => (
+                <Oeil key={oeil[0]} o={oeil} />
+              ))}
             </g>
-            <text className="prenom" x={h.x} y={h.y + 26}>
-              {h.nom}
-            </text>
           </g>
         );
       })}
+      <path className="socle" d="M-640 719h2560v400H-640z" />
 
-      <ellipse cx="640" cy="620" rx="150" ry="36" fill="#0b0d12" />
-      <ellipse cx="640" cy="614" rx="150" ry="36" fill="none" stroke="#8b93a0" strokeOpacity=".55" strokeWidth="9" />
-      <g style={{ opacity: "var(--flamme)" }}>
-        <path className="flamme" fill="#d2602a" d="M585 622c-8-40 22-52 26-92 24 16 30 34 34 52 10-10 12-22 10-34 26 24 42 50 34 74z" />
-        <path className="flamme" fill="#f0a052" d="M602 622c-6-28 16-36 20-64 16 14 20 26 22 38 8-6 10-14 8-22 18 16 26 34 20 48z" />
-        <path className="flamme" fill="#ffe3a3" d="M620 622c-4-16 10-22 13-38 12 12 22 24 16 38z" />
-      </g>
+      {places.map((p) => (
+        <g
+          key={p.id}
+          className="place"
+          role="button"
+          aria-label={`${p.nom || `Joueur ${p.i + 1}`} : ${p.vivant ? "éliminer" : "faire revenir"}`}
+          onClick={() => toucher(p.id)}
+          onPointerEnter={() => setVise(p.x)}
+          onPointerLeave={() => setVise(null)}
+        >
+          <rect x={p.gauche} y="220" width={p.largeur} height="500" fill="transparent" />
+          <text className={p.vivant ? "prenom" : "prenom mort"} x={p.x} y={p.i % 2 ? 690 : 656}>
+            {p.nom}
+          </text>
+        </g>
+      ))}
     </svg>
   );
 }

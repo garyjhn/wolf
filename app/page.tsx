@@ -129,7 +129,14 @@ export default function Presentation() {
   const e = ecran(etape, queteId);
   const parchemin = e.lignes.length > 0 && (vueForcee ?? "parchemin") === "parchemin" && !s.fin && !annonce;
   const enQuete = etape.phase === "quete" && !s.fin && !annonce;
-  const lumiere = etape.phase === "nuit" ? "nuit" : etape.phase === "reveil" ? "reveil" : etape.tour === 0 ? "libre" : "assemblee";
+  // La lumière derrière les ombres. Les yeux ne se ferment que lorsque le village est à l'écran.
+  const lumiere = s.fin
+    ? s.fin === "village" ? "reveil" : "conseil"
+    : etape.phase === "nuit" ? (parchemin ? "nuit" : "conseil")
+    : etape.phase === "reveil" ? "reveil"
+    : etape.phase === "quete" ? "libre"
+    : etape.tour === 0 ? "ouverture"
+    : "assemblee";
 
   const toucher = (id: string) => {
     const n = Number(id);
@@ -139,7 +146,7 @@ export default function Presentation() {
   };
 
   return (
-    <main className={`presentation ${regie ? "" : "calme"}`} data-phase={s.fin === "village" ? "reveil" : lumiere} data-vainqueur={s.fin ?? undefined}>
+    <main className={`presentation ${regie ? "" : "calme"}`} data-phase={lumiere} data-vainqueur={s.fin ?? undefined}>
       <Village joueurs={s.noms.map((nom, n) => ({ id: String(n), nom, vivant: !s.morts.includes(n) }))} toucher={toucher} />
 
       {!parchemin && !annonce && !(enQuete && (s.timer || s.grille.length)) && (
@@ -221,7 +228,7 @@ export default function Presentation() {
           {panneau === "joueurs" && (
             <div className="panneau">
               <label>
-                Un prénom par ligne. Toucher une cabane l'éteint.
+                Un prénom par ligne. Toucher une ombre l'élimine.
                 <textarea
                   rows={13}
                   defaultValue={s.noms.join("\n").trim()}
