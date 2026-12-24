@@ -65,6 +65,7 @@ function PanneauQuete({ partie, decalage, agir }: Props) {
       </div>
       {quete && (
         <>
+          {quete.note && <p>{quete.note}</p>}
           {quete.objets && (
             <button className="btn second" onClick={() => agir({ type: "grille", cachee: !partie.grilleCachee })}>
               {partie.grilleCachee ? "Montrer les objets" : "Cacher les objets"}

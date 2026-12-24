@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { appliquer, nouvellePartie, resteDuTimer, rolesAGagner, type Action, type Partie } from "./partie"
 import type { Phase } from "../soiree/deroule"
+import { QUETES_EN_RESERVE } from "./quetes"
 import { estImmortel, etatDuel, sansVote } from "./statuts"
 import { vueEcran } from "./vues"
 
@@ -29,6 +30,16 @@ describe("déroulé", () => {
     const p = jouer(a13(), [etape("quete", 1), etape("quete", 2), etape("quete", 3)])
     expect(new Set(Object.values(p.quetesDuTour)).size).toBe(3)
   })
+})
+
+it("garde pour /mj l'aide-mémoire de la quête, même après une modification", () => {
+  const p = jouer(a13(), [etape("quete", 1), { type: "suivant" }, { type: "suivant" }])
+  const quete = p.quetes[0]!
+  expect(quete.note).toBeTruthy()
+  expect(JSON.stringify(vueEcran(p))).toContain(quete.gain)
+  expect(JSON.stringify(vueEcran(p))).not.toContain(quete.note)
+  const { note: _, ...saisie } = quete
+  expect(jouer(p, [{ type: "quete-enregistrer", quete: saisie }]).quetes[0]?.note).toBe(quete.note)
 })
 
 describe("distribution", () => {
@@ -72,7 +83,7 @@ describe("écran projeté", () => {
   })
 
   it("ne reçoit plus les objets une fois cachés", () => {
-    let p = jouer(a13(), [etape("quete", 1), { type: "quete-choisir", id: "objets" }])
+    let p = jouer({ ...a13(), quetes: QUETES_EN_RESERVE }, [etape("quete", 1), { type: "quete-choisir", id: "objets" }])
     for (let i = 0; i < 5 && vueEcran(p).plan.type !== "grille"; i++) p = jouer(p, [{ type: "suivant" }])
     expect(vueEcran(p).grille).toContain("Bougie")
     expect(vueEcran(jouer(p, [{ type: "grille", cachee: true }])).grille.join("")).toBe("")

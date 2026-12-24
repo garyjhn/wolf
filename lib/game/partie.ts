@@ -369,8 +369,8 @@ export function appliquer(p: Partie, a: Action, { maintenant, hasard }: Contexte
       if (!id || !nom) throw new ActionImpossible("Donne un nom à la quête.")
       const regles = Array.isArray(a.quete.regles) ? a.quete.regles.map((l) => texte(l, 160)).filter(Boolean).slice(0, 3) : []
       const gain = texte(a.quete.gain, 120)
-      const objets = p.quetes.find((q) => q.id === id)?.objets
-      return { ...p, quetes: poser(p.quetes, { id, nom, regles, ...(gain && { gain }), ...(objets && { objets }) }) }
+      const { objets, note } = p.quetes.find((q) => q.id === id) ?? {}
+      return { ...p, quetes: poser(p.quetes, { id, nom, regles, ...(gain && { gain }), ...(objets && { objets }), ...(note && { note }) }) }
     }
     case "quete-supprimer":
       return { ...p, quetes: p.quetes.filter((q) => q.id !== a.id) }

@@ -43,8 +43,13 @@ Avec une élimination par vote et une par nuit, sans pouvoir spécial ni égalit
 
 Il faut donc prévoir **6 quêtes au maximum**.
 
+## Les quêtes
+
+Une quête réussie fait gagner un rôle au village, puis une personne est choisie pour l'avoir.
+Le présentateur choisit chaque jour parmi 8 quêtes : les Amours (jour 1 ou 2), le classement par taille,
+le téléphone arabe mimé, le quiz vidéo, la chasse à l'énigme, les tableaux, le mot mystère et les paniers.
+
 ## Pas encore décidé
 
 - Les 3 rôles spéciaux.
-- Les quêtes retenues (le présentateur choisit dans la liste à chaque jour).
 - Les règles bonus des fantômes.

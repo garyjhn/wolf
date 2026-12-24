@@ -59,7 +59,7 @@ sans écran. Le site n'en utilise que les quêtes.
 
 ## Pas encore décidé
 
-Les 3 rôles spéciaux, les quêtes retenues et les règles bonus des fantômes. Ne pas les figer sans un choix de Gary.
+Les 3 rôles spéciaux et les règles bonus des fantômes. Ne pas les figer sans un choix de Gary.
 
 ## Git
 

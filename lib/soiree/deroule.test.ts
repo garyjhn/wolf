@@ -18,19 +18,19 @@ describe("déroulé", () => {
   });
 
   it("ouvre chaque jour par un carton, l'annonce de la quête puis sa règle avec le chrono", () => {
-    const [carton, annonce, regle] = plans({ phase: "quete", tour: 2 }, "scelles");
+    const [carton, annonce, regle] = plans({ phase: "quete", tour: 2 }, "tableaux");
     expect(carton).toMatchObject({ type: "carton", texte: "Jour 2" });
-    expect(annonce).toMatchObject({ type: "scene", scene: "quete", bas: "Les trois scellés" });
+    expect(annonce).toMatchObject({ type: "scene", scene: "quete", bas: "Les tableaux" });
     expect(regle).toMatchObject({ type: "regle", chrono: true });
   });
 
-  it("tient en trois lignes par règle, et propose au moins 6 quêtes", () => {
+  it("tient en trois lignes par règle, et propose les 8 quêtes choisies", () => {
     for (const p of tousLesPlans()) if (p.type === "regle") expect(p.lignes.length).toBeLessThanOrEqual(3);
-    expect(QUETES.length).toBeGreaterThanOrEqual(6);
+    expect(QUETES.map((q) => q.id)).toEqual(["amours", "tailles", "mime", "quiz-video", "enigme", "tableaux", "mot-mystere", "paniers"]);
   });
 
   it("se tait sur le carton noir et fait entendre les loups à leur conseil", () => {
-    const [carton] = plans({ phase: "quete", tour: 1 }, "objets");
+    const [carton] = plans({ phase: "quete", tour: 1 }, "amours");
     const conseil = plans({ phase: "nuit", tour: 1 }, null).at(-1)!;
     expect(morceau("quete", carton, false, false)).toBe("");
     expect(morceau("nuit", conseil, false, false)).toBe(MORCEAUX.loups);

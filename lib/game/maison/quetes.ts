@@ -1,7 +1,10 @@
 export interface QueteMaison {
   id: string
   nom: string
+  /** Trois phrases au plus : une par ligne à l'écran. */
   regle: string
+  /** Pour les maîtres du jeu seulement. */
+  note?: string
   enReserve?: true
 }
 
@@ -9,35 +12,50 @@ export const QUETES_MAISON: readonly QueteMaison[] = [
   {
     id: "amours",
     nom: "Les Amours",
-    regle: "3 joueurs isolés choisissent un nom en réponse à une question perso. Le village devine lequel. Round 1 ou 2.",
+    regle: "3 joueurs s'isolent. Ils choisissent un nom en réponse à une question. Devinez lequel.",
+    note: "À jouer au jour 1 ou 2. Prépare la question perso.",
   },
   {
     id: "tailles",
     nom: "Le classement par taille",
-    regle: "Tous assis, le village classe tout le monde du plus grand au plus petit. On se lève pour vérifier.",
+    regle: "Restez tous assis. Classez tout le monde du plus grand au plus petit. Vous avez 3 minutes.",
+    note: "Lance le chrono sur 3 min, puis tout le monde se lève pour vérifier.",
   },
   {
     id: "mime",
     nom: "Le téléphone arabe mimé",
-    regle: "En file indienne, chacun mime au suivant le mot ou la phrase. Le dernier doit trouver.",
+    regle: "Mettez-vous en file indienne. Retourne-toi et mime au suivant. Le dernier doit trouver.",
+    note: "Prépare le mot ou la phrase à mimer.",
   },
-  { id: "quiz-video", nom: "Le quiz vidéo", regle: "On regarde la vidéo, puis le village répond à des questions sur ses détails." },
+  {
+    id: "quiz-video",
+    nom: "Le quiz vidéo",
+    regle: "Regardez bien la vidéo. Répondez aux questions sur ses détails.",
+    note: "Prépare la vidéo et les questions.",
+  },
   {
     id: "enigme",
     nom: "La chasse à l'énigme",
-    regle: "Chaque énigme mène à la suivante. Le village doit trouver l'objet caché dans le temps imparti.",
+    regle: "Chaque énigme mène à la suivante. Trouvez l'objet caché. Le temps est compté.",
+    note: "Prépare les énigmes, cache l'objet et choisis la durée du chrono.",
+  },
+  {
+    id: "tableaux",
+    nom: "Les tableaux",
+    regle: "Les tableaux du salon ont disparu. Remettez-les exactement à leur place. Les morts peuvent participer.",
+    note: "Prends une photo de chaque mur avant de les retirer.",
   },
   {
     id: "mot-mystere",
     nom: "Le mot mystère",
-    regle: "Un joueur devine un mot grâce aux indices d'un seul mot des autres. Les indices identiques sont éliminés.",
+    regle: "Un joueur doit deviner un mot. Chacun écrit un indice d'un seul mot. Les indices identiques sont éliminés.",
+    note: "Prépare le mot à deviner, des feuilles et des stylos.",
   },
-  { id: "jongles", nom: "Les jongles", regle: "Tout le monde doit faire 3 jongles avec un ballon de foot." },
-  { id: "paniers", nom: "Les paniers", regle: "Les joueurs choisis ont 3 essais chacun pour marquer un panier." },
   {
-    id: "tableaux",
-    nom: "Les tableaux",
-    regle: "Les tableaux du salon ont été retirés. Le village les remet exactement comme ils étaient.",
+    id: "paniers",
+    nom: "Les paniers",
+    regle: "Les joueurs choisis s'avancent. 3 essais chacun pour marquer.",
+    note: "Choisis les tireurs et le nombre de paniers à réussir.",
   },
   {
     id: "dessin-telephone",
