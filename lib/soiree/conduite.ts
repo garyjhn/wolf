@@ -4,8 +4,8 @@ import type { Phase } from "./deroule"
 export const CONDUITE: Record<Phase, { dire: string; faire: string }> = {
   accueil: { dire: "Bienvenue au village.", faire: "Tout le monde s'installe. Vérifie les joueurs, puis distribue les rôles." },
   regles: { dire: "Trois loups se cachent parmi vous.", faire: "Un slide par idée : tu expliques par-dessus." },
-  cartes: { dire: "Découvre ta carte à l'écart. Ne la montre à personne.", faire: "Donne à chacun la carte tirée dans l'onglet Rôles." },
-  presentation: { dire: "Chacun son tour, dites : je suis villageois.", faire: "L'écran montre les joueurs un par un, dans l'ordre de la liste. Tout le monde passe, même les loups." },
+  cartes: { dire: "Prenez vos téléphones et scannez.", faire: "Chacun touche son prénom puis « Je suis prêt ». Quand tout le monde est prêt, commence." },
+  presentation: { dire: "Lève-toi, regarde ta carte, puis dis : je suis villageois.", faire: "Appelle les joueurs un par un : la carte s'ouvre sur son téléphone quand son prénom s'affiche." },
   quete: { dire: "Le village a une quête.", faire: "Explique la règle et lance le chrono si besoin. Si le village réussit, donne-lui un rôle." },
   election: { dire: "Le village élit son Maire.", faire: "Tout le monde vote. Le premier devient Maire et tranche les égalités. Le deuxième devient Lisa. Note-les ici." },
   assemblee: { dire: "Le village se réunit. Qui part ce soir ?", faire: "Laisse le débat se faire. Lisa agit juste après, avant le vote." },

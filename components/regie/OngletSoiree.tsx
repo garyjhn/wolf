@@ -7,6 +7,7 @@ import { appelEnCours, plansDe, queteDuTour, QUETE_DES_MORTS, rangEtape, rolesAG
 import { DJAMAL, type Quete } from "@/lib/game/quetes"
 import { cupidonRejoue, dejaLoup, lesMorts, revenantAReveiller } from "@/lib/game/retour"
 import { BLOCAGES_DE_LISA, estEnnemi, estImmortel, etatDuel, sansVote, TOURS_DE_DUEL } from "@/lib/game/statuts"
+import { nombreDePrets } from "@/lib/game/sieges"
 import { CONDUITE } from "@/lib/soiree/conduite"
 import { ETAPES, NOM_PHASE } from "@/lib/soiree/deroule"
 import { EXPLICATIONS } from "@/lib/soiree/explications"
@@ -15,6 +16,7 @@ import type { Agir } from "../Regie"
 import { useTimerLocal } from "../useTimerLocal"
 import { Maintenir } from "./Maintenir"
 import { ChoixJoueur, ChoixPaire } from "./OngletPouvoirs"
+import { Telephones } from "./Telephones"
 
 interface Props {
   partie: Partie
@@ -46,12 +48,23 @@ function prochaine(p: Partie): { texte: string; action: Action } | null {
   if (p.fin) return { texte: "Reprendre la partie", action: { type: "fin", camp: null } }
   if (p.village) return { texte: "Cacher le village", action: { type: "village", visible: false } }
   const total = plansDe(p).length
+  if (p.phase === "cartes" && p.joueurs.length) {
+    if (sansRoles(p)) return { texte: "Distribuer les rôles au hasard", action: { type: "distribuer" } }
+    const prets = nombreDePrets(p)
+    return {
+      texte: prets === p.joueurs.length ? "Tout le monde est prêt : commencer" : `Commencer quand même (${prets} prêts sur ${p.joueurs.length})`,
+      action: { type: "suivant" },
+    }
+  }
   // Le retour se montre avant tout, même si la nouvelle carte change le résultat.
   if (p.phase === "morts" && p.v + 1 < total) return { texte: "Montrer son retour à l’écran", action: { type: "suivant" } }
   if (p.phase === "election" && p.v + 1 < total) return { texte: "Montrer le Maire à l’écran", action: { type: "suivant" } }
   const gagnant = vainqueur(p)
   if (gagnant) return { texte: `Afficher : ${VICTOIRE[gagnant]}`, action: { type: "fin", camp: gagnant } }
-  if (p.v + 1 < total && p.phase === "presentation") return { texte: "Prochain joueur", action: { type: "suivant" } }
+  if (p.v + 1 < total && p.phase === "presentation") {
+    const joueur = p.joueurs[p.v]!
+    return { texte: `Appeler ${joueur.nom}${p.sieges?.[joueur.id]?.jeton ? "" : " (sans téléphone)"}`, action: { type: "suivant" } }
+  }
   if (p.phase === "nuit") {
     const appel = appelEnCours({ ...p, v: p.v + 1 })
     if (appel) return { texte: `Appeler : ${appel.nom}`, action: { type: "suivant" } }
@@ -319,7 +332,7 @@ function RecompenseDeQuete({ partie, agir }: Omit<Props, "decalage">) {
           <button className="btn second">Donner le rôle</button>
         </form>
       )}
-      <p>Rien ne s’affiche à l’écran. Maintiens le bouton sous la liste pour voir qui l’a reçu.</p>
+      <p>Rien ne s’affiche à l’écran : la nouvelle carte est sur son téléphone. Maintiens le bouton sous la liste pour voir qui l’a reçue.</p>
     </section>
   )
 }
@@ -575,6 +588,7 @@ export function OngletSoiree({ partie, decalage, agir }: Props) {
             <p>{conduite.faire}</p>
           </section>
         )}
+        {(partie.phase === "cartes" || partie.phase === "presentation") && <Telephones partie={partie} agir={agir} />}
         {partie.phase === "election" && <Election partie={partie} agir={agir} />}
         {partie.phase === "morts" && <QueteDesMorts partie={partie} decalage={decalage} agir={agir} />}
         {partie.phase === "quete" && <PanneauQuete partie={partie} decalage={decalage} agir={agir} />}

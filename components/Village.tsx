@@ -20,6 +20,9 @@ export interface Habitant {
   id: string;
   nom: string;
   vivant: boolean;
+  /** Pour la salle d'attente : un téléphone tient ce prénom, et son joueur est prêt. */
+  pris?: boolean;
+  pret?: boolean;
 }
 
 function Oeil({ o: [x, y, taille, angle] }: { o: number[] }) {

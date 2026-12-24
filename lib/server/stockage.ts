@@ -6,7 +6,8 @@ import { appliquer, nouvellePartie, plansDe, type Action, type Partie } from "@/
 
 const CLE = "loup-garou:partie"
 const FICHIER = join(process.cwd(), ".partie.json")
-const ESSAIS = 5
+/** Treize téléphones peuvent toucher leur prénom au même instant. */
+const ESSAIS = 25
 
 export class StockageAbsent extends Error {
   constructor() {
@@ -78,6 +79,7 @@ export async function modifier(action: Action): Promise<Partie> {
     const apres = jouer(avant, action)
     const ecrit = await redis<number>("EVAL", ECRIRE_SI_INCHANGE, "1", CLE, JSON.stringify(apres), String(avant.version))
     if (ecrit === 1) return apres
+    await new Promise((fin) => setTimeout(fin, 15 + Math.random() * 25 * Math.min(essai + 1, 6)))
   }
   throw new Error("La partie change trop vite")
 }

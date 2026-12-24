@@ -7,8 +7,12 @@ interface Reponse<T> {
   message?: string
 }
 
-/** Relit une route chaque seconde. `decalage` recale l'horloge de l'écran sur celle du serveur. */
-export function useSuivi<T extends { version: number }>(url: string) {
+/**
+ * Relit une route chaque seconde. `decalage` recale l'horloge de l'écran sur celle du serveur.
+ * `jeton` est réservé aux téléphones : vide, on attend ; et rien n'est lu tant que la page est cachée.
+ * `delai` doit être définie hors du composant.
+ */
+export function useSuivi<T extends { version: number }>(url: string, jeton?: string, delai?: (donnees: T | undefined) => number) {
   const [donnees, setDonnees] = useState<T | null>(null)
   const [panne, setPanne] = useState<string | null>(null)
   const [decalage, setDecalage] = useState(0)
@@ -27,26 +31,33 @@ export function useSuivi<T extends { version: number }>(url: string) {
   }, [])
 
   useEffect(() => {
+    if (jeton === "") return
     let arret = false
     let minuterie: ReturnType<typeof setTimeout>
     const boucle = async () => {
+      let lu: T | undefined
       try {
-        const reponse = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(8000) })
+        if (jeton && document.hidden) {
+          minuterie = setTimeout(boucle, 1000)
+          return
+        }
+        const reponse = await fetch(url, { cache: "no-store", headers: jeton ? { "x-jeton": jeton } : undefined, signal: AbortSignal.timeout(8000) })
         const corps = (await reponse.json()) as Reponse<T>
         if (arret) return
         if (reponse.ok) recevoir(corps)
+        lu = corps.donnees
         setPanne(reponse.ok ? null : (corps.message ?? "Le serveur ne répond pas."))
       } catch {
         if (!arret) setPanne("Pas de réseau.")
       }
-      if (!arret) minuterie = setTimeout(boucle, 1000)
+      if (!arret) minuterie = setTimeout(boucle, delai?.(lu) ?? 1000)
     }
     void boucle()
     return () => {
       arret = true
       clearTimeout(minuterie)
     }
-  }, [url, recevoir])
+  }, [url, jeton, delai, recevoir])
 
   return { donnees, panne, decalage, recevoir }
 }

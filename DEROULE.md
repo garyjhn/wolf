@@ -1,7 +1,6 @@
 # Le déroulé de la soirée
 
-Cartes en enveloppes, vote sur papier. Le site ne sert qu'au projecteur, un présentateur le pilote.
-Les joueurs n'ont pas besoin de téléphone.
+Les cartes se découvrent sur les téléphones, le vote se fait sur papier. Les maîtres du jeu pilotent tout depuis `/mj`.
 
 ## Avant le jour 1
 
@@ -9,8 +8,8 @@ Les joueurs n'ont pas besoin de téléphone.
 |---|---|---|
 | 1 | **Arrivée** | Tout le monde s'installe autour du canapé. |
 | 2 | **Les règles** | Un dessin par idée : le but, la journée, les quêtes, chaque rôle, les morts. Le présentateur commente. `/mj` peut les remontrer à tout moment. |
-| 3 | **Les cartes** | Chacun tire une enveloppe identique et découvre sa carte à l'écart. |
-| 4 | **« Je suis villageois »** | L'écran montre les joueurs un par un. Chacun le dit devant tout le monde, même les loups. |
+| 3 | **Les cartes** | Chacun scanne le QR code projeté (`/players`), touche son prénom puis « Je suis prêt ». Son ombre ouvre les yeux au mur. |
+| 4 | **« Je suis villageois »** | `/mj` appelle les joueurs un par un. Le joueur se lève, sa carte s'ouvre sur son téléphone (il la maintient pour la voir), puis il dit la phrase, même les loups. |
 
 ## Chaque jour
 

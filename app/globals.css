@@ -99,6 +99,24 @@ button:disabled { cursor: default; opacity: 0.45; }
 .chrono.inverse { background: var(--papier); color: var(--encre); }
 
 
+/* La salle d'attente : le QR code, puis une ombre par joueur qui ouvre les yeux quand il est prêt. */
+.salle { position: absolute; z-index: 3; inset: 0; display: grid; grid-template-columns: 25cqw minmax(0, 1fr); gap: 2.5cqw; align-items: center; padding: 2cqw 3cqw; }
+.salle > :not(.lumiere) { position: relative; }
+.salle figure img { display: block; width: 100%; border-radius: 0.6cqw; }
+.salle figcaption { margin-top: 1cqw; font: 600 1.45cqw/1.2 var(--texte); }
+.salle h2 { font-size: 4.8cqw; }
+.salle p { margin: 0.6cqw 0 1.4cqw; font: 400 2cqw/1 var(--gravure); letter-spacing: 0.1em; text-transform: uppercase; }
+.salle ul { display: flex; flex-wrap: wrap; justify-content: center; row-gap: 1cqw; }
+.salle ul { align-items: flex-start; }
+.salle li { width: 14.28%; min-width: 0; }
+.salle svg { display: block; width: 8cqw; margin: 0 auto; transition: opacity 0.5s; }
+.salle span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; padding: 0 0.3cqw; font: 400 1.75cqw/1.05 var(--titre); text-transform: uppercase; }
+.salle li[data-etat="pas"] svg { opacity: 0.22; }
+.salle li[data-etat="pas"] span { opacity: 0.5; }
+.salle li[data-etat="pris"] svg { opacity: 0.6; }
+.salle li:not([data-etat="pret"]) .ouvert { transform: scaleY(0.05); animation: none; }
+.salle li[data-etat="pret"] span { color: var(--feu); }
+
 /* Les ombres des joueurs : toutes ont les mêmes yeux (DESIGN.md, « The Same Eyes Rule »). */
 .ombre { --corps: var(--encre); --blanc: var(--papier); }
 .ombre .corps { fill: var(--corps); }

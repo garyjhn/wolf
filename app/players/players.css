@@ -1,0 +1,24 @@
+/* La page des joueurs, pensée pour un téléphone tenu à la main. */
+.tel { min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 24px 18px max(28px, env(safe-area-inset-bottom)); text-align: center; background: radial-gradient(90% 70% at 50% 40%, var(--coeur), var(--milieu) 55%, var(--bord)); }
+.tel h1 { font-size: 3.6rem; overflow-wrap: anywhere; }
+.tel p { max-width: 32ch; }
+.tel .alerte { padding: 10px 14px; border-radius: 6px; background: var(--creme); color: var(--encre); }
+.noms { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: min(100%, 460px); }
+.noms li { min-width: 0; }
+.noms button { width: 100%; height: 100%; min-height: 68px; padding: 8px; border-radius: 8px; background: var(--creme); color: var(--encre); font: 400 1.5rem/1 var(--titre); text-transform: uppercase; overflow-wrap: break-word; }
+.noms button:disabled { background: #0b070980; color: var(--brume); opacity: 0.55; text-decoration: line-through; }
+.tel .moi { width: min(62vw, 260px); }
+.tel .gros { width: min(100%, 340px); min-height: 68px; border-radius: 8px; background: var(--papier); color: var(--encre); font-weight: 600; font-size: 1.35rem; }
+.tel .discret { min-height: 44px; padding: 0 12px; color: var(--creme); opacity: 0.75; text-decoration: underline; }
+
+.carte-jeu { display: block; width: min(76vw, 320px, 40dvh); min-width: 220px; aspect-ratio: 5 / 7; perspective: 1000px; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.carte-jeu .faces { display: block; position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform 0.35s var(--sort); }
+.carte-jeu[data-visible] .faces { transform: rotateY(180deg); }
+.carte-jeu .face { position: absolute; inset: 0; display: flex; flex-direction: column; overflow: hidden; border: 6px solid var(--papier); border-radius: 16px; background: var(--encre); backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: 0 18px 40px #0008; }
+.carte-jeu img { display: block; width: 100%; pointer-events: none; }
+.carte-jeu .derriere img { height: 100%; object-fit: cover; }
+.carte-jeu .devant { transform: rotateY(180deg); background: var(--papier); color: var(--encre); }
+.carte-jeu .devant img { aspect-ratio: 1; object-fit: cover; object-position: 86% 50%; }
+.carte-jeu .nom { display: block; margin-top: auto; padding: 8px 6px 2px; font: 400 2.5rem/0.95 var(--titre); text-transform: uppercase; }
+.carte-jeu[data-role="loup"] .nom { color: var(--rouge); }
+.carte-jeu .pouvoir { display: block; margin-bottom: auto; padding: 4px 12px 8px; font: 500 0.95rem/1.3 var(--texte); }

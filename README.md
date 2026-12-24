@@ -41,9 +41,20 @@ Une autre façon de mener la soirée, avec les mêmes images, pilotée depuis un
 | `/` ou `/ecran` | L'image à projeter. C'est `/mj` qui la fait avancer |
 | `/clavier` | La présentation au clavier, décrite plus haut. Autonome, sans base ni code |
 | `/mj` | Le déroulé, qui est qui, les joueurs, les rôles, les quêtes, le Maire, Lisa, les pires ennemis |
+| `/players` | Le téléphone d'un joueur : il choisit son prénom, puis découvre sa carte quand l'écran l'appelle |
 
 `/clavier` ne suit pas `/mj` : choisir l'un ou l'autre pour la soirée.
 `/ecran` ne reçoit jamais les rôles. Sur un ordinateur, la partie est gardée dans `.partie.json`.
+
+### Découvrir les cartes sur les téléphones
+
+1. Dans `/mj`, enregistrer les joueurs puis distribuer les rôles.
+2. Étape **Les cartes** : l'écran montre un QR code. Chacun touche son prénom puis « Je suis prêt ».
+3. Étape **Je suis villageois** : un bouton « Appeler … » par joueur. Sa carte s'ouvre sur son téléphone à cet instant.
+4. Ensuite la carte reste dans le téléphone (la maintenir pour la voir). Un rôle gagné ou un retour s'y met à jour tout seul.
+
+Erreur de prénom : **Libérer** dans `/mj`. Une fois l'appel commencé, un prénom ne se prend plus sans ce bouton.
+Le QR code (`public/qr-players.svg`) pointe vers l'adresse en ligne : à refaire si elle change.
 
 En ligne, l'écran et `/mj` ont besoin d'un Redis Upstash relié au projet (onglet Storage de Vercel).
 
@@ -68,9 +79,9 @@ avec la base Redis (Upstash).
 Ne jamais ajouter au repo une musique sous droits : il est public.
 Les ambiances de `public/musique/` sont fabriquées par `python3 scripts/ambiances.py`.
 
-## La version avec téléphones
+## L'ancienne version avec vote sur téléphone
 
-Une application à trois écrans (régie, joueurs, projecteur, avec une base Redis) a été construite puis mise de côté.
+Une application où les joueurs votaient aussi sur leur téléphone a été construite puis mise de côté.
 Elle reste dans l'historique :
 
 ```bash

@@ -12,7 +12,7 @@ L'espace des maîtres du jeu (`/mj`) pilote la même image sur `/` et `/ecran` (
 | Direction artistique (elle fait foi pour le visuel) | [`DESIGN.md`](DESIGN.md) |
 | Usage et mise en ligne | [`README.md`](README.md) |
 
-`DESIGN.md` décrit aussi des téléphones et une régie : le site a la présentation et la régie, pas les téléphones.
+Les téléphones des joueurs (`/players`) ne servent qu'à découvrir sa carte. Le vote reste sur papier.
 
 ## Commandes
 
@@ -36,6 +36,7 @@ npm run build
 | La page et la barre du présentateur | `app/clavier/page.tsx` |
 | L'image projetée, commune à `/clavier` et `/ecran` | `components/Bande.tsx` |
 | L'espace des maîtres du jeu | `app/mj/`, `components/Regie.tsx`, `components/regie/` |
+| Le téléphone des joueurs et la salle d'attente projetée | `components/Telephone.tsx`, `components/Salle.tsx`, `lib/game/sieges.ts`, `public/qr-players.svg` |
 | Rôles proposés, Maire, Lisa, pires ennemis | `lib/game/contenu.ts`, `lib/game/statuts.ts` |
 | Actions de la partie, et ce que l'écran a le droit de voir | `lib/game/partie.ts`, `lib/game/vues.ts` |
 | Textes à dire à chaque étape | `lib/soiree/conduite.ts` |
@@ -54,7 +55,7 @@ npm run build
 3. **Peu de texte à l'écran** : aucune phrase pendant une quête, trois lignes pour les règles de la soirée, aucune durée proposée comme obligatoire.
 4. **Le présentateur a le dernier mot** : il élimine, fait revenir et saute une étape à la main.
    Aucun pouvoir de rôle n'est codé : `/mj` garde des repères, et applique ce qu'une mort entraîne.
-   Aucun rôle ne part vers `/ecran`.
+   Aucun rôle ne part vers `/ecran`, et `/players` ne reçoit que la carte de son joueur, après son appel.
 5. Ce qui est dans `lib/` reste sans réseau et testé.
 6. **Aucune musique sous droits dans le repo** : seules les ambiances fabriquées par `scripts/ambiances.py`.
 

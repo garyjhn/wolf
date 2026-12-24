@@ -73,6 +73,8 @@ export type Plan =
   | { type: "grille"; titre: string }
   /** Les ombres des joueurs, avec leurs prénoms. */
   | { type: "village"; titre: string }
+  /** Le QR code de /players, et les joueurs qui ouvrent les yeux quand ils sont prêts. */
+  | { type: "salle"; titre: string }
   /** Un seul joueur, quand il se présente ou revient d'entre les morts. `rang` : sa place, donc son ombre. */
   | { type: "portrait"; nom: string; rang: number; retour?: boolean; haut?: string };
 

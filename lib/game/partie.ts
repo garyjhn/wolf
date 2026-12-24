@@ -4,6 +4,7 @@ import { mortDeChagrin } from "./consequences"
 import { ROLES_DE_DEPART, VILLAGEOIS } from "./contenu"
 import { appelsDeNuit, type Appel } from "./nuit"
 import { QUETES, type Quete } from "./quetes"
+import { revelationCommencee, siegeDe, type Siege } from "./sieges"
 import { annulerRetour, cartesDesMorts, cartesDonnees, cupidonRejoue, dejaLoup, faireRevenir, prochainRang, type Retour, type Vie } from "./retour"
 import { BLOCAGES_DE_LISA, duelApresMort, prochaineAssemblee, type Duel, type Lisa, type Paire } from "./statuts"
 
@@ -86,6 +87,8 @@ export interface Partie {
   retour?: Retour | null
   /** Les notes des maîtres du jeu pour la quête des morts. */
   noteMorts?: string
+  /** joueur -> le téléphone qui le tient (lib/game/sieges.ts). */
+  sieges?: Record<string, Siege>
 }
 
 export type Action =
@@ -130,12 +133,19 @@ export type Action =
   | { type: "timer-retirer" }
   | { type: "musique"; active: boolean }
   | { type: "nouvelle-partie" }
+  | { type: "siege-prendre"; joueur: string; jeton: string }
+  | { type: "siege-pret"; jeton: string; pret: boolean }
+  | { type: "siege-lacher"; jeton: string }
+  /** Par les maîtres du jeu : le prénom peut être repris par un autre téléphone. */
+  | { type: "siege-liberer"; joueur: string }
 
 /** L'identifiant de ses notes, à côté de celles des quêtes du jour. */
 export const QUETE_DES_MORTS = "morts"
 
 /** Un slide d'explication, dans l'étape des règles ou par-dessus tout le reste. */
 export const slideEnCours = (p: Partie): number | null => p.explication ?? (p.phase === "regles" && !p.fin && !p.carton && !p.village && !p.annonce ? p.v : null)
+
+const DEMANDE_AUX_MAITRES = "La révélation a commencé : demande aux maîtres du jeu."
 
 /** Une action impossible : le message est affiché tel quel au maître du jeu. */
 export class ActionImpossible extends Error {}
@@ -187,6 +197,13 @@ function melanger<T>(liste: readonly T[], hasard: () => number): T[] {
 
 export const queteDuTour = (p: Partie): Quete | undefined => p.quetes.find((q) => q.id === p.quetesDuTour[p.tour])
 
+const REGLE_DE_L_APPEL: Plan = {
+  type: "regle",
+  lumiere: "rouge",
+  titre: "Votre carte",
+  lignes: ["Votre prénom s'affiche : levez-vous.", "Regardez votre carte sur votre téléphone.", "Puis dites : « Je suis villageois »."],
+}
+
 /** Ce que l'écran montre pendant l'étape en cours, dans l'ordre. */
 export function plansDe(p: Partie): Plan[] {
   if (p.phase === "quete") {
@@ -202,7 +219,9 @@ export function plansDe(p: Partie): Plan[] {
     const rang = p.joueurs.findIndex((j) => j.id === p.maire)
     return [...plans(p, null), ...(rang < 0 ? [] : [{ type: "portrait", nom: p.joueurs[rang]!.nom, rang, haut: "Maire" } satisfies Plan])]
   }
-  if (p.phase === "presentation") return [...plans(p, null), ...portraits(p.joueurs.map((j) => j.nom))]
+  // Les cartes sont sur les téléphones (/players) : la salle se remplit, puis chacun est appelé.
+  if (p.phase === "cartes") return [{ type: "salle", titre: "Choisissez votre prénom" }]
+  if (p.phase === "presentation") return [REGLE_DE_L_APPEL, ...portraits(p.joueurs.map((j) => j.nom))]
   if (p.phase === "nuit") {
     // Un plan par appel : l'image ne change que pour les loups, l'écran ne dit pas qui est réveillé.
     const [regle, endormi, conseil] = plans(p, null) as [Plan, Plan, Plan]
@@ -433,6 +452,7 @@ function changer(p: Partie, a: Action, { maintenant, hasard }: Contexte): Partie
         lisa: reste(p.lisa?.joueur) ? p.lisa : null,
         duel: p.duel?.ennemis.every(reste) ? p.duel : null,
         amoureux: p.amoureux?.every(reste) ? p.amoureux : null,
+        ...(p.sieges && { sieges: Object.fromEntries(Object.entries(p.sieges).filter(([id]) => reste(id))) }),
       }
     }
     case "distribuer":
@@ -546,6 +566,36 @@ function changer(p: Partie, a: Action, { maintenant, hasard }: Contexte): Partie
         quetes: p.quetes,
         noteMorts: p.noteMorts,
       }
+    case "siege-prendre": {
+      const jeton = texte(a.jeton, 64)
+      if (jeton.length < 8) throw new ActionImpossible("Recharge la page et réessaie.")
+      const { id } = trouver(p, a.joueur)
+      const siege = p.sieges?.[id]
+      if (siege?.jeton === jeton) return p
+      if (siege?.jeton) throw new ActionImpossible("Ce prénom est déjà pris.")
+      const mien = siegeDe(p, jeton)
+      // Une fois la révélation lancée, changer de prénom ferait voir la carte d'un autre.
+      if (revelationCommencee(p) && (mien || !siege)) throw new ActionImpossible(DEMANDE_AUX_MAITRES)
+      const sieges = { ...p.sieges, [id]: { jeton, pret: false } }
+      if (mien) delete sieges[mien]
+      return { ...p, sieges }
+    }
+    case "siege-pret": {
+      const mien = siegeDe(p, texte(a.jeton, 64))
+      if (!mien) throw new ActionImpossible("Choisis d'abord ton prénom.")
+      return { ...p, sieges: { ...p.sieges, [mien]: { ...p.sieges![mien]!, pret: a.pret === true } } }
+    }
+    case "siege-lacher": {
+      const mien = siegeDe(p, texte(a.jeton, 64))
+      if (!mien) return p
+      if (revelationCommencee(p)) throw new ActionImpossible(DEMANDE_AUX_MAITRES)
+      const { [mien]: _, ...sieges } = p.sieges!
+      return { ...p, sieges }
+    }
+    case "siege-liberer": {
+      const { id } = trouver(p, a.joueur)
+      return { ...p, sieges: { ...p.sieges, [id]: { jeton: "", pret: false } } }
+    }
     default:
       throw new ActionImpossible("Action inconnue.")
   }

@@ -1,13 +1,15 @@
 import { FIN, type Plan } from "../soiree/deroule"
 import { EXPLICATIONS } from "../soiree/explications"
 import { morceau } from "../soiree/musique"
+import { VILLAGEOIS } from "./contenu"
 import { plansDe, type Camp, type Partie, type Timer } from "./partie"
+import { aEteAppele, estAppele, revelationCommencee, siegeDe } from "./sieges"
 
 /** Ce que l'écran projeté reçoit. Aucun rôle, et rien de ce qui n'est pas encore annoncé. */
 export interface VueEcran {
   version: number
   plan: Plan
-  joueurs: { id: string; nom: string; vivant: boolean }[]
+  joueurs: { id: string; nom: string; vivant: boolean; pris: boolean; pret: boolean }[]
   /** `couple` : la place des deux amoureux, celui qui meurt de chagrin en second. */
   annonce: { nom: string; quand: string; camp: Camp | null; couple?: { noms: string[]; rangs: number[] } } | null
   grille: string[]
@@ -39,6 +41,8 @@ export function vueEcran(p: Partie): VueEcran {
       nom,
       // Le second amoureux reste vivant à l'écran tant que son chagrin n'est pas annoncé.
       vivant: vivant || id === p.annonce?.chagrin,
+      pris: Boolean(p.sieges?.[id]?.jeton),
+      pret: Boolean(p.sieges?.[id]?.pret),
     })),
     annonce: mort ? { nom: mort.nom, quand: p.annonce!.quand, camp: p.annonce!.camp, ...(rangs && { couple: { noms: rangs.map((r) => p.joueurs[r]!.nom), rangs } }) } : null,
     // Cachés à l'écran, les objets ne partent pas non plus sur le réseau.
@@ -46,5 +50,59 @@ export function vueEcran(p: Partie): VueEcran {
     grilleCachee: p.grilleCachee,
     timer: !explique && (p.phase === "quete" || p.phase === "morts") ? p.timer : null,
     morceau: p.musique ? morceau(explique ? "regles" : p.phase, plan, Boolean(mort), !explique && Boolean(p.fin)) : "",
+  }
+}
+
+export interface Carte {
+  id: string
+  nom: string
+  texte: string
+}
+
+/** Ce qu'un téléphone reçoit : sa propre carte seulement, et pas avant son appel. */
+export interface VueTelephone {
+  version: number
+  /** `libre` : ce téléphone peut toucher ce prénom. */
+  joueurs: { id: string; nom: string; libre: boolean }[]
+  moi: {
+    nom: string
+    /** Sa place dans la liste, donc son ombre. */
+    place: number
+    pret: boolean
+    tour: "attente" | "maintenant" | "passe"
+    /** Absente avant l'appel, ou tant que les rôles ne sont pas distribués. */
+    carte: Carte | null
+  } | null
+  commencee: boolean
+}
+
+function carteDe(p: Partie, role: string | null): Carte | null {
+  if (role === VILLAGEOIS) return { id: VILLAGEOIS, nom: "Villageois", texte: "Pas de pouvoir. Observe, débats, vote." }
+  const connu = p.roles.find((r) => r.id === role)
+  return connu ? { id: connu.id, nom: connu.nom, texte: connu.texte } : null
+}
+
+export function vueTelephone(p: Partie, jeton: string): VueTelephone {
+  const mien = siegeDe(p, jeton)
+  const place = p.joueurs.findIndex((j) => j.id === mien)
+  const joueur = p.joueurs[place]
+  const commencee = revelationCommencee(p)
+  const appele = joueur !== undefined && aEteAppele(p, place)
+  return {
+    version: p.version,
+    commencee,
+    joueurs: p.joueurs.map(({ id, nom }) => {
+      const siege = p.sieges?.[id]
+      return { id, nom, libre: siege ? !siege.jeton : !commencee }
+    }),
+    moi: joueur
+      ? {
+          nom: joueur.nom,
+          place,
+          pret: p.sieges![joueur.id]!.pret,
+          tour: estAppele(p, place) ? "maintenant" : appele ? "passe" : "attente",
+          carte: appele ? carteDe(p, joueur.role) : null,
+        }
+      : null,
   }
 }
