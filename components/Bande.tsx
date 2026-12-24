@@ -29,7 +29,7 @@ interface Props {
 /** L'image projetée, commune à la présentation au clavier (/clavier) et à l'écran relié à la régie (/ecran). */
 export function Bande({ plan, annonce, reveler, joueurs, toucher, grille, grilleCachee, timer }: Props) {
   const couple = annonce?.couple;
-  const lumiere: Lumiere = couple ? "rouge" : plan.type === "regle" ? plan.lumiere : plan.type === "schema" || (plan.type === "portrait" && plan.retour) ? "olive" : "bleu";
+  const lumiere: Lumiere = couple ? "rouge" : plan.type === "regle" ? plan.lumiere : plan.type === "portrait" && plan.retour ? "olive" : "bleu";
   return (
     <div className="bande" data-plan={couple ? "couple" : annonce ? "victime" : plan.type} data-scene={!annonce && plan.type === "scene" ? plan.scene : undefined} data-lumiere={lumiere} data-retour={(!annonce && plan.type === "portrait" && plan.retour) || undefined}>
       {annonce ? (
@@ -104,19 +104,6 @@ export function Bande({ plan, annonce, reveler, joueurs, toucher, grille, grille
                 ))}
               </ol>
             </div>
-          </section>
-        </>
-      ) : plan.type === "schema" ? (
-        <>
-          <Decor key={plan.scene} scene={plan.scene} />
-          <section className="schema">
-            <h2>{plan.titre}</h2>
-            <div className="temps" aria-hidden="true">
-              {Array.from({ length: plan.temps }, (_, n) => (
-                <span key={n}>{n + 1}</span>
-              ))}
-            </div>
-            <Chrono timer={timer} />
           </section>
         </>
       ) : plan.type === "grille" ? (

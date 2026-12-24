@@ -1,3 +1,4 @@
+import { EXPLICATIONS } from "../soiree/explications"
 import { ETAPES, plans, plansDeQuete, portraits, type Phase, type Plan } from "../soiree/deroule"
 import { mortDeChagrin } from "./consequences"
 import { ROLES_DE_DEPART, VILLAGEOIS } from "./contenu"
@@ -74,6 +75,8 @@ export interface Partie {
   annonce: Annonce | null
   /** Le village montré par-dessus le plan en cours. */
   village: boolean
+  /** Slide d'explication montré par-dessus tout le reste, qui revient intact ensuite. */
+  explication?: number | null
   musique: boolean
   maire: string | null
   lisa: Lisa | null
@@ -91,6 +94,8 @@ export type Action =
   | { type: "etape"; phase: Phase; tour: number }
   | { type: "fin"; camp: Fin | null }
   | { type: "village"; visible: boolean }
+  /** `rang: null` termine les explications. */
+  | { type: "explication"; rang: number | null }
   | { type: "carton"; mots: string[] }
   | { type: "carton-avancer" }
   | { type: "annoncer"; joueur: string }
@@ -128,6 +133,9 @@ export type Action =
 
 /** L'identifiant de ses notes, à côté de celles des quêtes du jour. */
 export const QUETE_DES_MORTS = "morts"
+
+/** Un slide d'explication, dans l'étape des règles ou par-dessus tout le reste. */
+export const slideEnCours = (p: Partie): number | null => p.explication ?? (p.phase === "regles" && !p.fin && !p.carton && !p.village && !p.annonce ? p.v : null)
 
 /** Une action impossible : le message est affiché tel quel au maître du jeu. */
 export class ActionImpossible extends Error {}
@@ -220,7 +228,7 @@ function garderAppel(avant: Partie, apres: Partie): Partie {
 
 export const rangEtape = (p: Partie) => ETAPES.findIndex((e) => e.phase === p.phase && e.tour === p.tour)
 
-const fermerTout = (p: Partie): Partie => ({ ...p, annonce: null, carton: null, village: false, fin: null })
+const fermerTout = (p: Partie): Partie => ({ ...p, annonce: null, carton: null, village: false, fin: null, explication: null })
 
 function choisirQuete(p: Partie, quete: Quete, hasard: () => number): Partie {
   return {
@@ -244,6 +252,10 @@ function allerA(p: Partie, rang: number, hasard: () => number): Partie {
 }
 
 function avancer(p: Partie, pas: 1 | -1, hasard: () => number): Partie {
+  if (p.explication != null) {
+    const rang = p.explication + pas
+    return { ...p, explication: rang >= 0 && rang < EXPLICATIONS.length ? rang : null }
+  }
   if (p.fin) return { ...p, fin: null }
   const v = p.v + pas
   if (v >= 0 && v < plansDe(p).length) return { ...fermerTout(p), v }
@@ -356,6 +368,11 @@ function changer(p: Partie, a: Action, { maintenant, hasard }: Contexte): Partie
       return { ...fermerTout(p), fin: a.camp === "loups" || a.camp === "village" || a.camp === "amoureux" ? a.camp : null }
     case "village":
       return { ...fermerTout(p), village: a.visible === true }
+    case "explication": {
+      const rang = a.rang === null ? null : entier(a.rang, 0, EXPLICATIONS.length - 1)
+      if (p.phase !== "regles") return { ...p, explication: rang }
+      return rang === null ? allerA(p, rangEtape(p) + 1, hasard) : { ...fermerTout(p), v: rang }
+    }
     case "carton": {
       const mots = Array.isArray(a.mots) ? a.mots.map((m) => texte(m, 40)).filter(Boolean).slice(0, 12) : []
       if (mots.length === 0) throw new ActionImpossible("Écris d'abord l'annonce.")

@@ -4,6 +4,7 @@
  * le présentateur explique à l'oral.
  */
 import { QUETES, type Quete } from "../game/quetes";
+import { EXPLICATIONS } from "./explications";
 
 export type Phase = "accueil" | "regles" | "cartes" | "presentation" | "quete" | "election" | "nuit" | "reveil" | "morts" | "assemblee" | "vote";
 
@@ -46,7 +47,7 @@ export const NOM_PHASE: Record<Phase, string> = {
 };
 
 /** Les images de design/scenes/. */
-export type Scene = "ouverture" | "libre" | "quete" | "chrono" | "assemblee" | "nuit" | "conseil" | "victime" | `quete-${QueteDessinee}` | "quete-morts" | "election" | "regle-mot-mystere";
+export type Scene = "ouverture" | "libre" | "quete" | "chrono" | "assemblee" | "nuit" | "conseil" | "victime" | `quete-${QueteDessinee}` | "quete-morts" | "election" | `regles-${"journee" | "quete" | "morts"}` | `role-${"villageois" | "voyante" | "sorciere" | "cupidon" | "petite-fille" | "maire" | "ennemis"}`;
 
 /** Les quêtes qui ont leurs propres images (design/scenes/quetes.py), et la place du titre sur l'annonce. */
 export const QUETES_DESSINEES = {
@@ -69,8 +70,6 @@ export type Plan =
   /** Une scène et deux lignes par-dessus ; `x` et `y` évitent les visages (table PH de design/planche.html). */
   | { type: "scene"; scene: Scene; haut: string; bas: string; y: string; x?: string }
   | { type: "regle"; lumiere: Lumiere; titre: string; lignes: string[] }
-  /** La règle d'une quête en dessins numérotés, sans une phrase. */
-  | { type: "schema"; scene: Scene; titre: string; temps: number }
   | { type: "grille"; titre: string }
   /** Les ombres des joueurs, avec leurs prénoms. */
   | { type: "village"; titre: string }
@@ -84,7 +83,7 @@ const regle = (lumiere: Lumiere, titre: string, lignes: string[]): Plan => ({ ty
 export const portraits = (noms: string[]): Plan[] => noms.map((nom, rang): Plan => ({ type: "portrait", nom, rang })).filter((_, n) => noms[n]);
 
 /**
- * Un support, rien à lire : l'annonce porte le chrono, et un schéma suit si l'image ne suffit pas.
+ * Un support, rien à lire : l'annonce porte le chrono.
  * Les règles écrites restent dans /mj, ce sont les maîtres du jeu qui expliquent.
  */
 export function plansDeQuete(tour: number, q: Omit<Quete, "id"> & { id?: string }): Plan[] {
@@ -95,7 +94,6 @@ export function plansDeQuete(tour: number, q: Omit<Quete, "id"> & { id?: string 
       ? scene(`quete-${id}`, "Quête du jour", q.nom, QUETES_DESSINEES[id].y, QUETES_DESSINEES[id].x)
       : scene("quete", "Quête du jour", q.nom, "24%", "-22%"),
   ];
-  if (id === "mot-mystere") suite.push({ type: "schema", scene: "regle-mot-mystere", titre: q.nom, temps: 3 });
   if (q.objets) suite.push({ type: "grille", titre: q.nom });
   return suite;
 }
@@ -111,7 +109,7 @@ export function plans({ phase, tour }: Etape, queteId: string | null): Plan[] {
     case "accueil":
       return [scene("ouverture", "Ce soir", "Loup-garou", "30%")];
     case "regles":
-      return [regle("rouge", "Les règles", ["3 loups se cachent parmi vous.", "Le village gagne s'il les élimine tous.", "Les loups gagnent à égalité avec le village."])];
+      return EXPLICATIONS.map((e) => e.plan);
     case "cartes":
       return [regle("rouge", "Les cartes", ["Une enveloppe chacun.", "Découvre ta carte à l'écart.", "Ne la montre à personne."])];
     case "presentation":

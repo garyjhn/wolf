@@ -29,6 +29,7 @@ npm run build
 | Besoin | Fichier |
 |---|---|
 | Étapes, plans et textes projetés | `lib/soiree/deroule.ts` |
+| Slides d'explication des règles et des rôles | `lib/soiree/explications.ts`, dessins dans `design/scenes/regles.py` |
 | Quel son à quel moment | `lib/soiree/musique.ts` |
 | Les ambiances MP3 | `scripts/ambiances.py`, puis `public/musique/` |
 | Quêtes | `lib/game/quetes.ts` et `lib/game/maison/quetes.ts` (Jossua) |

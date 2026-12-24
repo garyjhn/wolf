@@ -32,7 +32,7 @@ describe("déroulé", () => {
 
   it("tient en trois lignes par règle, et propose les 8 quêtes choisies", () => {
     for (const p of tousLesPlans()) if (p.type === "regle") expect(p.lignes.length).toBeLessThanOrEqual(3);
-    expect(QUETES.map((q) => q.id)).toEqual(["amours", "tailles", "mime", "quiz-video", "enigme", "tableaux", "mot-mystere", "paniers"]);
+    expect(QUETES.map((q) => q.id)).toEqual(["amours", "tailles", "mot-mystere", "mime", "quiz-video", "enigme", "tableaux", "paniers"]);
   });
 
   it("se tait sur le carton noir et fait entendre les loups à leur conseil", () => {

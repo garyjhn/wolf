@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { plansDe, appelEnCours, appliquer, nouvellePartie, resteDuTimer, rolesAGagner, type Action, type Partie } from "./partie"
 import type { Phase } from "../soiree/deroule"
+import { EXPLICATIONS } from "../soiree/explications"
 import { maireMort, vainqueur } from "./consequences"
 import { appelsDeNuit } from "./nuit"
 import { QUETES, QUETES_EN_RESERVE, renommer } from "./quetes"
@@ -353,4 +354,39 @@ it("élit le Maire au jour 1, le montre à l'écran et garde Lisa secrète", () 
   expect(vueEcran(p).plan).toEqual({ type: "portrait", nom: "Joueur 4", rang: 3, haut: "Maire" })
   for (const vue of [avant, vueEcran(p)]) expect(JSON.stringify(vue)).not.toMatch(/lisa/i)
   expect(jouer(p, [{ type: "suivant" }])).toMatchObject({ phase: "nuit", tour: 1, maire: "j4", lisa: { joueur: "j5" } })
+})
+
+it("explique les règles par-dessus la partie, qui revient intacte", () => {
+  const mort = jouer(a13(), [etape("quete", 3), { type: "timer-lancer", secondes: 60 }, { type: "annoncer", joueur: "j4" }])
+  let p = jouer(mort, [{ type: "explication", rang: 0 }])
+  const noms: string[] = []
+  while (p.explication != null) {
+    const vue = vueEcran(p)
+    expect(vue).toMatchObject({ annonce: null, timer: null, grille: [], plan: EXPLICATIONS[p.explication]!.plan })
+    noms.push(EXPLICATIONS[p.explication]!.nom)
+    p = jouer(p, [{ type: "suivant" }])
+  }
+  expect(noms).toHaveLength(EXPLICATIONS.length)
+  expect({ ...p, explication: undefined }).toEqual({ ...mort, explication: undefined })
+  p = jouer(mort, [{ type: "explication", rang: 5 }, { type: "precedent" }])
+  expect(p.explication).toBe(4)
+  expect(vueEcran(jouer(p, [{ type: "explication", rang: null }]))).toEqual(vueEcran(mort))
+  expect(JSON.stringify(EXPLICATIONS)).not.toMatch(/lisa\b/i)
+})
+
+it("montre les mêmes slides à l'étape des règles, et les passe d'un coup", () => {
+  const p = jouer(a13(), [etape("regles", 0), { type: "explication", rang: 3 }])
+  expect(p).toMatchObject({ phase: "regles", v: 3 })
+  expect(vueEcran(p).plan).toMatchObject({ scene: "conseil", bas: "Loup-garou" })
+  expect(jouer(p, [{ type: "explication", rang: null }]).phase).toBe("cartes")
+})
+
+it("change la règle du mot mystère d'une partie commencée, sauf si elle a été réécrite", () => {
+  const actuelle = QUETES.find((q) => q.id === "mot-mystere")!
+  const ancienne = { ...actuelle, note: "Prépare le mot à deviner, des feuilles et des stylos.", regles: ["Un joueur doit deviner un mot.", "Chacun écrit un indice d'un seul mot.", "Les indices identiques sont éliminés."], privee: "secret" }
+  expect(renommer([ancienne])[0]).toEqual({ ...actuelle, privee: "secret" })
+  expect(renommer([{ ...ancienne, regles: ["À ma façon."] }])[0]!.regles).toEqual(["À ma façon."])
+  expect(actuelle.regles).toHaveLength(3)
+  const avant = [...QUETES.filter((q) => q.id !== "mot-mystere"), actuelle]
+  expect(renommer(avant).map((q) => q.id)).toEqual(QUETES.map((q) => q.id))
 })

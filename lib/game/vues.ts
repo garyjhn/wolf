@@ -1,4 +1,5 @@
 import { FIN, type Plan } from "../soiree/deroule"
+import { EXPLICATIONS } from "../soiree/explications"
 import { morceau } from "../soiree/musique"
 import { plansDe, type Camp, type Partie, type Timer } from "./partie"
 
@@ -17,6 +18,7 @@ export interface VueEcran {
 }
 
 export function planEnCours(p: Partie): Plan {
+  if (p.explication != null) return EXPLICATIONS[Math.min(p.explication, EXPLICATIONS.length - 1)]!.plan
   if (p.fin) return FIN[p.fin]
   if (p.carton) return { type: "carton", texte: p.carton.mots[p.carton.index] ?? "" }
   if (p.village) return { type: "village", titre: "Le village" }
@@ -26,8 +28,9 @@ export function planEnCours(p: Partie): Plan {
 
 export function vueEcran(p: Partie): VueEcran {
   const plan = planEnCours(p)
-  const mort = p.annonce && p.joueurs.find((j) => j.id === p.annonce!.joueur)
-  const rangs = p.annonce?.avec ? [p.annonce.avec, p.annonce.joueur].map((id) => p.joueurs.findIndex((j) => j.id === id)) : null
+  const explique = p.explication != null
+  const mort = !explique && p.annonce && p.joueurs.find((j) => j.id === p.annonce!.joueur)
+  const rangs = mort && p.annonce?.avec ? [p.annonce.avec, p.annonce.joueur].map((id) => p.joueurs.findIndex((j) => j.id === id)) : null
   return {
     version: p.version,
     plan,
@@ -41,7 +44,7 @@ export function vueEcran(p: Partie): VueEcran {
     // Cachés à l'écran, les objets ne partent pas non plus sur le réseau.
     grille: plan.type === "grille" ? p.grille.map((objet) => (p.grilleCachee ? "" : objet)) : [],
     grilleCachee: p.grilleCachee,
-    timer: p.phase === "quete" || p.phase === "morts" ? p.timer : null,
-    morceau: p.musique ? morceau(p.phase, plan, Boolean(mort), Boolean(p.fin)) : "",
+    timer: !explique && (p.phase === "quete" || p.phase === "morts") ? p.timer : null,
+    morceau: p.musique ? morceau(explique ? "regles" : p.phase, plan, Boolean(mort), !explique && Boolean(p.fin)) : "",
   }
 }

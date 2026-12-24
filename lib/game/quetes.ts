@@ -38,12 +38,33 @@ const ANCIENNES_REGLES = [
   "3 joueurs s'isolent, et tout le monde entend la même question. Les 3 choisissent leur réponse, au village de la deviner.",
 ];
 
+/** Le mot mystère se jouait avec des indices écrits. */
+const ANCIEN_MOT_MYSTERE = {
+  regles: "Un joueur doit deviner un mot. Chacun écrit un indice d'un seul mot. Les indices identiques sont éliminés.",
+  note: "Prépare le mot à deviner, des feuilles et des stylos.",
+};
+
+/** Le mot mystère se propose en troisième. L'ordre de la liste ne change rien aux quêtes déjà choisies. */
+function enTroisieme(quetes: Quete[]): Quete[] {
+  const mot = quetes.find((q) => q.id === "mot-mystere");
+  if (!mot || quetes.indexOf(mot) <= 2) return quetes;
+  const autres = quetes.filter((q) => q !== mot);
+  return [...autres.slice(0, 2), mot, ...autres.slice(2)];
+}
+
 /** Une partie commencée garde ses quêtes : les noms et les textes changés suivent, sauf ce qui a été réécrit à la main. */
 export function renommer(quetes: Quete[]): Quete[] {
-  return quetes.map((q) => {
+  return enTroisieme(quetes).map((q) => {
     const actuelle = QUETES.find((c) => c.id === q.id);
-    if (!actuelle || !(q.id in ANCIENS_NOMS)) return q;
+    if (!actuelle) return q;
     const { regles, note } = actuelle;
+    if (q.id === "mot-mystere")
+      return {
+        ...q,
+        regles: q.regles.join(" ") === ANCIEN_MOT_MYSTERE.regles ? regles : q.regles,
+        note: q.note === ANCIEN_MOT_MYSTERE.note ? note : q.note,
+      };
+    if (!(q.id in ANCIENS_NOMS)) return q;
     const nom = q.nom === ANCIENS_NOMS[q.id] ? actuelle.nom : q.nom;
     if (q.id !== DJAMAL) return { ...q, nom };
     return { ...q, note, nom, regles: ANCIENNES_REGLES.includes(q.regles.join(" ")) ? regles : q.regles };

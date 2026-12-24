@@ -23,6 +23,12 @@ export const QUETES_MAISON: readonly QueteMaison[] = [
     note: "Lance le chrono sur 3 min, puis tout le monde se lève pour vérifier.",
   },
   {
+    id: "mot-mystere",
+    nom: "Le mot mystère",
+    regle: "Un joueur va au pupitre, voit le mot et donne un seul mot en indice : le canapé se concerte et une personne répond. Trouvé ou raté, il va sur le côté et celle qui a répondu prend sa place : mot suivant si c'est trouvé, même mot sinon. Trouvez les 3 mots avec au moins une personne encore sur le canapé.",
+    note: "Prépare 3 mots et un pupitre.",
+  },
+  {
     id: "mime",
     nom: "Mime ton bail",
     regle: "Mettez-vous en file indienne. Retourne-toi et mime au suivant. Le dernier doit trouver.",
@@ -45,12 +51,6 @@ export const QUETES_MAISON: readonly QueteMaison[] = [
     nom: "Les tableaux",
     regle: "Les tableaux du salon ont disparu. Remettez-les exactement à leur place. Les morts peuvent participer.",
     note: "Prends une photo de chaque mur avant de les retirer.",
-  },
-  {
-    id: "mot-mystere",
-    nom: "Le mot mystère",
-    regle: "Un joueur doit deviner un mot. Chacun écrit un indice d'un seul mot. Les indices identiques sont éliminés.",
-    note: "Prépare le mot à deviner, des feuilles et des stylos.",
   },
   {
     id: "paniers",

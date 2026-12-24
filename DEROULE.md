@@ -8,7 +8,7 @@ Les joueurs n'ont pas besoin de téléphone.
 | | Moment | Ce qui se passe |
 |---|---|---|
 | 1 | **Arrivée** | Tout le monde s'installe autour du canapé. |
-| 2 | **Les règles** | Projetées, le présentateur commente. |
+| 2 | **Les règles** | Un dessin par idée : le but, la journée, les quêtes, chaque rôle, les morts. Le présentateur commente. `/mj` peut les remontrer à tout moment. |
 | 3 | **Les cartes** | Chacun tire une enveloppe identique et découvre sa carte à l'écart. |
 | 4 | **« Je suis villageois »** | L'écran montre les joueurs un par un. Chacun le dit devant tout le monde, même les loups. |
 
@@ -51,7 +51,7 @@ Il faut donc prévoir **6 quêtes au maximum**.
 
 Une quête réussie fait gagner un rôle au village, puis une personne est choisie pour l'avoir.
 Le présentateur choisit chaque jour parmi 8 quêtes : les Djamal (jour 1 ou 2), les pyramides de Kellogg's (classement par taille),
-Mime ton bail, Guette guette, Ton gros crâne là, les tableaux, le mot mystère et les paniers.
+le mot mystère (en troisième), Mime ton bail, Guette guette, Ton gros crâne là, les tableaux et les paniers.
 
 ## La quête des morts (choix de Jossua)
 

@@ -19,7 +19,16 @@ import queteMotMystere from "@/design/scenes/quete-mot-mystere.svg";
 import quetePaniers from "@/design/scenes/quete-paniers.svg";
 import queteMorts from "@/design/scenes/quete-morts.svg";
 import election from "@/design/scenes/election.svg";
-import regleMotMystere from "@/design/scenes/regle-mot-mystere.svg";
+import reglesJournee from "@/design/scenes/regles-journee.svg";
+import reglesQuete from "@/design/scenes/regles-quete.svg";
+import reglesMorts from "@/design/scenes/regles-morts.svg";
+import roleVillageois from "@/design/scenes/role-villageois.svg";
+import roleVoyante from "@/design/scenes/role-voyante.svg";
+import roleSorciere from "@/design/scenes/role-sorciere.svg";
+import roleCupidon from "@/design/scenes/role-cupidon.svg";
+import rolePetiteFille from "@/design/scenes/role-petite-fille.svg";
+import roleMaire from "@/design/scenes/role-maire.svg";
+import roleEnnemis from "@/design/scenes/role-ennemis.svg";
 import type { Scene } from "@/lib/soiree/deroule";
 
 const IMAGES: Record<Scene, { src: string }> = {
@@ -33,7 +42,16 @@ const IMAGES: Record<Scene, { src: string }> = {
   "quete-mot-mystere": queteMotMystere,
   "quete-paniers": quetePaniers,
   "quete-morts": queteMorts,
-  "regle-mot-mystere": regleMotMystere,
+  "regles-journee": reglesJournee,
+  "regles-quete": reglesQuete,
+  "regles-morts": reglesMorts,
+  "role-villageois": roleVillageois,
+  "role-voyante": roleVoyante,
+  "role-sorciere": roleSorciere,
+  "role-cupidon": roleCupidon,
+  "role-petite-fille": rolePetiteFille,
+  "role-maire": roleMaire,
+  "role-ennemis": roleEnnemis,
 };
 
 /** Une scène de design/scenes/. Le numéro après « ? » change à chaque affichage : l'animation repart de zéro. */

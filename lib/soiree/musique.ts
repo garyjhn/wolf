@@ -40,6 +40,6 @@ export function morceau(phase: Phase, plan: Plan, annonce: boolean, fin: boolean
   if (fin) return "victoire";
   if (annonce) return "mort";
   if (plan.type === "carton") return "";
-  if (plan.type === "scene" && plan.scene === "conseil") return "loups";
+  if (plan.type === "scene" && plan.scene === "conseil" && phase !== "regles") return "loups";
   return PAR_PHASE[phase];
 }

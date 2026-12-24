@@ -3,7 +3,7 @@ import type { Phase } from "./deroule"
 /** Ce que le maître du jeu dit et fait à chaque étape. Affiché dans /mj seulement. */
 export const CONDUITE: Record<Phase, { dire: string; faire: string }> = {
   accueil: { dire: "Bienvenue au village.", faire: "Tout le monde s'installe. Vérifie les joueurs, puis distribue les rôles." },
-  regles: { dire: "Trois loups se cachent parmi vous.", faire: "Explique les règles à l'oral, l'écran donne les mots clés." },
+  regles: { dire: "Trois loups se cachent parmi vous.", faire: "Un slide par idée : tu expliques par-dessus." },
   cartes: { dire: "Découvre ta carte à l'écart. Ne la montre à personne.", faire: "Donne à chacun la carte tirée dans l'onglet Rôles." },
   presentation: { dire: "Chacun son tour, dites : je suis villageois.", faire: "L'écran montre les joueurs un par un, dans l'ordre de la liste. Tout le monde passe, même les loups." },
   quete: { dire: "Le village a une quête.", faire: "Explique la règle et lance le chrono si besoin. Si le village réussit, donne-lui un rôle." },

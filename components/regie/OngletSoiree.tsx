@@ -3,12 +3,13 @@ import { useState } from "react"
 import { VILLAGEOIS } from "@/lib/game/contenu"
 import { maireMort, vainqueur } from "@/lib/game/consequences"
 import { appelsDeNuit } from "@/lib/game/nuit"
-import { appelEnCours, plansDe, queteDuTour, QUETE_DES_MORTS, rangEtape, rolesAGagner, sansRoles, type Action, type Partie } from "@/lib/game/partie"
+import { appelEnCours, plansDe, queteDuTour, QUETE_DES_MORTS, rangEtape, rolesAGagner, sansRoles, slideEnCours, type Action, type Partie } from "@/lib/game/partie"
 import { DJAMAL, type Quete } from "@/lib/game/quetes"
 import { cupidonRejoue, dejaLoup, lesMorts, revenantAReveiller } from "@/lib/game/retour"
 import { BLOCAGES_DE_LISA, estEnnemi, estImmortel, etatDuel, sansVote, TOURS_DE_DUEL } from "@/lib/game/statuts"
 import { CONDUITE } from "@/lib/soiree/conduite"
 import { ETAPES, NOM_PHASE } from "@/lib/soiree/deroule"
+import { EXPLICATIONS } from "@/lib/soiree/explications"
 import { useReste } from "../Chrono"
 import type { Agir } from "../Regie"
 import { useTimerLocal } from "../useTimerLocal"
@@ -27,6 +28,9 @@ const nomDuTour = (tour: number) => (tour === 0 ? "Avant le jour 1" : `Jour ${to
 
 /** Le seul bouton plein de la page : ce qui vient juste après. */
 function prochaine(p: Partie): { texte: string; action: Action } | null {
+  const slide = slideEnCours(p)
+  if (slide !== null && EXPLICATIONS[slide + 1]) return { texte: `Slide suivant : ${EXPLICATIONS[slide + 1]!.nom}`, action: { type: "suivant" } }
+  if (p.explication != null) return { texte: "Terminer les explications", action: { type: "suivant" } }
   if (p.annonce) {
     const role = p.joueurs.find((j) => j.id === p.annonce!.joueur)?.role
     const chagrin = p.joueurs.find((j) => j.id === p.annonce!.chagrin)
@@ -320,6 +324,40 @@ function RecompenseDeQuete({ partie, agir }: Omit<Props, "decalage">) {
   )
 }
 
+/** Les slides des règles, à montrer à tout moment : la partie reste où elle en est. */
+function Explications({ partie, agir }: Omit<Props, "decalage">) {
+  const rang = slideEnCours(partie)
+  const slide = rang === null ? null : EXPLICATIONS[rang]
+  const liste = (
+    <div className="choix">
+      {EXPLICATIONS.map((e, i) => (
+        <button key={e.nom} aria-pressed={i === rang} onClick={() => agir({ type: "explication", rang: i })}>
+          {e.nom}
+        </button>
+      ))}
+    </div>
+  )
+  if (!slide)
+    return (
+      <section>
+        <details>
+          <summary>Expliquer les règles à l’écran</summary>
+          {liste}
+        </details>
+      </section>
+    )
+  return (
+    <section className="fiche">
+      <h2>{slide.nom}</h2>
+      <p className="dire">{partie.roles.find((r) => r.id === slide.role)?.texte ?? slide.memo}</p>
+      {liste}
+      <button className="btn second" onClick={() => agir({ type: "explication", rang: null })}>
+        {partie.explication != null ? "Fermer les explications" : "Passer les explications"}
+      </button>
+    </section>
+  )
+}
+
 /** Le vote se fait dans la pièce : ici, on note seulement le résultat. */
 function Election({ partie, agir }: Omit<Props, "decalage">) {
   const nom = (id?: string | null) => partie.joueurs.find((j) => j.id === id)?.nom
@@ -526,6 +564,7 @@ export function OngletSoiree({ partie, decalage, agir }: Props) {
       </section>
 
       <div className="pile">
+        {slideEnCours(partie) !== null && <Explications partie={partie} agir={agir} />}
         <Consequences partie={partie} agir={agir} />
         {partie.phase === "nuit" ? (
           <Nuit partie={partie} agir={agir} />
@@ -541,6 +580,7 @@ export function OngletSoiree({ partie, decalage, agir }: Props) {
         {partie.phase === "quete" && <PanneauQuete partie={partie} decalage={decalage} agir={agir} />}
         {partie.phase === "quete" && <RecompenseDeQuete partie={partie} agir={agir} />}
         {(partie.phase === "assemblee" || partie.phase === "vote") && <AvantLeVote partie={partie} agir={agir} />}
+        {slideEnCours(partie) === null && <Explications partie={partie} agir={agir} />}
         <section>
           <h2>
             {vivants.length} {vivants.length > 1 ? "vivants" : "vivant"}
@@ -588,7 +628,7 @@ export function OngletSoiree({ partie, decalage, agir }: Props) {
           </div>
         )}
         <div className="duo">
-          <button className="btn second" disabled={rangEtape(partie) === 0 && partie.v === 0} onClick={() => agir({ type: "precedent" })}>
+          <button className="btn second" disabled={partie.explication == null && rangEtape(partie) === 0 && partie.v === 0} onClick={() => agir({ type: "precedent" })}>
             Revenir
           </button>
           <button className="btn second" aria-pressed={partie.village} onClick={() => agir({ type: "village", visible: !partie.village })}>
