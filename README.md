@@ -58,8 +58,9 @@ Le QR code (`public/qr-players.svg`) pointe vers l'adresse en ligne : à refaire
 
 En ligne, l'écran et `/mj` ont besoin d'un Redis Upstash relié au projet (onglet Storage de Vercel).
 
-**`/mj` s'ouvre pour l'instant sans code** : quiconque tape l'adresse voit les rôles et peut mener la partie.
-Pour le refermer, passer `OUVERT` à `false` dans `lib/server/acces.ts` et définir `CODE_MJ` dans Vercel.
+**Le code de `/mj`** est la variable `CODE_SOIREE` dans Vercel, puis un nouveau déploiement. Sans elle, quiconque
+tape `/mj` voit les rôles et mène la partie. Le code ne va jamais dans le repo. Après 10 essais ratés depuis
+la même connexion, il faut attendre 10 minutes : les appareils déjà entrés ne sont pas touchés.
 
 ## Développer
 

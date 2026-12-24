@@ -62,6 +62,17 @@ if version ~= tonumber(ARGV[2]) then return 0 end
 redis.call('SET', KEYS[1], ARGV[1])
 return 1`
 
+/** Compte un essai et rend le total depuis la première fois, oublié après `secondes`. Rien n'est compté en local. */
+export async function compter(cle: string, secondes: number): Promise<number> {
+  if (surDisque) return 0
+  const script = "local n = redis.call('INCR', KEYS[1]) if n == 1 then redis.call('EXPIRE', KEYS[1], ARGV[1]) end return n"
+  return redis<number>("EVAL", script, "1", cle, String(secondes))
+}
+
+export async function oublier(cle: string): Promise<void> {
+  if (!surDisque) await redis("DEL", cle)
+}
+
 const jouer = (avant: Partie, action: Action): Partie => ({
   ...appliquer(avant, action, { maintenant: Date.now(), hasard: Math.random }),
   version: avant.version + 1,

@@ -3,18 +3,14 @@ import { createHmac, timingSafeEqual } from "node:crypto"
 import { cookies } from "next/headers"
 
 const COOKIE = "mj"
-const code = process.env.CODE_MJ
+/** Posé dans les variables de Vercel, jamais dans le repo. Sans lui, /mj s'ouvre à qui connaît l'adresse. */
+const code = process.env.CODE_SOIREE?.trim()
+/** La signature du cookie tient à un secret long : connaître la forme d'un code court ne permet pas de le fabriquer. */
+const secret = process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN ?? "en-local"
 
-/**
- * Pour la soirée, l'espace s'ouvre sans code (demande de Gary, 24/12) : quiconque connaît `/mj` y entre.
- * Pour le refermer : passer OUVERT à false. CODE_MJ, dans Vercel, redevient alors obligatoire en ligne.
- */
-const OUVERT: boolean = true
+export const etatAcces = (): "libre" | "code" => (code ? "code" : "libre")
 
-export const etatAcces = (): "libre" | "code" | "ferme" =>
-  OUVERT ? "libre" : code ? "code" : process.env.VERCEL ? "ferme" : "libre"
-
-const signer = (valeur: string) => createHmac("sha256", valeur).update("maitre-du-jeu").digest()
+const signer = (valeur: string) => createHmac("sha256", secret).update(`maitre-du-jeu:${valeur}`).digest()
 
 export async function estMaitreDuJeu(): Promise<boolean> {
   if (etatAcces() !== "code") return etatAcces() === "libre"
