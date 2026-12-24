@@ -58,6 +58,8 @@ npm run build
    Aucun rôle ne part vers `/ecran`, et `/players` ne reçoit que la carte de son joueur, après son appel.
 5. Ce qui est dans `lib/` reste sans réseau et testé.
 6. **Aucune musique sous droits dans le repo** : seules les ambiances fabriquées par `scripts/ambiances.py`.
+7. **Le code de `/mj`** est la variable `CODE_SOIREE` de Vercel. Il ne va jamais dans le repo, ni en clair ni en empreinte.
+   L'ancienne `CODE_MJ` ne sert plus.
 
 ## Pas branché
 
