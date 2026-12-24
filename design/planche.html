@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Loup-Garou, planche de style</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&family=Old+Standard+TT:wght@700&family=Stint+Ultra+Condensed&display=swap">
+<link rel="stylesheet" href="tokens.css">
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:var(--nuit);color:var(--creme);font:400 17px/1.4 var(--texte);-webkit-font-smoothing:antialiased}
+::selection{background:var(--feu);color:var(--encre)}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--feu);outline-offset:3px}
+.titre{font:400 1em/.95 var(--titre);text-transform:uppercase;letter-spacing:.01em;text-wrap:balance}
+.gravure{font:700 1em/1.2 var(--gravure);text-transform:uppercase;letter-spacing:.14em}
+.filet{display:block;width:9em;height:1em;margin:.5em auto 0;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
+.btn{display:flex;align-items:center;justify-content:center;min-height:56px;padding:0 26px;border-radius:4px;background:var(--feu);color:var(--encre);font-weight:600;font-size:18px;transition:transform var(--t-doigt) var(--sort),background var(--t-doigt)}
+.btn:active{transform:translateY(1px) scale(.985)}
+@media(hover:hover){.btn:hover{background:#f7b36e}}
+
+/* Projecteur */
+.ecran{position:relative;overflow:hidden;width:100%;aspect-ratio:16/9;isolation:isolate;background:var(--nuit)}
+.ecran>svg{position:absolute;inset:0;width:100%;height:100%}
+.ecran svg *{transition:fill var(--t-nuit) var(--aller),stop-color var(--t-nuit) var(--aller),opacity var(--t-nuit) var(--aller)}
+.scene-titre{position:absolute;inset:6% 0 auto;text-align:center;font-size:8.4cqw}
+.ecran{container-type:inline-size}
+.scene-jour{position:absolute;left:0;right:0;top:20.5%;text-align:center;font-size:1.7cqw}
+[data-phase=reveil] .scene-titre,[data-phase=reveil] .scene-jour{color:var(--encre)}
+.nom{font:400 25px var(--titre);fill:var(--creme);text-anchor:middle;letter-spacing:.02em}
+.mort .nom{fill:var(--brume);opacity:.75}
+.flamme{transform-box:fill-box;transform-origin:50% 100%;animation:feu 1.3s steps(5) infinite alternate}
+.flamme:nth-child(2){animation-duration:.9s;animation-delay:-.4s}.flamme:nth-child(3){animation-duration:.7s;animation-delay:-.2s}
+@keyframes feu{0%{transform:scale(1,.92) skewX(-3deg)}50%{transform:scale(.94,1.08) skewX(2deg)}100%{transform:scale(1.04,.98) skewX(4deg)}}
+.regie-phases{position:absolute;z-index:3;right:2%;top:4%;display:flex;gap:4px}
+.regie-phases button{padding:10px 14px;min-height:44px;border-radius:4px;color:var(--creme);background:#060a13b3}
+.regie-phases [aria-pressed=true]{background:var(--creme);color:var(--encre)}
+
+/* Téléphones */
+.salle{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;padding:64px 4% ;background:var(--nuit)}
+.tel{aspect-ratio:390/800;border-radius:34px;overflow:hidden;background:linear-gradient(var(--nuit),var(--cabane));outline:1px solid var(--lune);display:flex;flex-direction:column;padding:34px 22px 24px;text-align:center}
+.tel p{color:var(--brume)}
+.tel .titre{font-size:52px}
+.pousse{margin-top:0}.noms+.pousse{margin-top:auto}
+.carte{position:relative;width:78%;margin:auto auto 0;aspect-ratio:1;perspective:900px;touch-action:none;user-select:none;-webkit-user-select:none;display:block}
+.carte i{position:absolute;inset:0;border-radius:10px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:transform var(--t-carte) var(--sort);box-shadow:0 18px 30px #0009;background:#0b0908;padding:5%}
+.carte i svg{width:100%;height:100%;display:block;border-radius:4px}
+.face{transform:rotateY(180deg)}
+.carte.vue .face{transform:none}.carte.vue .dos{transform:rotateY(-180deg)}
+.main{position:relative;height:92px;margin:10px 0 auto}
+.main .titre{font-size:46px;position:absolute;left:32%;bottom:0}
+.main svg{position:absolute;left:14%;top:4px;width:64px;height:62px;fill:none;stroke:var(--creme);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.noms{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:18px 0}
+.noms button{min-height:52px;border-radius:4px;background:#1b314580;font:400 27px var(--titre);transition:background var(--t-doigt),transform var(--t-doigt)}
+.noms button:active{transform:scale(.985)}
+.noms [aria-pressed=true]{background:var(--creme);color:var(--encre)}
+.fantome{background:linear-gradient(#0a1522,#27445c)}
+.fantome .titre{font-size:62px}
+
+/* Régie */
+.regie{display:grid;grid-template-columns:240px 1fr 300px;gap:40px;padding:40px 4% 64px;background:var(--cabane)}
+.regie h2{font:400 34px/1 var(--titre);text-transform:uppercase;margin-bottom:16px}
+.phases{list-style:none;padding:0}
+.phases li{padding:11px 14px;border-radius:4px;color:var(--brume);font-size:18px}
+.phases .ici{background:var(--feu);color:var(--encre);font-weight:600}
+table{width:100%;border-collapse:collapse}td{padding:7px 0;border-bottom:1px solid var(--lune);font-size:17px}td:first-child{font:400 25px var(--titre)}td:last-child{text-align:right;color:var(--brume)}
+tr.mort td{color:var(--brume);opacity:.8}
+.son{padding:0;display:grid;gap:12px}.son .btn{width:100%}
+.btn.second{background:none;color:var(--creme);box-shadow:inset 0 0 0 1px var(--brume)}
+.lect{aspect-ratio:16/9;background:var(--nuit);display:grid;place-items:center;border-radius:4px;font:400 30px var(--titre);text-transform:uppercase}
+@media(max-width:1000px){.salle{grid-template-columns:1fr 1fr;gap:16px;padding:32px 16px}.regie{grid-template-columns:1fr}.regie-phases{top:auto;bottom:2%;right:50%;transform:translateX(50%)}}
+@media(max-width:620px){.salle{grid-template-columns:1fr}.regie-phases button{padding:8px;font-size:13px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition-duration:1ms!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<filter id="bois" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".06" numOctaves="3" seed="4"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter>
+<filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" seed="9"/><feDisplacementMap in="SourceGraphic" scale="1.4"/></filter>
+<symbol id="cabane" viewBox="0 0 100 130"><path fill="#1a0f0b" d="M0 130C0 72 24 28 50 0c26 28 50 72 50 130z"/><path fill="var(--facade)" d="M9 130C10 78 29 38 50 14c21 24 40 64 41 116z"/><path stroke="#1a0f0b" stroke-opacity=".45" stroke-width="1.6" d="M22 130V66M33 130V44M67 130V44M78 130V66"/><path fill="#1a0f0b" d="M35 130V66h30v64z"/><path fill="var(--fenetre)" d="M40 72h9v13h-9zM51 72h9v13h-9zM40 87h9v13h-9zM51 87h9v13h-9z"/><circle cx="50" cy="46" r="4.5" fill="var(--fenetre)"/></symbol>
+<symbol id="sapin" viewBox="0 0 60 120" preserveAspectRatio="none"><path d="M30 0l9 38-5-1 11 29-6-1 13 32-19-2v25h-6V95L8 97l13-32-6 1 11-29-5 1z"/></symbol>
+<symbol id="cercle" viewBox="-100 -100 200 200"><path fill-rule="evenodd" transform="rotate(0.00)" d="M-11-50C-11-66-6-80 0-91 6-80 11-66 11-50zM-4-50h8v-15h-8z"/><path fill-rule="evenodd" transform="rotate(27.69)" d="M-11-50C-11-66-6-80 0-91 6-80 11-66 11-50zM-4-50h8v-15h-8z"/><path fill-rule="evenodd" transform="rotate(55.38)" d="M-11-50C-11-66-6-80 0-91 6-80 11-66 11-50zM-4-50h8v-15h-8z"/><path fill-rule="evenodd" transform="rotate(83.08)" d="M-11-50C-11-66-6-80 0-91 6-80 11-66 11-50zM-4-50h8v-15h-8z"/><path fill-rule="evenodd" transform="rotate(110.77)" d="M-11-50C-11-66-6-80 0-91 6-80 11-66 11-50zM-4-50h8v-15h-8z"/><path fill-rule="evenodd" transform="rotate(138.46)" d="M-11-50C-11-66-6-80 0-91 6-80 11-66 11-50zM-4-50h8v-15h-8z"/><path fill-rule="evenodd" transform="rotate(166.15)" d="M-11-50C-11-66-6-80 0-91 6-80 11-66 11-50zM-4-50h8v-15h-8z"/><path fill-rule="evenodd" transform="rotate(193.85)" d="M-11-50C-11-66-6-80 0-91 6-80 11-66 11-50zM-4-50h8v-15h-8z"/><path fill-rule="evenodd" transform="rotate(221.54)" d="M-11-50C-11-66-6-80 0-91 6-80 11-66 11-50zM-4-50h8v-15h-8z"/><path fill-rule="evenodd" transform="rotate(249.23)" d="M-11-50C-11-66-6-80 0-91 6-80 11-66 11-50zM-4-50h8v-15h-8z"/><path fill-rule="evenodd" transform="rotate(276.92)" d="M-11-50C-11-66-6-80 0-91 6-80 11-66 11-50zM-4-50h8v-15h-8z"/><path fill-rule="evenodd" transform="rotate(304.62)" d="M-11-50C-11-66-6-80 0-91 6-80 11-66 11-50zM-4-50h8v-15h-8z"/><path fill-rule="evenodd" transform="rotate(332.31)" d="M-11-50C-11-66-6-80 0-91 6-80 11-66 11-50zM-4-50h8v-15h-8z"/><path fill-rule="evenodd" d="M0-43A43 43 0 1 1-.1-43zM0-38A38 38 0 1 0 .1-38z"/><path d="M0-27C13-13 19-5 17 9 15 20 8 25 0 25S-16 20-17 9c-1-8 5-12 7-19 4 3 5 6 6 10 3-8 6-17 4-27z"/></symbol>
+<symbol id="wolf" viewBox="0 0 100 100"><g id="wh"><path fill="var(--a)" d="M50 27 40 30 23 3 18 35 8 53l8-1-4 13 10-3 3 13 10 2 6 14 9 6z"/><path fill="var(--b)" d="M37 31 25 12l-3 22zM50 34l-7 5-3 13-15-9 5 8-8 0 9 8 9 4-2 11 5 12 7 5z"/><path fill="var(--a)" d="M50 50l-5 12-3 13 8 3z"/><path fill="var(--e)" d="M25 46l16 9-3 5-9-4z"/><path fill="var(--e)" d="M50 79l-8-3 3 7 5 3z"/></g><use href="#wh" transform="matrix(-1 0 0 1 100 0)"/></symbol>
+</defs></svg>
+
+<main>
+<section class="ecran" data-phase="assemblee" id="projecteur" aria-label="Écran projeté">
+<svg viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" id="village"></svg>
+<h1 class="titre scene-titre" id="titre">L’assemblée</h1>
+<p class="gravure scene-jour" id="jour">Jour 2</p>
+<div class="regie-phases" role="group" aria-label="Phase"></div>
+</section>
+
+<section class="salle" aria-label="Téléphone des joueurs">
+<div class="tel"><h2 class="titre">Ta carte</h2><p>Mets-toi à l’écart.</p>
+<button class="carte" aria-label="Maintenir pour voir ta carte"><i class="dos"><svg viewBox="0 0 200 200"><rect width="200" height="200" fill="#0e1a2b"/><use href="#cercle" x="22" y="22" width="156" height="156" fill="#f3e5c5" filter="url(#grain)"/></svg></i><i class="face"><svg viewBox="0 0 200 200" style="--a:#0b0908;--b:#4a0b0f;--e:#f3e5c5"><rect width="200" height="200" fill="#c5222d"/><use href="#wolf" x="16" y="18" width="168" height="168" filter="url(#bois)"/></svg></i></button>
+<div class="main"></div><button class="btn pousse" data-tenir>Maintenir pour voir</button></div>
+<div class="tel"><h2 class="titre">Ta carte</h2><p>Relâche pour la cacher.</p>
+<div class="carte vue"><i class="dos"><svg viewBox="0 0 200 200"><rect width="200" height="200" fill="#0e1a2b"/><use href="#cercle" x="22" y="22" width="156" height="156" fill="#f3e5c5" filter="url(#grain)"/></svg></i><i class="face"><svg viewBox="0 0 200 200" style="--a:#0b0908;--b:#4a0b0f;--e:#f3e5c5"><rect width="200" height="200" fill="#c5222d"/><use href="#wolf" x="16" y="18" width="168" height="168" filter="url(#bois)"/></svg></i></div>
+<div class="main"><svg viewBox="0 0 64 62" aria-hidden="true"><path d="M58 50C36 54 18 40 14 8M4 20L14 6l13 10"/></svg><b class="titre">Loup-garou</b></div><button class="btn pousse">Maintenir pour voir</button></div>
+<div class="tel"><h2 class="titre">Qui part ce soir ?</h2><div class="noms" role="group" aria-label="Joueurs"><button aria-pressed="false">Etel</button><button aria-pressed="false">Jess</button><button aria-pressed="false">Sacha D.</button><button aria-pressed="true">Eytan</button><button aria-pressed="false">Joshua</button><button aria-pressed="false">Eve</button><button aria-pressed="false">Sacha H.</button><button aria-pressed="false">Yohan</button><button aria-pressed="false">Elisa</button><button aria-pressed="false">Roman</button><button aria-pressed="false">Clara</button></div><button class="btn pousse" id="voter">Voter contre Eytan</button></div>
+<div class="tel fantome"><h2 class="titre" style="margin-top:26%">Tu es un fantôme</h2><p style="margin-top:14px;color:var(--creme)">Ferme les yeux quand le village dort.</p><svg viewBox="0 0 100 130" style="width:44%;margin:auto;--facade:#35536b;--fenetre:#0a1522"><use href="#cabane"/></svg><button class="btn pousse">Lever la main</button></div>
+</section>
+
+<section class="regie" aria-label="Tableau de bord du présentateur">
+<div><h2>Tour 2</h2><ol class="phases"><li>Moment libre<li>Conseil des loups<li>Réveil<li>Quête<li class="ici">Assemblée</ol></div>
+<div><h2>12 vivants, 9 votes</h2><table><tr><td>Théo<td>A voté<tr><td>Etel<td>A voté<tr><td>Jess<td>Attend<tr><td>Eytan<td>A voté<tr><td>Joshua<td>A voté<tr><td>Yohan<td>Attend<tr class=mort><td>Lily<td>Fantôme</table></div>
+<div class="son"><h2>Ils votent</h2><div class="lect">Lecteur YouTube</div><button class="btn">Révéler le résultat</button><button class="btn second">Couper le son</button></div>
+</section>
+</main>
+<script>
+const J=['Théo','Etel','Jess','Sacha D.','Eytan','Joshua','Eve','Sacha H.','Yohan','Elisa','Lily','Roman','Clara'];
+const MORTS=new Set(['Lily']);
+const PH={libre:['Moment libre','Jour 2'],nuit:['Le village s’endort','Nuit 2'],reveil:['Le village se réveille','Jour 2'],assemblee:['L’assemblée','Jour 2']};
+const v=document.getElementById('village');let s='<defs><linearGradient id="ciel" x2="0" y2="1"><stop stop-color="var(--ciel-haut)"/><stop offset="1" stop-color="var(--ciel-bas)"/></linearGradient><radialGradient id="halo"><stop stop-color="#f0a052" stop-opacity=".75"/><stop offset=".45" stop-color="#d2602a" stop-opacity=".25"/><stop offset="1" stop-color="#d2602a" stop-opacity="0"/></radialGradient></defs><rect width="1280" height="720" fill="url(#ciel)"/>';
+let r=7;const al=()=>(r=(r*16807)%2147483647)/2147483647;
+const foret=(n,base,h,c)=>{let o='';const t0=52;for(let i=0;i<n;i++){const t=h*(.6+al()*.7),l=t*.46,x=i*1280/n+al()*20-l/2;o+=`<use href="#sapin" x="${x|0}" y="${base-t|0}" width="${l|0}" height="${t|0}"/>`}return `<g fill="${c}">${o}<path d="M0 ${base-t0}h1280v260H0z"/></g>`};
+s+=foret(46,400,190,'var(--arbres-loin)')+foret(30,440,250,'var(--arbres-pres)');
+s+='<path fill="var(--sol)" d="M0 470C300 400 980 400 1280 470V720H0z"/>';
+s+='<ellipse cx="640" cy="600" rx="620" ry="210" fill="url(#halo)" style="opacity:var(--lueur)"/>';
+const H=J.map((n,i)=>{const u=(i-6)/6,x=640+572*u*(.9+.1*Math.abs(u)),y=446+150*u*u;return{n,x,y,k:.62+.36*u*u}}).sort((a,b)=>a.y-b.y);
+for(const h of H){const w=100*h.k,t=130*h.k,m=MORTS.has(h.n);s+=`<g class="${m?'mort':''}"${m?' style="--facade:#1a2a3b;--fenetre:#0a121d"':''}><use href="#cabane" x="${h.x-w/2}" y="${h.y-t}" width="${w}" height="${t}"/><text class="nom" x="${h.x}" y="${h.y+25}">${h.n}</text></g>`}
+s+='<g><ellipse cx="640" cy="620" rx="150" ry="36" fill="#0b0d12"/><ellipse cx="640" cy="614" rx="150" ry="36" fill="none" stroke="#8b93a0" stroke-opacity=".55" stroke-width="9"/><g style="opacity:var(--flamme)"><path class="flamme" fill="#d2602a" d="M585 622c-8-40 22-52 26-92 24 16 30 34 34 52 10-10 12-22 10-34 26 24 42 50 34 74z"/><path class="flamme" fill="#f0a052" d="M602 622c-6-28 16-36 20-64 16 14 20 26 22 38 8-6 10-14 8-22 18 16 26 34 20 48z"/><path class="flamme" fill="#ffe3a3" d="M620 622c-4-16 10-22 13-38 12 12 22 24 16 38z"/></g></g>';
+v.innerHTML=s;
+const E=document.getElementById('projecteur'),B=document.querySelector('.regie-phases');
+const phase=p=>{E.dataset.phase=p;titre.textContent=PH[p][0];jour.textContent=PH[p][1];[...B.children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===p))};
+B.innerHTML=Object.entries({libre:'Moment libre',nuit:'Nuit',reveil:'Réveil',assemblee:'Assemblée'}).map(([k,l])=>`<button data-p="${k}">${l}</button>`).join('');
+B.onclick=e=>e.target.dataset.p&&phase(e.target.dataset.p);phase(new URLSearchParams(location.search).get('phase')||'assemblee');
+const C=document.querySelector('button.carte');for(const z of [C,document.querySelector('[data-tenir]')]){z.addEventListener('pointerdown',()=>C.classList.add('vue'));z.addEventListener('keydown',e=>e.key===' '&&C.classList.add('vue'));for(const f of['pointerup','pointerleave','pointercancel','keyup','blur'])z.addEventListener(f,()=>C.classList.remove('vue'))}
+document.querySelector('.noms').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('.noms button').forEach(x=>x.setAttribute('aria-pressed',x===b));voter.textContent='Voter contre '+b.textContent};
+</script>
+</body></html>
