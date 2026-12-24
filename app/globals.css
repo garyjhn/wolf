@@ -39,10 +39,6 @@ button:disabled { cursor: default; opacity: 0.45; }
 .portrait .pose { animation: redresse 1.6s steps(1) both; }
 @keyframes redresse { 0% { transform: translateY(46px); } 44% { transform: translateY(30px); } 60% { transform: translateY(12px); } 76% { transform: translateY(-6px); } 90%, 100% { transform: none; } }
 .portrait ~ .credit { animation-delay: 1.5s; }
-/* Un mort revient : il sort de terre par poses, dans la lumière des quêtes. */
-[data-retour] .portrait .pose { animation: remonte 2.4s steps(1) both; }
-@keyframes remonte { 0% { transform: translateY(420px); } 30% { transform: translateY(330px); } 46% { transform: translateY(240px); } 60% { transform: translateY(150px); } 74% { transform: translateY(64px); } 86% { transform: translateY(-8px); } 95%, 100% { transform: none; } }
-[data-retour] .portrait ~ .credit { animation-delay: 2.3s; }
 
 /* Les amoureux : le premier a déjà les yeux fermés, le second le suit, puis la lumière baisse. */
 .couple .ouvert { transform: scaleY(0.05); animation: none; }
@@ -226,3 +222,36 @@ button:disabled { cursor: default; opacity: 0.45; }
 
 /* Qui ne vote pas : une croix de papier tombe sur son ombre. */
 .croix { position: absolute; z-index: 3; left: 50%; top: 42%; width: 22cqw; translate: -50% -50%; fill: var(--rouge); stroke: var(--papier); stroke-width: 3; animation: tampon 0.6s steps(1) 2.2s both; }
+
+/* Le sacre du Maire et le retour d'un mort : une affiche à part, l'ombre à gauche, le prénom à droite. */
+.sacre { animation: none; }
+.sacre .rayons { inset: -60% -10% -60% -110%; }
+.sacre .sujet { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; }
+.sacre .monte { animation: saute 1.1s steps(1) both; }
+@keyframes saute { 0% { transform: translateY(560px); } 22% { transform: translateY(300px); } 40% { transform: translateY(90px); } 55% { transform: translateY(-40px); } 70% { transform: translateY(12px); } 84% { transform: translateY(-8px); } 100% { transform: none; } }
+.sacre .couronne { fill: var(--jaune); stroke: var(--encre); stroke-width: 3; stroke-linejoin: miter; animation: coiffe 1s steps(1) 1.2s both; }
+.sacre .couronne circle { fill: #c3202a; stroke-width: 2; }
+@keyframes coiffe { 0% { visibility: hidden; transform: translateY(-260px); } 1% { visibility: visible; transform: translateY(-190px) rotate(-22deg); } 30% { transform: translateY(-90px) rotate(14deg); } 52% { transform: translateY(6px) rotate(-6deg); } 70% { transform: translateY(-16px) rotate(5deg); } 100% { transform: none; } }
+.sacre .echarpe { animation: griffe 0.5s steps(6) 2.3s both; }
+.sacre .role-nom, .sacre .camp-grand { left: 47%; right: 3%; }
+.sacre .role-nom { top: 42%; font-size: min(14cqw, 112cqw / var(--lettres)); white-space: normal; text-wrap: balance; animation-delay: 1.9s; }
+.sacre .role-nom small { font-size: 3.4cqw; margin-bottom: 0.6cqw; }
+.sacre .camp-grand { top: 74%; animation-delay: 2.7s; }
+.sacre .camp-grand span { background: var(--jaune); font-size: 3cqw; white-space: nowrap; }
+.sacre .pluie[data-effet="confettis"] svg { animation-delay: calc(1.9s + var(--d)); }
+
+/* Le revenant sort de terre par poses, entre les mottes. */
+.sacre[data-retour] .monte { animation: remonte 2.4s steps(1) both; }
+@keyframes remonte { 0% { transform: translateY(460px); } 30% { transform: translateY(360px); } 46% { transform: translateY(250px); } 60% { transform: translateY(150px); } 74% { transform: translateY(64px); } 86% { transform: translateY(-14px); } 95%, 100% { transform: none; } }
+.sacre .terre { fill: var(--encre); stroke: var(--olive); stroke-width: 4; animation: secousse 0.45s steps(1) 0.2s 4; }
+.sacre[data-retour] .role-nom { animation-delay: 2.4s; }
+.sacre[data-retour] .camp-grand { animation-delay: 3.1s; }
+
+/* La fin de partie : la même déchirure que pour un mort, puis les vainqueurs en géant. */
+.finale .feuille p { font-size: 8cqw; }
+.finale .moitie.gauche, .finale .moitie.droite { animation-duration: 2.2s; }
+.finale .role-nom { top: 58%; font-size: 13cqw; animation-delay: 2.1s; }
+.finale[data-camp="amoureux"] .role-nom { right: 40%; left: 2%; font-size: 10cqw; }
+.finale .griffes { animation: griffe 0.45s steps(5) 1.8s both, efface 0.1s steps(1) 3s forwards; }
+.finale .pluie[data-effet="confettis"] svg { animation-delay: calc(1.9s + var(--d)); }
+.finale .pluie[data-effet="coeurs"] svg { animation-delay: calc(1.9s + var(--d)); }

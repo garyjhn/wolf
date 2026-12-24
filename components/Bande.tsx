@@ -1,6 +1,7 @@
 import { Fragment, type CSSProperties } from "react";
 import { Chrono, type Timer } from "@/components/Chrono";
 import { Decor } from "@/components/Decor";
+import { Finale, Sacre } from "@/components/Annonces";
 import { Resultat, Revelation, type CarteRevelee } from "@/components/Revelation";
 import { Salle } from "@/components/Salle";
 import { Couple, Portrait, Village, type Habitant } from "@/components/Village";
@@ -34,9 +35,9 @@ interface Props {
 export function Bande({ plan, annonce, reveler, joueurs, toucher, grille, grilleCachee, timer }: Props) {
   const couple = annonce?.couple;
   const carte = annonce?.camp ? (annonce.carte ?? (annonce.camp === "loups" ? { id: "loup", nom: "Loup-garou" } : { id: "village", nom: "Du village" })) : null;
-  const lumiere: Lumiere = couple || plan.type === "veto" ? "rouge" : plan.type === "resultat" ? (plan.gagnee ? "olive" : "rouge") : plan.type === "regle" ? plan.lumiere : plan.type === "salle" ? "rouge" : plan.type === "portrait" && plan.retour ? "olive" : "bleu";
+  const lumiere: Lumiere = couple || plan.type === "veto" ? "rouge" : plan.type === "resultat" ? (plan.gagnee ? "olive" : "rouge") : plan.type === "regle" ? plan.lumiere : plan.type === "salle" ? "rouge" : "bleu";
   return (
-    <div className="bande" data-plan={couple ? "couple" : annonce ? "victime" : plan.type} data-scene={!annonce && plan.type === "scene" ? plan.scene : undefined} data-lumiere={lumiere} data-retour={(!annonce && plan.type === "portrait" && plan.retour) || undefined}>
+    <div className="bande" data-plan={couple ? "couple" : annonce ? "victime" : plan.type} data-scene={!annonce && plan.type === "scene" ? plan.scene : undefined} data-lumiere={lumiere}>
       {annonce && carte ? (
         <Revelation key={`${annonce.nom}-${carte.id}`} nom={annonce.nom} carte={carte} loup={annonce.camp === "loups"} />
       ) : annonce ? (
@@ -116,6 +117,8 @@ export function Bande({ plan, annonce, reveler, joueurs, toucher, grille, grille
             <path d="M4 10h70M126 10h70M100 3l7 7-7 7-7-7zM82 10c0-7 8-7 8 0s-8 7-8 0zM118 10c0-7-8-7-8 0s8 7 8 0zM4 10l8-5M4 10l8 5M196 10l-8-5M196 10l-8 5" />
           </svg>
         </p>
+      ) : plan.type === "scene" && plan.fin ? (
+        <Finale key={plan.fin} camp={plan.fin} />
       ) : plan.type === "scene" ? (
         <>
           <Decor key={plan.scene} scene={plan.scene} />
@@ -163,6 +166,8 @@ export function Bande({ plan, annonce, reveler, joueurs, toucher, grille, grille
             </div>
           </section>
         </>
+      ) : plan.type === "portrait" && (plan.retour || plan.haut === "Maire") ? (
+        <Sacre key={`${plan.rang}-${plan.retour ? "retour" : "maire"}`} rang={plan.rang} nom={plan.nom} retour={plan.retour} />
       ) : plan.type === "portrait" ? (
         <Fragment key={plan.rang}>
           <Portrait rang={plan.rang} />

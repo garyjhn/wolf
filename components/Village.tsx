@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type CSSProperties } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import ombres from "@/design/ombres.json";
 
 /**
@@ -34,8 +34,11 @@ function Oeil({ o: [x, y, taille, angle] }: { o: number[] }) {
 }
 
 /** L'ombre d'une place : la même au village et pendant la présentation. */
-export function Ombre({ rang }: { rang: number }) {
-  const o = OMBRES[rang % OMBRES.length];
+export const silhouette = (rang: number) => OMBRES[rang % OMBRES.length];
+
+/** Ce qu'on lui passe en plus (une couronne, une écharpe) suit sa pose. */
+export function Ombre({ rang, children }: { rang: number; children?: ReactNode }) {
+  const o = silhouette(rang);
   return (
     <g transform={`${o.miroir ? "translate(200 0)scale(-1 1)" : ""}rotate(${o.rot} 100 150)`}>
       <g className="corps">
@@ -46,6 +49,7 @@ export function Ombre({ rang }: { rang: number }) {
       {o.yeux.map((oeil, n) => (
         <Oeil key={n} o={oeil} />
       ))}
+      {children}
     </g>
   );
 }

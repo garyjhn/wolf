@@ -44,7 +44,7 @@ const FORMES: Partial<Record<Effet, string>> = {
 /** Des places fixes, pour que l'image ne saute pas quand l'écran se relit. */
 const GRAINS = Array.from({ length: 28 }, (_, i) => ({ x: (i * 37 + 5) % 100, y: (i * 61 + 11) % 90, d: ((i * 53) % 24) / 10, t: 2.4 + ((i * 29) % 22) / 10, k: 0.6 + ((i * 17) % 10) / 10 }));
 
-function Pluie({ effet }: { effet: Effet }) {
+export function Pluie({ effet }: { effet: Effet }) {
   if (effet === "griffes")
     return (
       <>

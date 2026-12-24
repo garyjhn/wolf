@@ -68,7 +68,7 @@ export type Plan =
   /** Carton noir, silence. */
   | { type: "carton"; texte: string }
   /** Une scène et deux lignes par-dessus ; `x` et `y` évitent les visages (table PH de design/planche.html). */
-  | { type: "scene"; scene: Scene; haut: string; bas: string; y: string; x?: string }
+  | { type: "scene"; scene: Scene; haut: string; bas: string; y: string; x?: string; fin?: "village" | "loups" | "amoureux" }
   | { type: "regle"; lumiere: Lumiere; titre: string; lignes: string[] }
   | { type: "grille"; titre: string }
   /** Les ombres des joueurs, avec leurs prénoms. */
@@ -105,9 +105,9 @@ export function plansDeQuete(tour: number, q: Omit<Quete, "id"> & { id?: string 
 }
 
 export const FIN = {
-  village: { type: "scene", scene: "libre", haut: "Le village", bas: "a gagné", y: "74%" },
-  loups: { type: "scene", scene: "conseil", haut: "Les loups", bas: "ont gagné", y: "60%" },
-  amoureux: { type: "scene", scene: "libre", haut: "Les amoureux", bas: "ont gagné", y: "74%" },
+  village: { type: "scene", scene: "libre", haut: "Le village", bas: "a gagné", y: "74%", fin: "village" },
+  loups: { type: "scene", scene: "conseil", haut: "Les loups", bas: "ont gagné", y: "60%", fin: "loups" },
+  amoureux: { type: "scene", scene: "libre", haut: "Les amoureux", bas: "ont gagné", y: "74%", fin: "amoureux" },
 } satisfies Record<string, Plan>;
 
 export function plans({ phase, tour }: Etape, queteId: string | null): Plan[] {

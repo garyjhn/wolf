@@ -15,8 +15,10 @@ Les cartes se découvrent sur les téléphones, le vote se fait sur papier. Les 
 
 ```mermaid
 flowchart LR
-  Q[Quête] --> A[Assemblée et vote écrit] --> N[Nuit des loups] --> R[Réveil] --> Q
+  Q[Quête] --> G[Gagnée ou perdue] --> A[Assemblée] --> L[Qui ne vote pas] --> D[Débat] --> V[Vote sur papier] --> N[Nuit des loups] --> R[Réveil] --> Q
 ```
+
+Chaque case est un appui sur le gros bouton de `/mj`. À la fin d'une quête, `/mj` demande si elle est gagnée ou perdue, puis propose de donner le rôle gagné.
 
 **Jour 1 : pas d'assemblée.** Quête, élection du Maire, puis nuit. Le deuxième du vote devient Lisa, en secret à l'écran. Les loups découvrent leur meute pendant cette première nuit.
 
