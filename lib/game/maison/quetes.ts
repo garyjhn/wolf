@@ -36,7 +36,7 @@ export const QUETES_MAISON: readonly QueteMaison[] = [
   },
   {
     id: "enigme",
-    nom: "La chasse à l'énigme",
+    nom: "Ton gros crâne là",
     regle: "Chaque énigme mène à la suivante. Trouvez l'objet caché. Le temps est compté.",
     note: "Prépare les énigmes, cache l'objet et choisis la durée du chrono.",
   },
